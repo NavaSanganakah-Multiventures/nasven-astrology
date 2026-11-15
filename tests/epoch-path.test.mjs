@@ -33,9 +33,17 @@ for (const [iso, modernMoon] of CASES) {
   });
 }
 
-test('सूर्य 2026-11-15 — १२° के भीतर (पुस्तक की गति ५९\'८" धीमी है, यह ज्ञात है)', () => {
+test('सूर्य 2026-11-15 — १° के भीतर (युग-स्थिति ०°, वास्तविक दिन)', () => {
   const r = madhyamaByEpoch('surya', new Date('2026-11-15T01:15:00Z'));
-  assert.ok(diff(r.deg, 209.93) < 12, `${r.deg.toFixed(2)} vs 209.93`);
+  assert.ok(diff(r.deg, 209.93) < 1, `${r.deg.toFixed(2)} vs 209.93 → ${diff(r.deg, 209.93).toFixed(2)}°`);
+});
+
+test('सूर्य 1900–2050 — ४° के भीतर (पुस्तक की गति ५९\'८" धीमी है; 1900 में ३.५°, 2050 में ०.४°)', () => {
+  const cases = [['1900-01-01T06:00:00Z', 256.97], ['1979-03-01T06:00:00Z', 314.69], ['2050-06-01T06:00:00Z', 45.17]];
+  for (const [iso, modern] of cases) {
+    const r = madhyamaByEpoch('surya', new Date(iso));
+    assert.ok(diff(r.deg, modern) < 4, `${iso}: ${r.deg.toFixed(2)} vs ${modern}`);
+  }
 });
 
 test('युग पर ही गणना करने से युग-स्थिति ही मिलती है', () => {
