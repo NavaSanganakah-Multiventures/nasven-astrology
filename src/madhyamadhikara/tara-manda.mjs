@@ -15,10 +15,15 @@
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 import { normalizeDegrees } from '../core/validate.mjs';
 import { GATI, EPOCH_LON, daysSinceEpoch } from './epoch-path.mjs';
+import { phalaFromAnkaTable } from './anka-table.mjs';
 
 // युग-स्थिति epoch-path.mjs से ही ली जाती है (दो जगह अलग-अलग अंक न रखें)
+//
+// मन्दांक सारणियाँ — पुस्तक (1925 पृ.52), १५° के अंतराल पर, दसवें अंश में:
+//   मंगल: ०, २९, ५७, ८५, १०९, १२४, १३०   ("यह भौमके मन्दांक हैं")
+// अपग: पुस्तक की सारणी से मिलान करने पर ३१३° पर बैठता है (सूर्यकेन्द्रित मंगल, RMS १.३७°)।
 const TARA_MANDA = {
-  mangala: { apogee: 132.0, parama: 10.6 },
+  mangala: { apogee: 313.0, anka: [0, 29, 57, 85, 109, 124, 130] },
 };
 
 /** ग्रह की अपनी कक्षा में स्थिति (सूर्यकेन्द्रित-सदृश) — मध्यम + मन्दफल */
@@ -28,12 +33,11 @@ export function taraMandaSphuta(planet, date) {
   const days = daysSinceEpoch(date);
   const mean = normalizeDegrees(EPOCH_LON[planet] + days * GATI[planet]);
   const kendra = normalizeDegrees(mean - p.apogee);
-  const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
-  const phala = p.parama * Math.sin(bhuja * Math.PI / 180);
-  // चिह्न सूर्य/चन्द्र जैसा ही: केन्द्र ०–१८० में मन्दफल घटता है, १८०–३६० में जुड़ता है।
-  // (सूर्यकेन्द्रित मंगल से मिलान इसी चिह्न पर RMS ०.५४° देता है।)
-  const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
-  return { mean, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+  // पुस्तक की विधि: अङ्क-सारणी + १५° अंतर्वेशन; चिह्न मेषादि धन / तुलादि ऋण
+  const t = phalaFromAnkaTable(kendra, p.anka);
+  const phala = t.phala * t.sign;      // सचिह्न फल
+  const deg = normalizeDegrees(mean + phala);
+  return { mean, kendra, bhuja: t.bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
 
 export const TARA_WITH_MANDA = Object.keys(TARA_MANDA);
