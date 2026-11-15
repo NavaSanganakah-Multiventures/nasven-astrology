@@ -5,37 +5,50 @@
 //
 // दो बातें इससे पक्की होती हैं:
 //  1. **ध्रुव × चक्र ३६०° में घुमाया जाता है** — ७।२।५० × ८ = ५६ राशि २२ अंश ४० कला, जिसे १२ राशियों
-//     में घटाकर ८।२३।४० लिखा गया है (यानी mod 360)।
+//     में घटाकर **८।२२।४०** होता है।
+//     ध्यान: पुस्तक वहाँ **८।२३।४०** छापती है, जो गणित से १ अंश बढ़ा है (यह छपाई/उधार की भूल है,
+//     tests/dhruva.test.mjs में todo के रूप में दर्ज)। कोड गणित से चलता है, छपी भूल से नहीं।
 //  2. **ध्रुव और क्षेपक दो अलग सारणियों से आते हैं** —
 //     ध्रुव   = MLBD पृ.20 की श्लोक-सारणी (राहु ७।२।५०, चन्द्र ०।३।४६।११ …)
 //     क्षेपक = 1925 खेमराज पृ.24 की मानक सारणी (राहु ०।२७।३८, चन्द्र ११।१९।६ …)
 //     पहले मैं इन्हें एक ही सारणी के दो नाम समझ रहा था — यही उलझन का कारण था।
 import { degreesToDms, dmsToDegrees, rashiOf } from '../core/units.mjs';
-import { assertNonNegative } from '../core/validate.mjs';
+import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
 import { kshepakaFrom } from './kshepaka.mjs';
 
-/** किसी ग्रह का ध्रुव (श्लोक-सारणी, MLBD पृ.20) — ध्रुव × चक्र के लिए */
+/**
+ * किसी ग्रह का ध्रुव (श्लोक-सारणी, MLBD पृ.20) — ध्रुव × चक्र के लिए।
+ * मान्य `planet`: 'surya' | 'chandra' | 'chandraUchcha' | 'rahu' | 'mangala' |
+ *                 'budhaKendra' | 'guru' | 'shukraKendra' | 'shani'
+ * अज्ञात ग्रह पर `kshepakaFrom` स्पष्ट त्रुटि देता है।
+ */
 export function dhruva(planet) {
+  if (typeof planet !== 'string' || planet.length === 0) {
+    throw new Error(`ग्रह का नाम आवश्यक है (मिला: ${planet})`);
+  }
   return kshepakaFrom('shloka', planet);
 }
 
-/** ध्रुव × चक्र, ३६०° में घुमाकर — पृ.28 (राहु ७।२।५० × ८ → ८।२३।४०) */
+/**
+ * ध्रुव × चक्र, ३६०° में घुमाकर — पृ.28 का राहु-उदाहरण।
+ * राहु ७।२।५० × ८ = ५६।२२।४० → **८।२२।४०** (पुस्तक ८।२३।४० छापती है — १ अंश की छपाई-भूल)।
+ */
 export function dhruvaTimesChakra(planet, chakra) {
   assertNonNegative('chakra', chakra);
   const d = dhruva(planet);
   const deg = dmsToDegrees(d.rashi, d.amsha, d.kala, d.vikala) * chakra;
-  const reduced = ((deg % 360) + 360) % 360;
+  const reduced = normalizeDegrees(deg);
   return { fullDeg: deg, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced) };
 }
 
 /** अहर्गणोत्पन्न राहु (पृ.28): अहर्गण/१९ अंश + अहर्गण/४५ कला, फिर १२ राशि से शुद्ध */
 export function aharganajaRahu(ahargana) {
   assertNonNegative('ahargana', ahargana);
-  const amsha = ahargana / 19;
-  const kala = ahargana / (45 * 60);
-  const sum = amsha + kala;
-  // पृ.28: "इसको १२ राशियों में घटाया तब शेष रहे ९।१९।२३" → ३६०° में से घटाया जाता है
-  const reduced = ((360 - (sum % 360)) % 360 + 360) % 360;
+  const amshaDeg = ahargana / 19;              // अंश-भाग
+  const kalaDeg = ahargana / (45 * 60);        // कला-भाग, अंशों में
+  const sum = amshaDeg + kalaDeg;
+  // पृ.28: "इसको १२ राशियों में घटाया" → ३६०° में से घटाया जाता है
+  const reduced = normalizeDegrees(-sum);
   return { sumDeg: sum, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced) };
 }
 
