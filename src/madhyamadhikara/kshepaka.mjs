@@ -40,3 +40,46 @@ export const PLANET_NAMES = {
 };
 
 export const STATUS = 'IMPLEMENTED';
+
+// ---------------------------------------------------------------------------
+// पुस्तक में क्षेपक की तीन सारणियाँ मिलती हैं — तीनों यहाँ अलग-अलग रखी हैं:
+//  1. KSEPAKA            — पृ.20 (PDF 107): श्लोक ६–८ के अनुसार, केदारदत्त की स्पष्ट सारणी
+//  2. KSEPAKA_BIJA       — पृ.21 (PDF 108): "बीज संस्कृत ग्रह ध्रुव चक्र"
+//  3. KSEPAKA_MODERN_1847— पृ.22 (PDF 109): "शके १८४७ संवत् १९८२ में सबीज ध्रुवक चक्र नवीन गणित से"
+// कौन-सी सारणी व्यवहार में लें, यह Director का निर्णय है; डिफ़ॉल्ट KSEPAKA (श्लोक की) रखी गई है।
+// ---------------------------------------------------------------------------
+
+export const KSEPAKA_BIJA = {
+  surya:        { rashi: 0, amsha: 1,  kala: 38, vikala: 25 },
+  chandra:      { rashi: 0, amsha: 3,  kala: 35, vikala: 29 },
+  chandraUchcha:{ rashi: 9, amsha: 2,  kala: 35, vikala: 57 },
+  rahu:         { rashi: 7, amsha: 2,  kala: 39, vikala: 54 },
+  mangala:      { rashi: 1, amsha: 25, kala: 19, vikala: 47 },
+  budhaKendra:  { rashi: 4, amsha: 3,  kala: 0,  vikala: 1 },
+  guru:         { rashi: 0, amsha: 25, kala: 9,  vikala: 2 },
+  shukraKendra: { rashi: 1, amsha: 15, kala: 41, vikala: 24 },
+  shani:        { rashi: 7, amsha: 15, kala: 28, vikala: 24 },
+};
+
+export const KSEPAKA_MODERN_1847 = {
+  surya:        { rashi: 11, amsha: 19, kala: 41, vikala: 0 },
+  chandra:      { rashi: 11, amsha: 19, kala: 6,  vikala: 0 },
+  chandraUchcha:{ rashi: 5,  amsha: 17, kala: 33, vikala: 0 },
+  rahu:         { rashi: 0,  amsha: 27, kala: 38, vikala: 0 },
+  mangala:      { rashi: 10, amsha: 7,  kala: 8,  vikala: 0 },
+  budhaKendra:  { rashi: 8,  amsha: 29, kala: 33, vikala: 0 },
+  guru:         { rashi: 7,  amsha: 2,  kala: 16, vikala: 0 },
+  shukraKendra: { rashi: 7,  amsha: 20, kala: 9,  vikala: 0 },
+  shani:        { rashi: 9,  amsha: 15, kala: 21, vikala: 0 },
+};
+
+export const TABLES = { shloka: KSEPAKA, bija: KSEPAKA_BIJA, modern1847: KSEPAKA_MODERN_1847 };
+
+/** किसी भी सारणी से क्षेपक — table: 'shloka' (पृ.20) | 'bija' (पृ.21) | 'modern1847' (पृ.22) */
+export function kshepakaFrom(table, planet) {
+  const t = TABLES[table];
+  if (!t) throw new Error(`अज्ञात सारणी: ${table}`);
+  const k = t[planet];
+  if (!k) throw new Error(`अज्ञात ग्रह: ${planet}`);
+  return { ...k };
+}
