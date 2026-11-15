@@ -2,7 +2,7 @@
 // लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch, chandraApogee, sphutaChandraByEpoch, sphutaGati } from '../src/madhyamadhikara/epoch-path.mjs';
 
 const CASES = [
   // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
@@ -97,4 +97,67 @@ test('स्पष्ट सूर्य (चलते अपग के सा�
 test('मन्दफल आज ~१.४८° — २१८° वाले स्थिर अपग से केवल ०.३०° बनता था (यही १.२° की भूल थी)', () => {
   const r = sphutaSuryaByEpoch(new Date('2026-11-15T01:15:00Z'));
   assert.ok(Math.abs(r.phala - 1.48) < 0.05, String(r.phala));
+});
+
+test('चन्द्र का अपग आज ~२४९° (चलता, ४०.७°/वर्ष)', () => {
+  const a = chandraApogee(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(a - 249.1) < 1, String(a));
+});
+
+test('स्पष्ट चन्द्र — आधुनिक स्पष्ट चन्द्र से २.५° के भीतर', () => {
+  const r = sphutaChandraByEpoch(new Date('2026-11-15T01:15:00Z'));
+  let d = Math.abs(r.deg - 271.689); if (d > 180) d = 360 - d;
+  assert.ok(d < 2.5, `${r.deg.toFixed(2)} vs 271.689 → ${d.toFixed(2)}°`);
+});
+
+test('चन्द्र का मन्दफल आज ~२.३° (परम ५.८१°, भुज ~२३°)', () => {
+  const r = sphutaChandraByEpoch(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(r.phala > 2 && r.phala < 2.7, String(r.phala));
+});
+
+test('तिथि — हमारे ही स्पष्ट सूर्य व चन्द्र से आज षष्ठी (पंचांग से मिलान)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const sun = sphutaSuryaByEpoch(d).deg, moon = sphutaChandraByEpoch(d).deg;
+  const elong = ((moon - sun) % 360 + 360) % 360;
+  const tithi = Math.floor(elong / 12) + 1;
+  assert.equal(tithi, 6, `अंतर ${elong.toFixed(2)}° → तिथि ${tithi}`);
+});
+
+test('सूर्य की स्पष्ट गति आज ~१.०१°/दिन (मध्यम ०.९८५६)', () => {
+  const g = sphutaGati('surya', new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(g.gati - 1.0072) < 0.03, String(g.gati));
+  assert.ok(Math.abs(g.madhyamaGati - 0.9855556) < 1e-6);
+});
+
+test('चन्द्र की स्पष्ट गति आज ~११.८°/दिन (मध्यम १३.१७६ — मन्द के कारण धीमा)', () => {
+  const g = sphutaGati('chandra', new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(g.gati - 11.8106) < 0.5, String(g.gati));
+});
+
+test('गति की सीमाएँ: सूर्य ०.९५–१.०२, चन्द्र ११–१५.५ °/दिन', () => {
+  for (let k = 0; k < 12; k++) {
+    const d = new Date(Date.UTC(2026, 0, 1) + k * 30 * 86400000);
+    const s = sphutaGati('surya', d).gati, c = sphutaGati('chandra', d).gati;
+    assert.ok(s > 0.94 && s < 1.03, `सूर्य ${s.toFixed(3)}`);
+    assert.ok(c > 11 && c < 15.5, `चन्द्र ${c.toFixed(3)}`);
+  }
+});
+
+test('सुरक्षा — अज्ञात ग्रह व अमान्य अवधि पर त्रुटि', () => {
+  assert.throws(() => sphutaGati('mangala', new Date()), /अज्ञात ग्रह/);
+  assert.throws(() => sphutaGati('surya', new Date(), 0), /spanDays/);
+});
+
+test('spanDays > 1 पर भी गति **प्रति दिन** ही आती है (समीक्षा की चेतावनी)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const one = sphutaGati('chandra', d).gati;
+  const week = sphutaGati('chandra', d, 7).gati;
+  assert.ok(Math.abs(week - one) < 0.6, `1 दिन ${one.toFixed(3)} vs 7 दिन ${week.toFixed(3)}`);
+  assert.ok(week < 16, `7 दिन की दर ${week.toFixed(3)} — प्रति दिन होनी चाहिए`);
+});
+
+test('spanDays = 30 पर भी दर प्रति दिन (घुमाव सुधार सहित)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const m = sphutaGati('chandra', d, 30).gati;
+  assert.ok(m > 11 && m < 15.5, String(m));
 });
