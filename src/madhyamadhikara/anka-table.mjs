@@ -68,7 +68,12 @@ export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
   for (const v of anka) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`सारणी में अमान्य अङ्क: ${v}`);
   }
-  const needed = Math.round(90 / stepDeg) + 1;   // ०° से ९०° तक के मान
+  // चरण ९०° को पूरा-पूरा बाँटता हो — वरना सारणी के अंतिम मान का अर्थ ही नहीं बचता
+  const steps = 90 / stepDeg;
+  if (!Number.isInteger(steps)) {
+    throw new Error(`चरण ${stepDeg}° ९०° को पूरा नहीं बाँटता (९० ÷ ${stepDeg} = ${steps.toFixed(3)}) — १, २, ३, ५, ६, ९, १०, १५, १८, ३०, ४५ या ९० ही मान्य हैं`);
+  }
+  const needed = steps + 1;   // ०° से ९०° तक के मान
   if (anka.length !== needed) {
     throw new Error(`इस चरण (${stepDeg}°) के लिए ${needed} मान चाहिए, मिले ${anka.length}`);
   }

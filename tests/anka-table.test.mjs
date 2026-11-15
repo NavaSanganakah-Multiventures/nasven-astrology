@@ -73,3 +73,15 @@ test('सामान्य सारणी भी चिह्न का नि
   assert.equal(phalaFromTable(45, t10, 10).sign, 1);
   assert.equal(phalaFromTable(225, t10, 10).sign, -1);
 });
+
+test('जो चरण ९०° को पूरा नहीं बाँटता, वह स्पष्ट रूप से अस्वीकार होता है (७° जैसा)', () => {
+  // ९० ÷ ७ = १२.८६ — यह चरण सारणी के अंतिम मान को अर्थहीन बना देता है
+  assert.throws(() => phalaFromTable(30, new Array(14).fill(10), 7), /पूरा नहीं बाँटता/);
+});
+
+test('मान्य चरण (१५°, १०°, ५°) सही संख्या माँगते हैं', () => {
+  assert.equal(90 / 15 + 1, 7);
+  assert.equal(90 / 10 + 1, 10);
+  assert.equal(90 / 5 + 1, 19);
+  assert.ok(Math.abs(phalaFromTable(45, new Array(19).fill(100), 5).phala - 10) < 1e-9);   // १००/१०
+});
