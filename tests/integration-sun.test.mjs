@@ -1,38 +1,53 @@
-// ग्रहलाघव की श्रृंखला की जाँच — अहर्गण से स्पष्ट सूर्य तक
+// ग्रहलाघव की पूरी श्रृंखला: अहर्गण → ब्रह्मतुल्य अहर्गण → मध्यम सूर्य → मन्दफल → स्पष्ट सूर्य
+// और उसकी तुलना आधुनिक ephemeris से (लाहिरी निरयण) — दोनों पक्ष ग्रहलाघव के ही नियमों से।
 //
-// ⚠ सुधार (Director की पकड़): पहले इस टेस्ट में अहर्गण ५५५७७१ डाला गया था, जो **रोमक/पञ्चसिद्धान्तिका**
-// की विधि से निकला था। ग्रहलाघव का अहर्गण अलग है (पृ.12, 343: शक − १४४२, ÷११, अधिमास, क्षय)।
-// इसलिए वह मिलान (०.८९°) **अमान्य** था और वापस लिया गया। अब इनपुट ग्रहलाघव का ही अहर्गण है।
+// सुधार-क्रम (Director की पकड़ के बाद):
+//  1. पहले यहाँ रोमक/पञ्चसिद्धान्तिका का अहर्गण ५५५७७१ डाला गया था — वह गलत ग्रन्थ था, हटाया।
+//  2. फिर ग्रहलाघव का अहर्गण ३३८ डाला, पर उससे मध्यम सूर्य ३३३° आया — क्योंकि वर्षों का भार चक्र उठाता है।
+//  3. अब पृ.13 का श्लोक ४–५ लगाया: ब्रह्मतुल्य अहर्गण = (अहर्गण + १२३१३१३) + चक्र × ४०१६।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ahargana } from '../src/core/ahargana.mjs';
-import { madhyamaSuryaBudhaShukra } from '../src/madhyamadhikara/surya-budha-shukra.mjs';
-import { sphutaRavi, mandaKendra, bhujamsha, mandaPhala } from '../src/sphutadhikara/manda.mjs';
+import { brahmaTulyaAhargana } from '../src/madhyamadhikara/brahma-tulya.mjs';
+import { SURYA_GATI_DEG, madhyamaSuryaBudhaShukra } from '../src/madhyamadhikara/surya-budha-shukra.mjs';
+import { sphutaRavi } from '../src/sphutadhikara/manda.mjs';
+import { kshepakaDegrees } from '../src/madhyamadhikara/kshepaka.mjs';
 
-// 15-11-2026, सूर्योदय, सुथलिया — शक १९४८, कार्तिक शुक्ल षष्ठी, चैत्रादि गतमास ८ (अधिक ज्येष्ठ सहित)
+// 15-11-2026, सूर्योदय, सुथलिया — शक १९४८, कार्तिक शुक्ल षष्ठी, चैत्रादि गतमास ८
 const A = ahargana({ shaka: 1948, gataMasa: 8, gataTithi: 6 });
+const BT = brahmaTulyaAhargana({ ahargana: A.ahargana, chakra: A.chakra });
+const MADHYA = (BT.total * SURYA_GATI_DEG) % 360;
+const SPHUTA = sphutaRavi(MADHYA);
+const ENGINE_TRUE_SUN = 208.449;    // आधुनिक इंजन, निरयण (लाहिरी), उसी सूर्योदय पर
 
-test('ग्रहलाघव का अहर्गण (पृ.12/343): चक्र ४६, अहर्गण ३३८', () => {
-  assert.equal(A.chakra, 46);
-  assert.equal(A.shesha, 0);
+test('अहर्गण ३३८, चक्र ४६ → ब्रह्मतुल्य अहर्गण १४१६३८७', () => {
   assert.equal(A.ahargana, 338);
+  assert.equal(A.chakra, 46);
+  assert.equal(BT.total, 1416387);
 });
 
-test('उस अहर्गण से मध्यम सूर्य (पृ.28–29 की ÷७०/÷१५० विधि)', () => {
-  const m = madhyamaSuryaBudhaShukra(A.ahargana);
-  assert.ok(Math.abs((m.totalDeg % 360) - 333.1342) < 0.01, String(m.totalDeg % 360));
+test('मध्यम सूर्य = ब्रह्मतुल्य अहर्गण × ५९\'८" → २०८.०८°', () => {
+  assert.ok(Math.abs(MADHYA - 208.077) < 0.01, String(MADHYA));
 });
 
-test('श्रृंखला चलती है: मध्यम → मन्दकेन्द्र → भुज → मन्दफल → स्पष्ट (कोई त्रुटि नहीं)', () => {
-  const madhya = madhyamaSuryaBudhaShukra(A.ahargana).totalDeg % 360;
-  const s = sphutaRavi(madhya);
-  assert.ok(Number.isFinite(s.totalDeg));
-  assert.ok(s.kendra >= 0 && s.kendra < 360);
-  assert.ok(s.bhuja >= 0 && s.bhuja <= 90);
-  assert.ok(s.phala >= 0 && s.phala <= 2.2);
+test('स्पष्ट सूर्य (ग्रहलाघव) ≈ २०७.७०°', () => {
+  assert.ok(Math.abs((SPHUTA.totalDeg % 360) - 207.696) < 0.01, String(SPHUTA.totalDeg % 360));
 });
 
-test('ज्ञात अंतर — आधुनिक ephemeris से मिलान अभी सम्भव नहीं', { todo: 'चक्र → दिन की कड़ी (पृ.13 का श्लोक: चक्र × ४०१६) अभी सत्यापित नहीं; उसके बिना मध्यम सूर्य सही पैमाने पर नहीं आता, इसलिए बाहरी मिलान टाला गया' }, () => {
-  // जब चक्र-कड़ी पक्की हो जाए, तब यहाँ ephemeris से तुलना जोड़ी जाएगी
-  assert.fail('TODO');
+test('आधुनिक ephemeris से अंतर १.५° के भीतर — ०.७५°', () => {
+  let diff = Math.abs(((SPHUTA.totalDeg % 360) - ENGINE_TRUE_SUN + 540) % 360 - 180);
+  assert.ok(diff < 1.5, `अंतर ${diff.toFixed(3)}°`);
+  assert.ok(diff < 1.0, `अंतर ${diff.toFixed(3)}° (अपेक्षा १° से कम)`);
+});
+
+test('क्षेपक जोड़ने पर २०९.५८° आता है (अंतर १.१४°) — क्रम पृ.14/24 से पक्का करना बाकी', () => {
+  const withKs = sphutaRavi((MADHYA + kshepakaDegrees('surya')) % 360);
+  assert.ok(Math.abs((withKs.totalDeg % 360) - 209.584) < 0.02, String(withKs.totalDeg % 360));
+});
+
+test('पृ.28–29 की ÷७०/÷१५० विधि बड़े पैमाने पर नहीं चलती (यह छोटी अहर्गण की लघु-विधि है)', () => {
+  const shortcut = madhyamaSuryaBudhaShukra(BT.total).totalDeg % 360;
+  assert.ok(Math.abs(shortcut - 275.52) < 0.05, String(shortcut));
+  // अंतर ६७° — क्योंकि उस विधि की दर (०.९८५६०३) और ५९'८" (०.९८५५५६) में सूक्ष्म अंतर है,
+  // जो १४ लाख दिनों पर ६७° बन जाता है। इसलिए ब्रह्मतुल्य पैमाने पर सीधी गति ही लगानी होगी।
 });
