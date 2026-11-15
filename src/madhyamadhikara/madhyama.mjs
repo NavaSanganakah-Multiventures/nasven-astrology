@@ -32,8 +32,9 @@ export function madhyamaGraha({ ahargana, gati, planet, chakra = 0, table = 'shl
   const k = kshepakaFrom(table, planet);
   const dhruvaDeg = dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
   const total = ahargana * gati + dhruvaDeg * chakra + dhruvaDeg;
-  return { degrees: ((total % 360) + 360) % 360, dms: degreesToDms(total),
-           rashi: rashiOf(total), kshepakaDeg: dhruvaDeg };
+  // rashis = कुल राशियाँ (असंक्षिप्त), rashi = राशि-चिह्न 0–11 — बाकी मॉड्यूलों जैसा ही आकार
+  return { degrees: ((total % 360) + 360) % 360, totalDeg: total, dms: degreesToDms(total),
+           rashis: Math.floor(total / 30), rashi: rashiOf(total), kshepakaDeg: dhruvaDeg };
 }
 
 /** देशान्तर संस्कार — पृ.24: "अपने देशीय खमध्य व रेखादेशीय खमध्यों के अन्तर योजन में ६ का भाग" */

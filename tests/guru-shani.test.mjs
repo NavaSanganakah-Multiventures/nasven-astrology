@@ -39,3 +39,23 @@ test('सुरक्षा — अमान्य अहर्गण पर स
   assert.throws(() => madhyamaGuru(-1), /ahargana/);
   assert.throws(() => madhyamaShani(NaN), /ahargana/);
 });
+
+test('अहर्गण ० पर दोनों शून्य (निचली सीमा)', () => {
+  for (const [name, fn] of [['guru', madhyamaGuru], ['shani', madhyamaShani]]) {
+    const r = fn(0);
+    assert.equal(r.totalDeg, 0, name);
+    assert.equal(r.rashis, 0, name);
+    assert.equal(r.rashi, 0, name);
+    assert.deepEqual(r.dms, { rashi: 0, amsha: 0, kala: 0, vikala: 0 }, name);
+  }
+});
+
+test('बड़े अहर्गण पर rashis (कुल) और rashi (०–११) में संबंध बना रहता है', () => {
+  for (const A of [4332, 10765, 20000, 100000]) {
+    for (const [name, fn] of [['guru', madhyamaGuru], ['shani', madhyamaShani]]) {
+      const r = fn(A);
+      assert.equal(r.rashi, r.rashis % 12, `${name} A=${A}`);           // और चिह्न उसी का शेष
+      assert.ok(r.rashi >= 0 && r.rashi <= 11, `${name} A=${A} rashi=${r.rashi}`);
+    }
+  }
+});

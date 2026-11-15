@@ -18,9 +18,17 @@ import { assertNonNegative } from '../core/validate.mjs';
 export const GURU_GATI_DEG = 1 / 12 - 1 / (70 * 60);
 export const SHANI_GATI_DEG = 1 / 30 + 1 / (156 * 60);
 
+/**
+ * फल का आकार।
+ *
+ * दो राशि-क्षेत्र जान-बूझकर अलग हैं (समीक्षा में यह पूछा गया था):
+ *  - `rashis`  = कुल राशियाँ, असंक्षिप्त (पुस्तक की परिपाटी — "राशियाँ १०९ … भगण ९ राशि १")
+ *  - `rashi`   = राशि-चिह्न, 0–11 में (कुंडली के लिए)
+ * दोनों में संबंध सदा सत्य रहता है: rashis % 12 === rashi (tests/audit.test.mjs में जाँचा जाता है)।
+ */
 function shape(totalDeg, extra = {}) {
-  return { totalDeg, ...extra, dms: degreesToDms(totalDeg),
-           rashis: Math.floor(totalDeg / 30), rashi: rashiOf(totalDeg) };
+  const rashis = Math.floor(totalDeg / 30);
+  return { totalDeg, ...extra, dms: degreesToDms(totalDeg), rashis, rashi: rashiOf(totalDeg) };
 }
 
 /** मध्यम गुरु — अहर्गण/१२ अंश − अहर्गण/७० कला (पृ.38) */
