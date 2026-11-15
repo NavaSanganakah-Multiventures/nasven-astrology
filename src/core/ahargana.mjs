@@ -34,14 +34,14 @@ export function adhimasaRaw(masa, chakra) {
  * @param {number} o.gataTithi    गत तिथि (शुक्ल प्रतिपदा पर 0)
  * @param {number} [o.nireka=0]   अधिमास में से घटाने की संख्या — पृ.12 का अपवाद
  *                                ("वैशाखात् प्रागेवाधिको मासो लभ्यते स न ग्राह्यः ... निरेक एव ग्राह्यः")
- * @param {number} [o.saika=0]    वार ठीक करने के लिए अहर्गण में जोड़ी जाने वाली संख्या — पृ.12
- *                                ("अभीष्टवारार्थं सैकः कृतः")
+ * @param {number} [o.saika=0]    वार ठीक करने के लिए अहर्गण में जोड़ी/घटाई जाने वाली संख्या — पृ.12
+ *                                ("अभीष्टवारार्थं सैकः कृतः" = +1), पृ.13 ("अभीष्टवारार्थं निरेकः कृतः" = −1)
  */
-export function ahargana({ shaka, gataMasa = 0, gataTithi = 0, nireka = 0, saika = 0 }) {
+export function ahargana({ shaka, gataMasa = 0, gataTithi = 0, nireka = 0, adhika = 0, saika = 0 }) {
   const { chakra, shesha } = chakraShesha(shaka);
   const masa = 12 * shesha + gataMasa;                 // पृ.12 "रविहतम् ३६ ... गतमासयुक्तम्"
   const adhimasaNiyam = adhimasaRaw(masa, chakra);
-  const adhimasa = adhimasaNiyam - nireka;
+  const adhimasa = adhimasaNiyam - nireka + adhika;   // अपवाद: पृ.12 (निरेक) व पृ.13 (अधिक)
   const totalMasa = masa + adhimasa;                   // पृ.12 "अनेन युतं दृष्टं ३७"
   const tithiBase = totalMasa * 30 + gataTithi;        // पृ.12 "त्रिंशद्गुणितं १११० ... गततिथियुतम्"
   const chakraShadamsa = Math.floor(chakra / 6);       // पृ.12 "चक्रस्य षडंशेन १ युतम्"
@@ -62,8 +62,14 @@ export function vara(chakra, aharganaValue) {
 
 /**
  * स्थिति: PARTIAL
- * ऊपर के फंक्शन पुस्तक के तीन उदाहरणों से मिलाए जा चुके हैं (tests/ahargana.test.mjs),
- * पर `nireka` (अधिमास-अपवाद) की सामान्य शर्त अभी पन्ने से नहीं निकाली गई — केवल शक 1555
- * का उदाहरण (वैशाख से पहले अधिक मास → निरेक 1) लागू है। शर्त मिलने तक यह फंक्शन PARTIAL है।
+ *
+ * अधिमास-अपवाद के दोनों पक्ष पुस्तक में मिलते हैं, पर सामान्य शर्त नहीं मिली:
+ *  - निरेक (एक कम): शक 1555 — "अत्र वैशाखात् प्रागेवाधिको मासो लभ्यते स न ग्राह्यः ... निरेक एव
+ *    ग्राह्यः" (पृ.12)। अधिक मास वैशाख से पहले पड़ रहा हो तो एक घटाओ।
+ *  - अधिक (एक ज़्यादा): शक 1530 — "अत्राधिमासोऽधिको न लभ्यते तथापि ग्राह्यः ... अधिमासौ २" (पृ.13)।
+ *    नियम से न मिले पर वर्ष में अधिक मास हो तो एक बढ़ाओ।
+ * दोनों को कॉलर `nireka` / `adhika` से देता है; स्वतः निर्णय की शर्त पन्ने से निकालनी बाकी है।
+ *
+ * वार (vara) भी PARTIAL: शक 1555 का उदाहरण मिलता है, 1530 और 1574 नहीं (देखें tests में todo)।
  */
 export const STATUS = 'PARTIAL';
