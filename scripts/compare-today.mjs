@@ -5,7 +5,7 @@
 // ग्रहलाघव की ओर से: अहर्गण (पृ.12/343) → ब्रह्मतुल्य (पृ.13) → मध्यम → मन्दफल → स्पष्ट
 // इंजन की ओर से: नीचे दिए मान (astronomy-engine, लाहिरी निरयण, 15-11-2026 सूर्योदय, सुथलिया)
 import { ahargana } from '../src/core/ahargana.mjs';
-import { madhyamaByEpoch, daysSinceEpoch, sphutaSuryaByEpoch, sphutaChandraByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, sphutaSuryaByEpoch, sphutaChandraByEpoch, sphutaGati } from '../src/madhyamadhikara/epoch-path.mjs';
 import { CHANDRA_GATI_DEG, madhyamaChandra } from '../src/madhyamadhikara/chandra.mjs';
 import { sphutaRavi } from '../src/sphutadhikara/manda.mjs';
 import { madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
@@ -34,11 +34,13 @@ console.log(`अहर्गण ${a.ahargana}, चक्र ${a.chakra}, यु�
 console.log('');
 console.log('सूर्य (ग्रहलाघव)  मध्यम ' + fmt(sunMean) + '   स्पष्ट ' + fmt(sunSph) + '  (अपग ' + sunSphuta.apogee.toFixed(1) + '°, फल ' + sunSphuta.phala.toFixed(2) + '°)');
 console.log('सूर्य (इंजन)                        स्पष्ट ' + fmt(ENGINE.sun) + `   अंतर ${diff(sunSph, ENGINE.sun).toFixed(2)}°`);
+console.log('सूर्य गति (हमारी) ' + sphutaGati('surya', SUNRISE).gati.toFixed(4) + '°/दिन   (इंजन १.००७२)');
 console.log('');
 console.log('चन्द्र (ग्रहलाघव) मध्यम ' + fmt(moonMean) + '   स्पष्ट ' + fmt(moonSphuta.deg) +
   '  (अपग ' + moonSphuta.apogee.toFixed(1) + '°, फल ' + moonSphuta.phala.toFixed(2) + '°)');
 console.log('चन्द्र (इंजन)                       स्पष्ट ' + fmt(ENGINE.moon) +
   `   अंतर ${diff(moonSphuta.deg, ENGINE.moon).toFixed(2)}°`);
+console.log('चन्द्र गति (हमारी) ' + sphutaGati('chandra', SUNRISE).gati.toFixed(4) + '°/दिन   (इंजन ११.८१०६)');
 console.log('');
 const ours = tithiFromLongitudes(sunSph, moonSphuta.deg);
 const eng = tithiFromLongitudes(ENGINE.sun, ENGINE.moon);

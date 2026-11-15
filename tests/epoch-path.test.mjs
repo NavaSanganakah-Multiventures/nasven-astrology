@@ -2,7 +2,7 @@
 // लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch, chandraApogee, sphutaChandraByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch, chandraApogee, sphutaChandraByEpoch, sphutaGati } from '../src/madhyamadhikara/epoch-path.mjs';
 
 const CASES = [
   // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
@@ -121,4 +121,29 @@ test('तिथि — हमारे ही स्पष्ट सूर्य
   const elong = ((moon - sun) % 360 + 360) % 360;
   const tithi = Math.floor(elong / 12) + 1;
   assert.equal(tithi, 6, `अंतर ${elong.toFixed(2)}° → तिथि ${tithi}`);
+});
+
+test('सूर्य की स्पष्ट गति आज ~१.०१°/दिन (मध्यम ०.९८५६)', () => {
+  const g = sphutaGati('surya', new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(g.gati - 1.0072) < 0.03, String(g.gati));
+  assert.ok(Math.abs(g.madhyamaGati - 0.9855556) < 1e-6);
+});
+
+test('चन्द्र की स्पष्ट गति आज ~११.८°/दिन (मध्यम १३.१७६ — मन्द के कारण धीमा)', () => {
+  const g = sphutaGati('chandra', new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(g.gati - 11.8106) < 0.5, String(g.gati));
+});
+
+test('गति की सीमाएँ: सूर्य ०.९५–१.०२, चन्द्र ११–१५.५ °/दिन', () => {
+  for (let k = 0; k < 12; k++) {
+    const d = new Date(Date.UTC(2026, 0, 1) + k * 30 * 86400000);
+    const s = sphutaGati('surya', d).gati, c = sphutaGati('chandra', d).gati;
+    assert.ok(s > 0.94 && s < 1.03, `सूर्य ${s.toFixed(3)}`);
+    assert.ok(c > 11 && c < 15.5, `चन्द्र ${c.toFixed(3)}`);
+  }
+});
+
+test('सुरक्षा — अज्ञात ग्रह व अमान्य अवधि पर त्रुटि', () => {
+  assert.throws(() => sphutaGati('mangala', new Date()), /अज्ञात ग्रह/);
+  assert.throws(() => sphutaGati('surya', new Date(), 0), /spanDays/);
 });

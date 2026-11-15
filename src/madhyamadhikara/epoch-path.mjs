@@ -135,3 +135,32 @@ export function sphutaChandraByEpoch(date) {
   const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
   return { mean, apogee, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
+
+// ---------------------------------------------------------------------------
+// स्पष्ट गति (भुक्ति) — स्पष्ट स्थिति के अंतर से
+//
+// पुस्तक की परिपाटी: भुक्ति = आज की स्पष्ट स्थिति और कल की स्पष्ट स्थिति का अंतर।
+// यहाँ केन्द्रीय अंतर (आधे दिन पहले और आधे दिन बाद) लिया गया है — वह अधिक सटीक है और
+// वही परिभाषा रखता है (प्रति दिन अंश)।
+const SPHUTA = { surya: sphutaSuryaByEpoch, chandra: sphutaChandraByEpoch };
+
+/**
+ * स्पष्ट गति (°/दिन)।
+ * @param {string} planet 'surya' | 'chandra'
+ * @param {Date|number} date
+ * @param {number} [spanDays=1] अंतर की अवधि (दिन)
+ */
+export function sphutaGati(planet, date, spanDays = 1) {
+  const fn = SPHUTA[planet];
+  if (!fn) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(SPHUTA).join(', ')})`);
+  const t = date instanceof Date ? date.getTime() : date;
+  if (!Number.isFinite(t)) throw new Error(`अमान्य तिथि: ${date}`);
+  if (!(spanDays > 0)) throw new Error(`अमान्य spanDays: ${spanDays}`);
+  const half = (spanDays * 86400000) / 2;
+  const before = fn(new Date(t - half)).deg;
+  const after = fn(new Date(t + half)).deg;
+  let gati = after - before;
+  if (gati < -180) gati += 360;
+  if (gati > 180) gati -= 360;
+  return { gati, madhyamaGati: GATI[planet], before, after };
+}
