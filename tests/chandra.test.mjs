@@ -41,3 +41,27 @@ test('सुरक्षा — rashi सदा 0–11 में रहता �
     assert.ok(r.rashis >= 0, `A=${A} rashis=${r.rashis}`);
   }
 });
+
+// --- पृ.30 का हल किया उदाहरण (अहर्गण ३३२८), चन्द्र-साधन ---
+import { madhyamaChandra as mc } from '../src/madhyamadhikara/chandra.mjs';
+
+test('पृ.30 — ३३२८ × १४ = ४६५९२, और ४६५९२ ÷ १७ = २७४० अंश ४२ कला २१ विकला', () => {
+  assert.equal(3328 * 14, 46592);                                   // "अहर्गण ३३२८ को १४ से गुणा करने से ४६५९२"
+  const q = 46592 / 17;                                             // २७४०।४२।२१ (पुस्तक का अंक)
+  assert.equal(Math.floor(q), 2740);
+  assert.equal(Math.floor((q - 2740) * 60), 42);
+  assert.ok(Math.abs(((q - 2740) * 60 - 42) * 60 - 21) < 1, String(((q - 2740) * 60 - 42) * 60));
+});
+
+test('पृ.30 — दूसरा घटाव २३ कला ४५ विकला है (यानी भाजक १४०, १५० नहीं)', () => {
+  const with140 = 3328 / 140;                                       // २३।४५–४६ — पुस्तक का अंक २३।४५
+  assert.equal(Math.floor(with140), 23);
+  assert.ok(Math.abs((with140 - 23) * 60 - 45) < 2, String((with140 - 23) * 60));
+  const with150 = 3328 / 150;                                       // २२।११ — मिलता नहीं
+  assert.notEqual(Math.floor(with150), 23);
+});
+
+test('ज्ञात अंतर — पृ.30 का अंतिम अंक ४३८५१।५३।३६ में एक अंश की भूल है', { todo: 'पुस्तक ने कला-विकला घटाते समय अंश उधार नहीं लिया; सही ४३८५०।५३।३६ है' }, () => {
+  const r = mc(3328);
+  assert.equal(Math.floor(r.totalDeg), 43851);
+});
