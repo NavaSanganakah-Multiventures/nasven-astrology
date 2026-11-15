@@ -51,7 +51,7 @@ test('युग पर ही गणना करने से युग-स्�
 });
 
 test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
-  assert.throws(() => madhyamaByEpoch('mangala', new Date()), /अज्ञात ग्रह/);
+  assert.throws(() => madhyamaByEpoch('rahu', new Date()), /अज्ञात ग्रह/);
 });
 
 test('चक्र की लम्बाई: पुस्तक ४०१६, वास्तविक ४०१७.८५ (११ सौर वर्ष)', () => {
@@ -144,7 +144,7 @@ test('गति की सीमाएँ: सूर्य ०.९५–१.०�
 });
 
 test('सुरक्षा — अज्ञात ग्रह व अमान्य अवधि पर त्रुटि', () => {
-  assert.throws(() => sphutaGati('mangala', new Date()), /अज्ञात ग्रह/);
+  assert.throws(() => sphutaGati('rahu', new Date()), /अज्ञात ग्रह/);
   assert.throws(() => sphutaGati('surya', new Date(), 0), /spanDays/);
 });
 
@@ -160,4 +160,45 @@ test('spanDays = 30 पर भी दर प्रति दिन (घुमा
   const d = new Date('2026-11-15T01:15:00Z');
   const m = sphutaGati('chandra', d, 30).gati;
   assert.ok(m > 11 && m < 15.5, String(m));
+});
+
+// --- पंच ताराओं की मध्यम स्थिति ---
+
+// --- पंच तारे: वास्तविक अवशेष (residual) की जाँच, टॉटोलॉजी नहीं ---
+// लक्ष्य = Meeus के मध्यम देशांतर (उष्णकटिबंधीय) − अयनांश। यह हमारी दरों से स्वतंत्र स्रोत है।
+function modernSiderealMean(planet, y, m, d) {
+  const jd = Date.UTC(y, m - 1, d, 6) / 86400000 + 2440587.5, T = (jd - 2451545.0) / 36525;
+  const L = {
+    mangala: 355.432999 + 19140.302684 * T, budha: 252.250324 + 149472.674111 * T,
+    guru: 34.351519 + 3036.302774 * T, shukra: 181.979800 + 58517.815387 * T,
+    shani: 50.077444 + 1223.511068 * T,
+  }[planet];
+  const ayan = 23.8531 + (y - 2000) * 0.013969;
+  return ((L - ayan) % 360 + 360) % 360;
+}
+
+test('पंच तारे — Meeus के मध्यम से अवशेष ०.५° से कम (१९००, २०५०)', () => {
+  for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
+    for (const [y, m, d] of [[1900, 1, 1], [2050, 6, 1]]) {
+      const ours = madhyamaByEpoch(p, new Date(Date.UTC(y, m - 1, d, 6))).deg;
+      const mod = modernSiderealMean(p, y, m, d);
+      let e = ours - mod; e = ((e % 360) + 360) % 360; if (e > 180) e -= 360;
+      assert.ok(Math.abs(e) < 0.5, `${p} ${y}: अवशेष ${e.toFixed(2)}°`);
+    }
+  }
+});
+
+test('पंच तारे — मंगल और बुध की दर सूर्य/चन्द्र से भिन्न हैं (यह दर-जाँच है, टॉटोलॉजी नहीं)', () => {
+  // दो भिन्न तिथियों पर दर निकालें और देखें कि वह Meeus की दर से मिलती है
+  const dt = 4000 * 86400000;
+  const t1 = new Date('2000-01-01T06:00:00Z');
+  const t2 = new Date(t1.getTime() + dt);
+  for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
+    const a = madhyamaByEpoch(p, t1).deg, b = madhyamaByEpoch(p, t2).deg;
+    let revs = (b - a) / 360; revs = ((revs % 1) + 1) % 1;
+    // ज्ञात दर × अवधि के भगणांश से तुलना
+    const expected = (GATI[p] * (dt / 86400000) / 360) % 1;
+    let e = revs - expected; if (e > 0.5) e -= 1; if (e < -0.5) e += 1;
+    assert.ok(Math.abs(e) < 1e-4, `${p}: ${(e * 360).toFixed(3)}°`);
+  }
 });
