@@ -3,7 +3,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-वर्तमान: IMPLEMENTED **13**, PARTIAL **4**, PLANNED **65** (कुल 82)
+वर्तमान: IMPLEMENTED **14**, PARTIAL **4**, PLANNED **64** (कुल 82)
 
 ## 1. मध्यमाधिकार
 
@@ -36,7 +36,7 @@
 | 1-25 | `madhyamaBudhaKendra` | मध्यम बुधकेन्द्र | पृ.36–37: ३×अहर्गण + (३×अहर्गण)/२८ − अहर्गण/३८ (कला) | 36 | page-read | IMPLEMENTED |
 | 1-26 | `madhyamaGuru` | मध्यम गुरु | पृ.38: अहर्गण/१२ (अंश) − अहर्गण/७० (कला) | 38 | page-read | IMPLEMENTED |
 | 1-27 | `madhyamaShani` | मध्यम शनि | पृ.40–41: अहर्गण/३० (अंश) + अहर्गण/१५६ (कला) | 40 | page-read | IMPLEMENTED |
-| 1-28 | `madhyamaShukraKendra` | मध्यम शुक्रकेन्द्र | पृ.39: शुक्रकेन्द्र की विधि — अंकों में विरोध है | 39 | page-read | PLANNED |
+| 1-28 | `madhyamaShukraKendra` | मध्यम शुक्रकेन्द्र | पृ.38–39: ३×अहर्गण/५ + ३×अहर्गण/१८१ (दोनों अंश) | 39 | page-read | IMPLEMENTED |
 
 ## 2. रविचन्द्रस्पष्टाधिकार
 
