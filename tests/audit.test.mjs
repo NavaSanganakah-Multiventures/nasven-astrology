@@ -47,3 +47,12 @@ test('chakra अमान्य हो तो राहु और सामा�
   assert.throws(() => madhyamaGraha({ ahargana: 100, gati: 0.98, planet: 'surya', chakra: -2 }), /chakra/);
   assert.throws(() => madhyamaGraha({ ahargana: 100, gati: -0.98, planet: 'surya' }), /gati/);
 });
+
+test('हर मॉड्यूल में rashis % 12 === rashi (कुल राशि और राशि-चिह्न का संबंध)', () => {
+  for (const [name, fn] of Object.entries(modules)) {
+    for (const A of [0, 1, 3328, 4332, 20000]) {
+      const r = fn(A);
+      assert.equal(r.rashi, r.rashis % 12, `${name} A=${A} rashis=${r.rashis} rashi=${r.rashi}`);
+    }
+  }
+});
