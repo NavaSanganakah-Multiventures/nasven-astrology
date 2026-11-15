@@ -1,0 +1,47 @@
+// युग-मार्ग — पुस्तक की कड़ी, पर वास्तविक दिनों के साथ
+// लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON } from '../src/madhyamadhikara/epoch-path.mjs';
+
+const CASES = [
+  // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
+  ['1900-01-01T06:00:00Z', 257.86, 256.97],
+  ['1979-03-01T06:00:00Z', 345.91, 314.69],
+  ['2000-01-01T06:00:00Z', 191.17, 256.16],
+  ['2026-11-15T01:15:00Z', 274.39, 209.93],
+  ['2050-06-01T06:00:00Z', 180.64, 45.17],
+];
+const diff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+test('गतियाँ पुस्तक की हैं: सूर्य ५९\'८", चन्द्र १३।१०।३४।५१', () => {
+  assert.ok(Math.abs(GATI.surya - 0.9855556) < 1e-6);
+  assert.ok(Math.abs(GATI.chandra - 13.1763472) < 1e-6);
+});
+
+test('युग से दिन — 2026-11-15 सूर्योदय तक लगभग १,८५,०४३', () => {
+  const d = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(d - 185043) < 2, String(d));
+});
+
+for (const [iso, modernMoon] of CASES) {
+  test(`चन्द्र ${iso.slice(0,10)} — आधुनिक मध्यम से २.५° के भीतर`, () => {
+    // सहनशीलता २.५°: पुस्तक की चन्द्र-गति (१३।१०।३४।५१) आधुनिक से ०.००००११६°/दिन धीमी है,
+    // जो १५० वर्षों में ०.६४° बनती है — इसीलिए 1900 में अंतर १.७°, 2050 में २.२°।
+    const r = madhyamaByEpoch('chandra', new Date(iso));
+    assert.ok(diff(r.deg, modernMoon) < 2.5, `${r.deg.toFixed(2)} vs ${modernMoon} → ${diff(r.deg, modernMoon).toFixed(2)}°`);
+  });
+}
+
+test('सूर्य 2026-11-15 — १२° के भीतर (पुस्तक की गति ५९\'८" धीमी है, यह ज्ञात है)', () => {
+  const r = madhyamaByEpoch('surya', new Date('2026-11-15T01:15:00Z'));
+  assert.ok(diff(r.deg, 209.93) < 12, `${r.deg.toFixed(2)} vs 209.93`);
+});
+
+test('युग पर ही गणना करने से युग-स्थिति ही मिलती है', () => {
+  assert.ok(Math.abs(madhyamaByEpoch('chandra', new Date('1520-03-30T06:00:00Z')).deg - EPOCH_LON.chandra) < 1e-9);
+});
+
+test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
+  assert.throws(() => madhyamaByEpoch('mangala', new Date()), /अज्ञात ग्रह/);
+});
