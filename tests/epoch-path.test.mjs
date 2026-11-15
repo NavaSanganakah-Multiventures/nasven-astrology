@@ -2,7 +2,7 @@
 // लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra } from '../src/madhyamadhikara/epoch-path.mjs';
 
 const CASES = [
   // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
@@ -44,4 +44,19 @@ test('युग पर ही गणना करने से युग-स्�
 
 test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
   assert.throws(() => madhyamaByEpoch('mangala', new Date()), /अज्ञात ग्रह/);
+});
+
+test('चक्र की लम्बाई: पुस्तक ४०१६, वास्तविक ४०१७.८५ (११ सौर वर्ष)', () => {
+  assert.equal(DAYS_PER_CHAKRA_BOOK, 4016);
+  assert.ok(Math.abs(DAYS_PER_CHAKRA_REAL - 4017.846) < 0.01, String(DAYS_PER_CHAKRA_REAL));
+});
+
+test('केवल ४०१६ → ४०१७.८५ बदलने से फल बिगड़ता है (इसीलिए मुख्य मार्ग युग-दिन है)', () => {
+  const real = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'));       // १८५,०४३
+  const book = totalDaysFromChakra({ chakra: 46, ahargana: 338 });      // १८५,०७४
+  const half = totalDaysFromChakra({ chakra: 46, ahargana: 338, daysPerChakra: DAYS_PER_CHAKRA_REAL });
+  const full = totalDaysFromChakra({ chakra: 46, ahargana: 241, daysPerChakra: DAYS_PER_CHAKRA_REAL });
+  assert.ok(Math.abs(book - real) < 40, `${book} vs ${real}`);          // +३१
+  assert.ok(half > book, 'आधा सुधार और बिगाड़ता है');                    // +११६
+  assert.ok(Math.abs(full - real) < 25, `${full} vs ${real}`);          // +१९
 });

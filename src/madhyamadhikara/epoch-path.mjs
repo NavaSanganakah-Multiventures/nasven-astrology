@@ -19,6 +19,10 @@
 import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 
+// चक्र की लम्बाई — पुस्तक बनाम वास्तविक
+export const DAYS_PER_CHAKRA_BOOK = 4016;        // पृ.13 ("चक्रानुषनपाख्याढ्यो ४०१६")
+export const DAYS_PER_CHAKRA_REAL = 11 * 365.2587; // = ४०१७.८५ — ११ सौर वर्ष
+
 export const EPOCH_ISO = '1520-03-30T06:00:00Z';   // शक १४४२ चैत्र शुक्ल प्रतिपदा
 export const EPOCH_MS = Date.UTC(1520, 2, 30, 6);
 
@@ -50,3 +54,19 @@ export function madhyamaByEpoch(planet, date) {
 }
 
 export const STATUS = 'IMPLEMENTED';
+
+/**
+ * चक्र-आधारित कुल दिन — पुस्तक का रूप, पर चक्र की लम्बाई चुनने योग्य।
+ * ध्यान: केवल ४०१६ → ४०१७.८५ बदलने से फल **बिगड़ता** है, क्योंकि अहर्गण स्वयं सावन-गिनती है
+ * (आज ३३८, जबकि नागरिक दिन २४१)। इसीलिए मुख्य मार्ग `madhyamaByEpoch` है, यह नहीं।
+ *
+ *   युग से वास्तविक दिन            = १८५,०४३
+ *   ४६ × ४०१६ + ३३८   (पुस्तक)     = १८५,०७४  → +३१ दिन
+ *   ४६ × ४०१७.८५ + ३३८ (आधा सुधार) = १८५,१५९  → +११६ दिन
+ *   ४६ × ४०१७.८५ + २४१ (पूरा सुधार) = १८५,०६२  → +१९ दिन
+ */
+export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_BOOK }) {
+  assertNonNegative('chakra', chakra);
+  assertNonNegative('ahargana', ahargana);
+  return chakra * daysPerChakra + ahargana;
+}
