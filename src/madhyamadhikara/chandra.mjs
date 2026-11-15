@@ -11,21 +11,24 @@
 // जाँच: १४ − १४/१७ = १३।१०।३५।१७… और अहर्गण/१४० कला = अहर्गण/८४०० अंश घटाने पर
 // गति १३।१०।३४।५१ के बराबर आती है — यानी पुस्तक की अपनी बताई मध्यमा गति से नियम मेल खाता है।
 import { degreesToDms } from '../core/units.mjs';
+import { assertNonNegative } from '../core/validate.mjs';
 
 /** चन्द्र की मध्यमा दैनिक गति — पृ.27: १३ अंश १० कला ३४ विकला ५१ (तृतीयांश) */
 export const CHANDRA_GATI_DEG = 13 + 10 / 60 + 34 / 3600 + 51 / 216000;
 
 /** मध्यम चन्द्र (दशमलव अंश, असंक्षिप्त) — पृ.27 की १४ − १/१७ − १/१४० विधि */
 export function madhyamaChandra(ahargana) {
+  assertNonNegative('ahargana', ahargana);       // अमान्य इनपुट पर स्पष्ट त्रुटि
   const base = 14 * ahargana;                 // 'गणमनुगुहति' = १४ से गुणा
   const minusSaptadasha = base / 17;          // 'स्वाद्भिभागहीन' = १/१७ घटाओ
   const minusKala = ahargana / (140 * 60);    // १४० कला का हर (पृ.27)
   const totalDeg = base - minusSaptadasha - minusKala;
+  const rashis = Math.floor(totalDeg / 30);
   return {
     totalDeg,
     dms: degreesToDms(totalDeg),
-    rashis: Math.floor(totalDeg / 30),
-    rashi: Math.floor(totalDeg / 30) % 12,
+    rashis,
+    rashi: ((rashis % 12) + 12) % 12,            // ऋणात्मक मान पर भी 0–11
   };
 }
 

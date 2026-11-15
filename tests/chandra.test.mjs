@@ -26,3 +26,18 @@ test('चन्द्र की गति सूर्य से लगभग �
 test('अहर्गण ० पर मध्यम चन्द्र ०', () => {
   assert.equal(madhyamaChandra(0).totalDeg, 0);
 });
+
+test('सुरक्षा — अमान्य अहर्गण पर स्पष्ट त्रुटि (NaN चुपचाप नहीं)', () => {
+  assert.throws(() => madhyamaChandra(), /ahargana/);
+  assert.throws(() => madhyamaChandra(NaN), /ahargana/);
+  assert.throws(() => madhyamaChandra(-5), /ahargana/);
+  assert.throws(() => madhyamaChandra('100'), /ahargana/);
+});
+
+test('सुरक्षा — rashi सदा 0–11 में रहता है', () => {
+  for (const A of [0, 1, 30, 1000, 3328, 100000]) {
+    const r = madhyamaChandra(A);
+    assert.ok(r.rashi >= 0 && r.rashi <= 11, `A=${A} rashi=${r.rashi}`);
+    assert.ok(r.rashis >= 0, `A=${A} rashis=${r.rashis}`);
+  }
+});

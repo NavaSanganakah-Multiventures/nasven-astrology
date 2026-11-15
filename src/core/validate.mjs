@@ -1,0 +1,33 @@
+// साझा इनपुट-जाँच — सारे गणना-फंक्शन एक ही परिपाटी अपनाएँ: अमान्य इनपुट पर स्पष्ट त्रुटि,
+// चुपचाप NaN/Infinity नहीं। (समीक्षा-टिप्पणियों से निकला: पहले ये जाँचें दो जगह अलग-अलग थीं।)
+
+/** परिमित संख्या की जाँच */
+export function assertFinite(name, value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${name} परिमित संख्या होनी चाहिए (मिला: ${value})`);
+  }
+  return value;
+}
+
+/** अऋणात्मक परिमित संख्या (अहर्गण, गति आदि) */
+export function assertNonNegative(name, value) {
+  assertFinite(name, value);
+  if (value < 0) {
+    throw new Error(`${name} अऋणात्मक होना चाहिए (मिला: ${value})`);
+  }
+  return value;
+}
+
+/** धनात्मक भाजक */
+export function assertDivisor(divisor) {
+  assertFinite('भाजक', divisor);
+  if (divisor <= 0) {
+    throw new Error(`भाजक धनात्मक होना चाहिए (मिला: ${divisor})`);
+  }
+  return divisor;
+}
+
+/** कोण को 0–360 में लाएँ (ऋणात्मक भी) */
+export function normalizeDegrees(deg) {
+  return ((deg % 360) + 360) % 360;
+}

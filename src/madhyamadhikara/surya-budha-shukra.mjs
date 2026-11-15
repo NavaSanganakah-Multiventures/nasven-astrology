@@ -14,20 +14,7 @@
 //
 // पन्ना 29 पर दूसरी विधि भी दी है: अहर्गण × ५९।८ (सूर्य की दैनिक गति) = ३२७९।५५।४४ — दोनों लगभग समान।
 import { degreesToDms } from '../core/units.mjs';
-
-/** अहर्गण जैसी अऋणात्मक, परिमित संख्या की जाँच — बाकी कोड की परिपाटी (throw) */
-function assertNonNegative(name, value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    throw new Error(`${name} अऋणात्मक परिमित संख्या होनी चाहिए (मिला: ${value})`);
-  }
-}
-
-/** भाजक की जाँच — 0 या अमान्य पर स्पष्ट त्रुटि, चुपचाप NaN नहीं */
-function assertDivisor(divisor) {
-  if (typeof divisor !== 'number' || !Number.isFinite(divisor) || divisor <= 0) {
-    throw new Error(`भाजक धनात्मक होना चाहिए (मिला: ${divisor})`);
-  }
-}
+import { assertNonNegative, assertDivisor } from '../core/validate.mjs';
 
 /** दशमलव अंश → असंक्षिप्त अंश-कला-विकला, तीनों एक ही स्रोत से (कुल विकला) */
 function toUnmod(totalDeg) {
