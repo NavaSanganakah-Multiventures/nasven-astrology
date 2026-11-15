@@ -36,3 +36,19 @@ test('केन्द्र १८०° के पार भुज उलटी 
 test('सुरक्षा — छोटी सारणी पर स्पष्ट त्रुटि', () => {
   assert.throws(() => phalaFromAnkaTable(10, [5]), /सात मान/);
 });
+
+test('सात से अधिक मानों वाली सारणी स्पष्ट रूप से अस्वीकार होती है (चुपचाप अनदेखी नहीं)', () => {
+  const thirteen = [0, 58, 117, 174, 228, 279, 325, 365, 393, 400, 368, 300, 200];
+  assert.throws(() => phalaFromAnkaTable(45, thirteen), /सात मान/);
+});
+
+test('अमान्य केन्द्र (NaN / अपरिमित) पर स्पष्ट त्रुटि', () => {
+  const tbl = [0, 29, 57, 85, 109, 124, 130];
+  assert.throws(() => phalaFromAnkaTable(NaN, tbl), /अमान्य केन्द्र/);
+  assert.throws(() => phalaFromAnkaTable(Infinity, tbl), /अमान्य केन्द्र/);
+});
+
+test('सारणी में ऋणात्मक या असंख्य मान पर स्पष्ट त्रुटि', () => {
+  assert.throws(() => phalaFromAnkaTable(10, [0, -5, 57, 85, 109, 124, 130]), /अमान्य अङ्क/);
+  assert.throws(() => phalaFromAnkaTable(10, [0, NaN, 57, 85, 109, 124, 130]), /अमान्य अङ्क/);
+});

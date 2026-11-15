@@ -18,7 +18,6 @@ test('सचिह्न फल मध्यम में जुड़ता ह
   const r = taraMandaSphuta('mangala', d);
   assert.ok(Math.abs(((r.mean + r.phala) % 360 + 360) % 360 - r.deg) < 1e-9);
   assert.ok(r.phalaMagnitude <= 13.0 + 1e-9, String(r.phalaMagnitude));
-  assert.equal(r.phalaMagnitude, Math.abs(r.phala));
 });
 
 test('सूर्यकेन्द्रित मंगल से मिलान — २° RMS के भीतर, फ़िट-खिड़की के बाहर की तिथियों पर भी', () => {

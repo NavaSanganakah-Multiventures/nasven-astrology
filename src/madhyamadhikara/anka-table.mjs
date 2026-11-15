@@ -22,6 +22,11 @@ export function phalaFromAnkaTable(kendraDeg, anka) {
   if (!Array.isArray(anka) || anka.length < 7) {
     throw new Error(`अङ्क-सारणी में ०°–९०° के लिए सात मान चाहिए (मिले: ${Array.isArray(anka) ? anka.length : 'कुछ नहीं'})`);
   }
+  if (anka.length > 7) {
+    // ०°–१८०° वाली १३-मान सारणियाँ (शीघ्र की सारणियाँ) अभी समर्थित नहीं — चुपचाप अतिरिक्त मान
+    // अनदेखा करना गलत होगा, इसलिए स्पष्ट त्रुटि।
+    throw new Error(`इस विधि में केवल सात मान (०°–९०°) समर्थित हैं; मिले ${anka.length} — ०°–१८०° वाली सारणियों के लिए अलग फंक्शन चाहिए`);
+  }
   for (const v of anka) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
       throw new Error(`सारणी में अमान्य अङ्क: ${v}`);
