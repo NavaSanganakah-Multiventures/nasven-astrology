@@ -1,0 +1,11 @@
+{
+  "name": "nasven-ganita",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Grahalaghava (Ganesa Daivajna) computation engine - function list v1, all PLANNED",
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node --check src/core/*.mjs"
+  }
+}
