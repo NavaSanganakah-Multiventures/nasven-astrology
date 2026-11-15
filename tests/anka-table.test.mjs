@@ -34,5 +34,5 @@ test('केन्द्र १८०° के पार भुज उलटी 
 });
 
 test('सुरक्षा — छोटी सारणी पर स्पष्ट त्रुटि', () => {
-  assert.throws(() => phalaFromAnkaTable(10, [5]), /दो मान/);
+  assert.throws(() => phalaFromAnkaTable(10, [5]), /सात मान/);
 });

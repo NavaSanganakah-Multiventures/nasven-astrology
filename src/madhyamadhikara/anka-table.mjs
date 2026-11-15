@@ -16,7 +16,17 @@
  * @param {number[]} anka १५° के अंतराल पर अङ्क (दसवें अंश में), ०° से ९०° तक
  */
 export function phalaFromAnkaTable(kendraDeg, anka) {
-  if (!Array.isArray(anka) || anka.length < 2) throw new Error('अङ्क-सारणी में कम से कम दो मान चाहिए');
+  if (typeof kendraDeg !== 'number' || !Number.isFinite(kendraDeg)) {
+    throw new Error(`अमान्य केन्द्र: ${kendraDeg} (संख्या अपेक्षित)`);
+  }
+  if (!Array.isArray(anka) || anka.length < 7) {
+    throw new Error(`अङ्क-सारणी में ०°–९०° के लिए सात मान चाहिए (मिले: ${Array.isArray(anka) ? anka.length : 'कुछ नहीं'})`);
+  }
+  for (const v of anka) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
+      throw new Error(`सारणी में अमान्य अङ्क: ${v}`);
+    }
+  }
   const k = ((kendraDeg % 360) + 360) % 360;
   // पुस्तक: ६ राशि से अधिक हो तो १२ राशि में से घटाओ → केन्द्र ०–१८०°
   const reduced = k > 180 ? 360 - k : k;
@@ -24,6 +34,7 @@ export function phalaFromAnkaTable(kendraDeg, anka) {
   const bhuja = reduced > 90 ? 180 - reduced : reduced;
   const idx = Math.floor(bhuja / 15);
   const frac = (bhuja - idx * 15) / 15;          // बाकी अंश, १५ का भाग
+  // idx अधिकतम ६ (भुज ९०°) हो सकता है, इसलिए दोनों सूचक सुरक्षित रूप से सीमित किए जाते हैं
   const a0 = anka[Math.min(idx, anka.length - 1)];
   const a1 = anka[Math.min(idx + 1, anka.length - 1)];
   const interpolated = a0 + (a1 - a0) * frac;

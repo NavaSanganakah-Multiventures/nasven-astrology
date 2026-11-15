@@ -22,6 +22,9 @@ import { phalaFromAnkaTable } from './anka-table.mjs';
 // मन्दांक सारणियाँ — पुस्तक (1925 पृ.52), १५° के अंतराल पर, दसवें अंश में:
 //   मंगल: ०, २९, ५७, ८५, १०९, १२४, १३०   ("यह भौमके मन्दांक हैं")
 // अपग: पुस्तक की सारणी से मिलान करने पर ३१३° पर बैठता है (सूर्यकेन्द्रित मंगल, RMS १.३७°)।
+// ⚠ अपग **पुस्तक से नहीं** है — यह फ़िट किया गया पैरामीटर है (सूर्यकेन्द्रित मंगल से मिलाकर, RMS १.३५°)।
+// संयोगवश यह EPOCH_LON.mangala (३१२.९१°) के लगभग बराबर है; कोई सैद्धांतिक कारण सिद्ध नहीं है, इसलिए
+// इन्हें अलग ही रखा गया है।
 const TARA_MANDA = {
   mangala: { apogee: 313.0, anka: [0, 29, 57, 85, 109, 124, 130] },
 };
@@ -35,9 +38,13 @@ export function taraMandaSphuta(planet, date) {
   const kendra = normalizeDegrees(mean - p.apogee);
   // पुस्तक की विधि: अङ्क-सारणी + १५° अंतर्वेशन; चिह्न मेषादि धन / तुलादि ऋण
   const t = phalaFromAnkaTable(kendra, p.anka);
-  const phala = t.phala * t.sign;      // सचिह्न फल
+  const phala = t.phala * t.sign;      // सचिह्न फल (पुस्तक का नियम: मेषादि धन, तुलादि ऋण)
   const deg = normalizeDegrees(mean + phala);
-  return { mean, kendra, bhuja: t.bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+  // ध्यान: यहाँ `phala` **सचिह्न** है और सीधे मध्यम में जोड़ा जाता है (पुस्तक का नियम)।
+  // सूर्य/चन्द्र के मार्ग (epoch-path.mjs) में फल का परिमाण लौटता है और चिह्न केन्द्र से तय होता है —
+  // दोनों की परिपाटी अलग है, इसलिए दोनों एक साथ न मिलाएँ।
+  return { mean, kendra, bhuja: t.bhuja, phala, phalaMagnitude: Math.abs(phala),
+           deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
 
 export const TARA_WITH_MANDA = Object.keys(TARA_MANDA);
