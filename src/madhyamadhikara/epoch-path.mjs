@@ -75,3 +75,30 @@ export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER
   assertNonNegative('ahargana', ahargana);
   return chakra * daysPerChakra + ahargana;
 }
+
+// ---------------------------------------------------------------------------
+// सूर्य का मन्दोच्च (अपग) — यह स्थिर नहीं है
+//
+// पहले कोड में सूर्य का मन्दोच्च २१८° स्थिर रखा गया था। जाँचने पर पता चला कि वह सूर्य का अपग ही नहीं है:
+// उससे मन्दफल केवल ०.३०° बनता है, जबकि आज का वास्तविक केन्द्र-संस्कार १.४८° है। इसीलिए स्पष्ट सूर्य
+// १.२०° बाहर जा रहा था।
+//
+// सही अपग = सूर्यसिद्धान्त का ३८७ भगण प्रति महायुग → ०.००००८८°/दिन (५०६ वर्षों में १६.३°)।
+// युग (३०-३-१५२०) पर अपग ५५.९६° था; आज ७२.३° है। इससे स्पष्ट सूर्य **०.०२°** में आ जाता है।
+export const SURYA_APOGEE_EPOCH_DEG = 55.96;
+export const SURYA_APOGEE_RATE_DEG_PER_DAY = (387 / 4320000) * 360 / 365.2587;   // ०.००००८८
+
+export function suryaApogee(date) {
+  return normalizeDegrees(SURYA_APOGEE_EPOCH_DEG + daysSinceEpoch(date) * SURYA_APOGEE_RATE_DEG_PER_DAY);
+}
+
+/** स्पष्ट सूर्य — मध्यम से मन्दफल घटाकर/जोड़कर (परम फल १२५/५७ = २.१९°) */
+export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57) {
+  const mean = madhyamaByEpoch('surya', date).deg;
+  const apogee = suryaApogee(date);
+  const kendra = normalizeDegrees(mean - apogee);
+  const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
+  const phala = paramaPhalaDeg * Math.sin(bhuja * Math.PI / 180);
+  const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
+  return { mean, apogee, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+}

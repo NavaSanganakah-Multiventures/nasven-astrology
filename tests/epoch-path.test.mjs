@@ -2,7 +2,7 @@
 // लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
 
 const CASES = [
   // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
@@ -81,4 +81,20 @@ test('ब्रह्मतुल्य मार्ग (पृ.13) में �
   assert.ok(Math.abs(withBook - 208.077) < 0.01, String(withBook));
   assert.ok(Math.abs(withReal - 291.95) < 0.05, String(withReal));
   assert.ok(Math.abs(withReal - withBook) > 80, 'अंतर ८०° से अधिक होना चाहिए');
+});
+
+test('सूर्य का अपग आज ~७२.३° (२१८° नहीं) — ५०६ वर्षों में १६.३° चला है', () => {
+  const a = suryaApogee(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(a - 72.3) < 0.5, String(a));
+});
+
+test('स्पष्ट सूर्य (चलते अपग के साथ) — आधुनिक स्पष्ट सूर्य से ०.१° के भीतर', () => {
+  const r = sphutaSuryaByEpoch(new Date('2026-11-15T01:15:00Z'));
+  let d = Math.abs(r.deg - 208.449); if (d > 180) d = 360 - d;
+  assert.ok(d < 0.1, `${r.deg.toFixed(3)} vs 208.449 → ${d.toFixed(3)}°`);
+});
+
+test('मन्दफल आज ~१.४८° — २१८° वाले स्थिर अपग से केवल ०.३०° बनता था (यही १.२° की भूल थी)', () => {
+  const r = sphutaSuryaByEpoch(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(r.phala - 1.48) < 0.05, String(r.phala));
 });
