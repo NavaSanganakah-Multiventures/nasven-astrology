@@ -41,6 +41,9 @@ export const EPOCH_LON = { surya: 0.0, chandra: 4.24 };
 
 export function daysSinceEpoch(date) {
   const t = date instanceof Date ? date.getTime() : date;
+  if (typeof t !== 'number' || !Number.isFinite(t)) {
+    throw new Error(`अमान्य तिथि: ${date} (Date या epoch-ms अपेक्षित)`);
+  }
   return (t - EPOCH_MS) / 86400000;
 }
 
@@ -53,7 +56,6 @@ export function madhyamaByEpoch(planet, date) {
   const gati = GATI[planet];
   if (!gati) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(GATI).join(', ')})`);
   const days = daysSinceEpoch(date);
-  assertNonNegative('days', Math.abs(days));
   const deg = normalizeDegrees(EPOCH_LON[planet] + days * gati);
   return { days, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
@@ -73,6 +75,9 @@ export const STATUS = 'IMPLEMENTED';
 export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_REAL }) {
   assertNonNegative('chakra', chakra);
   assertNonNegative('ahargana', ahargana);
+  if (typeof daysPerChakra !== 'number' || !Number.isFinite(daysPerChakra) || daysPerChakra <= 0) {
+    throw new Error(`अमान्य daysPerChakra: ${daysPerChakra}`);
+  }
   return chakra * daysPerChakra + ahargana;
 }
 
@@ -89,7 +94,8 @@ export const SURYA_APOGEE_EPOCH_DEG = 55.96;
 export const SURYA_APOGEE_RATE_DEG_PER_DAY = (387 / 4320000) * 360 / 365.2587;   // ०.००००८८
 
 export function suryaApogee(date) {
-  return normalizeDegrees(SURYA_APOGEE_EPOCH_DEG + daysSinceEpoch(date) * SURYA_APOGEE_RATE_DEG_PER_DAY);
+  const days = daysSinceEpoch(date);   // अमान्य तिथि पर स्पष्ट त्रुटि
+  return normalizeDegrees(SURYA_APOGEE_EPOCH_DEG + days * SURYA_APOGEE_RATE_DEG_PER_DAY);
 }
 
 /** स्पष्ट सूर्य — मध्यम से मन्दफल घटाकर/जोड़कर (परम फल १२५/५७ = २.१९°) */
@@ -99,6 +105,7 @@ export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57) {
   const kendra = normalizeDegrees(mean - apogee);
   const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
   const phala = paramaPhalaDeg * Math.sin(bhuja * Math.PI / 180);
+  // mean − phala ऋणात्मक हो सकता है; normalizeDegrees उसे ०–३६० में ले आता है
   const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
   return { mean, apogee, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
