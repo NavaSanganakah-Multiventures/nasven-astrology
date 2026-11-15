@@ -19,16 +19,20 @@ export const KSEPAKA = {
   shani:       { rashi: 7, amsha: 15, kala: 42, vikala: 0 },
 };
 
-/** किसी ग्रह का क्षेपक राश्यादि रूप में — पृ.20 की सारणी */
-export function kshepaka(planet) {
-  const k = KSEPAKA[planet];
+/**
+ * किसी ग्रह का क्षेपक राश्यादि रूप में।
+ * डिफ़ॉल्ट सारणी अब **खेमराज 1925 (पृ.24)** है — Director का निर्णय (1925 संस्करण ही मानक)।
+ * पुरानी MLBD श्लोक-सारणी `kshepakaFrom('shloka', planet)` से मिलेगी।
+ */
+export function kshepaka(planet, table = 'khemraj') {
+  const k = kshepakaFrom(table, planet);
   if (!k) throw new Error(`अज्ञात ग्रह: ${planet}`);
   return { ...k };
 }
 
-/** किसी ग्रह का क्षेपक दशमलव अंश में (0–360) */
-export function kshepakaDegrees(planet) {
-  const k = kshepaka(planet);
+/** किसी ग्रह का क्षेपक दशमलव अंश में (0–360) — डिफ़ॉल्ट खेमराज 1925 सारणी */
+export function kshepakaDegrees(planet, table = 'khemraj') {
+  const k = kshepakaFrom(table, planet);
   return dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
 }
 
@@ -82,4 +86,22 @@ export function kshepakaFrom(table, planet) {
   const k = t[planet];
   if (!k) throw new Error(`अज्ञात ग्रह: ${planet}`);
   return { ...k };
+}
+
+// ---------------------------------------------------------------------------
+// महत्वपूर्ण सुधार (1925 खेमराज संस्करण से मिलान के बाद):
+// ग्रहलाघव का मानक क्षेपक-कोष्ठक वही है जो यहाँ KSEPAKA_MODERN_1847 नाम से रखा था —
+// 1925 खेमराज संस्करण (archive.org: grah-laghav-1925-khemraj-publications) के पृ.24 पर वही सारणी छपी है:
+//   रवि ११।१९।४१।०, चन्द्र ११।१९।६।०, चन्द्रोच्च ५।१७।३३।०, राहु ०।२७।३८।०, मंगल १०।७।८।०,
+//   बुधकेन्द्र ८।२९।३३।०, गुरु ७।२।१६।०, शुक्रकेन्द्र ७।२०।९।०, शनि ९।१५।२१।०
+// यानी यह "नवीन गणित" नहीं, बल्कि ग्रन्थ का मानक पाठ है। इसलिए इसे KSEPAKA_KHEMRAJ नाम भी दिया गया है।
+// पृ.20 वाली ०।१।४९।११ जैसी सारणी MLBD-संस्करण के सम्पादकीय भाग की है (श्लोक-सारणी)।
+// कौन-सी डिफ़ॉल्ट हो — अभी 'shloka' ही रखी है ताकि पुराने टेस्ट न टूटें; बदलना Director का निर्णय है।
+export const KSEPAKA_KHEMRAJ = KSEPAKA_MODERN_1847;
+TABLES.khemraj = KSEPAKA_KHEMRAJ;
+
+/** क्षेपक, दशमलव अंश में — किसी भी सारणी से */
+export function kshepakaDeg(table, planet) {
+  const k = kshepakaFrom(table, planet);
+  return dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
 }

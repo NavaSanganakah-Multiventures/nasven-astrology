@@ -13,7 +13,11 @@ export const CHAKRA_DIVISOR = 11;     // पृ.12 ("एकादशभिर्
 export const ADHIMASA_DIVISOR = 33;   // पृ.12 ("अमरैर्भक्तं" = 33), 343
 export const ADHIMASA_CONST = 10;     // पृ.12 ("दशयुतं ६६")
 export const KSHAYA_DIVISOR = 64;     // पृ.12 ("चतुःषष्टि ६४ भक्तं फलं क्षयाः")
-export const VARA_ORDER = ['सोम', 'रवि', 'शनि', 'शुक्र', 'गुरु', 'बुध', 'भौम']; // पृ.343
+// पृ.14 का स्पष्ट नियम (पृ.15 के पूरे उदाहरण से पुष्ट):
+//   "चक्र संख्या × ५ को उक्त सावन अहर्गण में जोड़कर उसमें ७ का भाग देने से १,२,३,४,५,६,७ या ० शेष से
+//    सोमवारादिक गतवार समझना चाहिए।" → शेष १ = सोमवार, २ = मंगल … ५ = शुक्र, ० = रविवार
+export const VARA_ORDER = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि']; // शेष 0…6
+export const CHAKRA_VARA_MULTIPLIER = 5;
 
 /** चक्र व शेष: शक − १४४२, फिर ११ से भाग — पृ.12, 343 */
 export function chakraShesha(shaka) {
@@ -54,9 +58,12 @@ export function ahargana({ shaka, gataMasa = 0, gataTithi = 0, nireka = 0, adhik
   };
 }
 
-/** वार: (७×चक्र + अहर्गण) ÷ ७ का शेष — पृ.343 (शेष 0 सोम … 6 भौम) */
+/**
+ * वार: (५×चक्र + अहर्गण) ÷ ७ का शेष — पृ.14 का नियम, पृ.15 के उदाहरण से पुष्ट
+ * (शक १९०१, अहर्गण ३३२८, चक्र ४१ → ३५३३ ÷ ७ = शेष ५ → शुक्रवार ✓)
+ */
 export function vara(chakra, aharganaValue) {
-  const r = (((7 * chakra + aharganaValue) % 7) + 7) % 7;
+  const r = (((CHAKRA_VARA_MULTIPLIER * chakra + aharganaValue) % 7) + 7) % 7;
   return { remainder: r, vara: VARA_ORDER[r] };
 }
 

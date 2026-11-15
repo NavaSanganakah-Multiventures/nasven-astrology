@@ -2,23 +2,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KSEPAKA, KSEPAKA_BIJA, KSEPAKA_MODERN_1847, kshepaka, kshepakaDegrees, kshepakaFrom } from '../src/madhyamadhikara/kshepaka.mjs';
+// ध्यान: डिफ़ॉल्ट सारणी अब 'khemraj' (1925, पृ.24) है। यहाँ जो टेस्ट MLBD पृ.20 की श्लोक-सारणी के हैं,
+// वे सारणी को स्पष्ट रूप से देते हैं।
 import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
 
-test('पृ.20 — सारणी के नौ क्षेपक जैसे छपे हैं', () => {
+test('MLBD पृ.20 (श्लोक-सारणी) — नौ क्षेपक जैसे छपे हैं', () => {
   const printed = {
     surya: [0, 1, 49, 11], chandra: [0, 3, 46, 11], chandraUchcha: [9, 2, 45, 0],
     rahu: [7, 2, 50, 0], mangala: [1, 25, 32, 0], budhaKendra: [4, 3, 27, 0],
     guru: [0, 26, 18, 0], shukraKendra: [1, 14, 2, 0], shani: [7, 15, 42, 0],
   };
   for (const [k, v] of Object.entries(printed)) {
-    const g = kshepaka(k);
+    const g = kshepakaFrom('shloka', k);
     assert.deepEqual([g.rashi, g.amsha, g.kala, g.vikala], v, k);
   }
 });
 
-test('पृ.20 — सूर्य की ध्रुवा ०।१।४९।११ = १.८१९७ अंश', () => {
-  assert.ok(Math.abs(kshepakaDegrees('surya') - dmsToDegrees(0, 1, 49, 11)) < 1e-12);
-  assert.ok(Math.abs(kshepakaDegrees('surya') - 1.819722) < 1e-5);
+test('MLBD पृ.20 — सूर्य की ध्रुवा ०।१।४९।११ = १.८१९७ अंश', () => {
+  assert.ok(Math.abs(kshepakaDegrees('surya', 'shloka') - dmsToDegrees(0, 1, 49, 11)) < 1e-12);
+  assert.ok(Math.abs(kshepakaDegrees('surya', 'shloka') - 1.819722) < 1e-5);
 });
 
 test('units — dms ↔ degrees एक-दूसरे के उलटे हैं (वृत्तीय अंतर, १ विकला = ०.०००२७८° तक)', () => {

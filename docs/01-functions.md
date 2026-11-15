@@ -3,7 +3,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-वर्तमान: IMPLEMENTED **17**, PARTIAL **6**, PLANNED **59** (कुल 82)
+वर्तमान: IMPLEMENTED **19**, PARTIAL **6**, PLANNED **59** (कुल 84)
 
 ## 1. मध्यमाधिकार
 
@@ -22,7 +22,7 @@
 | 1-11 | `chandraMasa` | चान्द्रमास | सौर मास + अधिमास − क्षय → चान्द्र मास | 343 | page-read | PLANNED |
 | 1-12 | `chandraDina` | चान्द्राह | चान्द्र मास × 30 → चान्द्र दिन | 343 | page-read | PLANNED |
 | 1-13 | `gataTithi` | गत तिथि | चैत्रादि मास × 30 + गत तिथि | 12 | page-read | PLANNED |
-| 1-14 | `varaFromAhargana` | वार-साधन | (सप्तगुणित चक्र + अहर्गण) ÷ 7 → शेष से वार | 343 | page-read | PARTIAL |
+| 1-14 | `varaFromAhargana` | वार-साधन | (सप्तगुणित चक्र + अहर्गण) ÷ 7 → शेष से वार | 343 | page-read | IMPLEMENTED |
 | 1-15 | `dhruvaka` | ध्रुवक | प्रत्येक ग्रह का ध्रुव (कल्पादि से शून्य अंश पर आधारित) | 24 | page-read | IMPLEMENTED |
 | 1-16 | `madhyamaGraha` | मध्यम ग्रह | अहर्गण × दैनिक गति + क्षेपक (ध्रुव) → मध्यम ग्रह | 24 | page-read | PARTIAL |
 | 1-17 | `deshantaraSamskara` | देशान्तर-संस्कार | अपने देशीय खमध्य और रेखादेशीय खमध्य के अन्तर में ६ का भाग → मध्यम चन्द्र में संस्कार | 24 | page-read | IMPLEMENTED |
@@ -37,6 +37,7 @@
 | 1-26 | `madhyamaGuru` | मध्यम गुरु | पृ.38: अहर्गण/१२ (अंश) − अहर्गण/७० (कला) | 38 | page-read | IMPLEMENTED |
 | 1-27 | `madhyamaShani` | मध्यम शनि | पृ.40–41: अहर्गण/३० (अंश) + अहर्गण/१५६ (कला) | 40 | page-read | IMPLEMENTED |
 | 1-28 | `madhyamaShukraKendra` | मध्यम शुक्रकेन्द्र | पृ.38–39: ३×अहर्गण/५ + ३×अहर्गण/१८१ (दोनों अंश) | 39 | page-read | IMPLEMENTED |
+| 1-29 | `chandraSadhana` | मध्यम चन्द्र की साधना | पृ.30: अहर्गणोत्पन्न चन्द्र − चन्द्र ध्रुव×चक्र + चन्द्र क्षेपक | 30 | page-read | PARTIAL |
 
 ## 2. रविचन्द्रस्पष्टाधिकार
 
@@ -153,6 +154,7 @@
 | 14-02 | `tithiVaraNadi` | तिथि-वार-नाड़ी | वार, तिथि और नाड़ी का स्पष्टीकरण | 333 | page-read | PLANNED |
 | 14-03 | `panchanga` | पञ्चाङ्ग | पञ्चाङ्ग के पाँच अङ्गों का संयोजन | 333 | page-read | PLANNED |
 | 14-04 | `chandraGrahanaAnayana` | चन्द्रग्रहण-अनयन | पञ्चाङ्ग से चन्द्रग्रहण का अनयन | 333 | chapter-scope | PLANNED |
+| 14-05 | `tithiFromLongitudes` | तिथि (सूर्य-चन्द्र अंतर से) | स्पष्ट सूर्य व चन्द्र के अंतर से तिथि, पक्ष, गत तिथियाँ | 14 | page-read | IMPLEMENTED |
 
 ## 15. उपसंहाराधिकार
 

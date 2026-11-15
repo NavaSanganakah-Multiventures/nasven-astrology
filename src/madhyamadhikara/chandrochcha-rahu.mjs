@@ -35,9 +35,9 @@ export function madhyamaChandraUchcha(ahargana) {
  * @param {object} o
  * @param {number} o.ahargana
  * @param {number} [o.chakra=0]
- * @param {string} [o.table='shloka']  क्षेपक-सारणी (kshepaka.mjs)
+ * @param {string} [o.table='khemraj']  क्षेपक-सारणी (kshepaka.mjs) — डिफ़ॉल्ट खेमराज 1925
  */
-export function madhyamaRahu({ ahargana, chakra = 0, table = 'shloka' }) {
+export function madhyamaRahu({ ahargana, chakra = 0, table = 'khemraj' }) {
   assertNonNegative('ahargana', ahargana);
   assertNonNegative('chakra', chakra);
   const yuti = ahargana / 19 + ahargana / (45 * 60);     // दोनों फलों का योग
