@@ -8,9 +8,9 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 14 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 4 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 64 | नियम/पन्ना तय, कोड नहीं |
+| IMPLEMENTED | 17 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 6 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| PLANNED | 59 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 82 फंक्शन, 15 अधिकार।
 
@@ -24,6 +24,8 @@
 `madhyamaMangala` व `madhyamaBudhaKendra` — पृ.36–37; पृ.37 के उदाहरण ३३२८ के अंक मिलते हैं।
 `madhyamaGuru` व `madhyamaShani` — पृ.38, 40–41; दोनों की नियम-जनित गति ज्ञात गति से मेल।
 `madhyamaShukraKendra` — पृ.38–39; ३×अहर्गण/५ + ३×अहर्गण/१८१, उपपत्ति की गति ३६'५९" से मेल।
+
+**अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
 
 ## फ़ोल्डर

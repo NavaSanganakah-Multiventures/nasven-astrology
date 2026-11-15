@@ -1,20 +1,67 @@
-// स्पष्ट रवि व चन्द्र — अधिकार 2, मुद्रित पन्ना 53 से
-// स्थिति: PLANNED
+// मन्दकेन्द्र, भुजांश और मन्दफल — ग्रहलाघव, अधिकार 2 (रविचन्द्रस्पष्टाधिकार), मुद्रित पन्ना 53–56
+//
+// पृ.53 (केदारदत्त):
+//  "जिस किसी ग्रह के मन्दोच्च में उस ग्रह का मध्यम कम करने से उस ग्रह का मन्दकेन्द्र होता है।
+//   मेषादिक ६ राशि के तुल्य केन्द्र से मन्दफल धन एवं तुलादिक ६ राशियों में मन्दफल ऋण मानना चाहिए।"
+//  "आचार्य ने मन्दोच्च २१८° माना है"  ← सूर्य का मन्दोच्च
+//
+// मन्दफल की विधि (पृ.53 का हिन्दी वाक्य, शब्दशः):
+//  "भुजांश में ९ का भाग देकर लब्ध फल अर्थात् नवमांश को २० में घटाकर जो शेष बचे उसे पूर्व नवमांश से
+//   गुणा कर गुणनफल दो जगहों में रखते हुए, प्रथम स्थानीय गुणनफल के नवमांश को ५७ में घटाए हुए जो प्राप्त हो
+//   इसे भाजक समझ कर इस भाजक का पूर्व गुणन फल में भाग देने से लब्ध अंशादिक फल … मन्दफल होता है।"
+//  → k = भुजांश / ९ ;  गुणनफल P = (२० − k) × k ;  भाजक = ५७ − P/९ ;  मन्दफल = P / भाजक
+//
+// स्थिति: PARTIAL — नियम और परम फल (पृ.54: "रवि का परम मन्द फल = १२५/५७" ≈ २.१९३°) मेल खाते हैं
+// (सूत्र से २.१७९°, अंतर ~०.७%), पर पृ.53–54 के हल किए उदाहरण के मध्यवर्ती अंक इस संस्करण के स्कैन में
+// भरोसे से नहीं पढ़े जा सके — इसलिए उदाहरण-मिलान अभी नहीं हुआ (todo टेस्ट में दर्ज)।
+import { degreesToDms, rashiOf } from '../core/units.mjs';
+import { assertNonNegative } from '../core/validate.mjs';
 
-/** सूर्य का मन्दोच्च — पुस्तक में २१८° (पृ.53) */
+/** सूर्य का मन्दोच्च — पृ.53: "आचार्य ने मन्दोच्च २१८° माना है" */
 export const MANDOCCA_RAVI_DEG = 218;
 
-/** मन्दकेन्द्र = मध्यम − मन्दोच्च — पृ.53 */
-export function mandaKendra(madhya, mandocca) { throw new Error('TODO: printed p.53 (PLANNED)'); }
+/** मन्दकेन्द्र = मध्यम − मन्दोच्च (0–360 में) */
+export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
+  assertNonNegative('madhyaDeg', madhyaDeg);
+  assertNonNegative('mandoccaDeg', mandoccaDeg);
+  const kendra = ((madhyaDeg - mandoccaDeg) % 360 + 360) % 360;
+  return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
+}
 
-/** भुजांश/कोट्यंश — पृ.53 */
-export function bhujamsha(mandaKendra) { throw new Error('TODO: printed p.53 (PLANNED)'); }
+/**
+ * भुजांश/कोट्यंश — केन्द्र से ०–९० अंश का भुज, और फल का चिह्न।
+ * पृ.53: मेषादि ६ राशि (केन्द्र ०–१८०) में धन, तुलादि ६ राशि (१८०–३६०) में ऋण।
+ */
+export function bhujamsha(kendraDeg) {
+  assertNonNegative('kendraDeg', kendraDeg);
+  const k = ((kendraDeg % 360) + 360) % 360;
+  let bhuja;
+  if (k <= 90) bhuja = k;
+  else if (k <= 180) bhuja = 180 - k;
+  else if (k <= 270) bhuja = k - 180;
+  else bhuja = 360 - k;
+  const sign = k < 180 ? +1 : -1;          // मेषादि धन, तुलादि ऋण
+  return { bhuja, kotya: 90 - bhuja, sign, dms: degreesToDms(bhuja) };
+}
 
-/** मन्दफल — पृ.53 (सारणी-विधि मूल से) */
-export function mandaPhala(bhujamsha) { throw new Error('TODO: printed p.53 (PLANNED)'); }
+/** मन्दफल (अंशों में, सदा धन) — पृ.53 का सूत्र */
+export function mandaPhala(bhujaDeg) {
+  assertNonNegative('bhujaDeg', bhujaDeg);
+  const k = bhujaDeg / 9;
+  const P = (20 - k) * k;
+  const divisor = 57 - P / 9;
+  const phala = P / divisor;
+  return { phala, navamsha: k, gunanaphala: P, bhajaka: divisor, dms: degreesToDms(phala) };
+}
 
-/** स्पष्ट रवि = मध्यम + मन्दफल (मेषादि ऋण, तुलादि धन) — पृ.53 */
-export function sphutaRavi(madhyaRavi, phala) { throw new Error('TODO: printed p.53 (PLANNED)'); }
+/** स्पष्ट रवि = मध्यम रवि + चिह्न-सहित मन्दफल */
+export function sphutaRavi(madhyaRaviDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
+  const { kendra } = mandaKendra(madhyaRaviDeg, mandoccaDeg);
+  const { bhuja, sign } = bhujamsha(kendra);
+  const { phala } = mandaPhala(bhuja);
+  const total = madhyaRaviDeg + sign * phala;
+  return { kendra, bhuja, sign, phala, totalDeg: total,
+           dms: degreesToDms(total), rashi: rashiOf(total) };
+}
 
-/** स्पष्ट चन्द्र — पृ.53–82 (नियम अभी नहीं पढ़ा) */
-export function sphutaChandra(madhyaChandra, phala) { throw new Error('TODO: read printed p.53-82 (PLANNED)'); }
+export const STATUS = 'PARTIAL';

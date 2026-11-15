@@ -1,0 +1,54 @@
+// मन्दकेन्द्र, भुजांश, मन्दफल — ग्रहलाघव, मुद्रित पन्ना 53–56
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mandaKendra, bhujamsha, mandaPhala, sphutaRavi, MANDOCCA_RAVI_DEG } from '../src/sphutadhikara/manda.mjs';
+
+test('पृ.53 — सूर्य का मन्दोच्च २१८° है', () => {
+  assert.equal(MANDOCCA_RAVI_DEG, 218);
+});
+
+test('पृ.53 — मन्दकेन्द्र = मध्यम − मन्दोच्च (0–360 में)', () => {
+  assert.equal(mandaKendra(300).kendra, 82);          // ३०० − २१८
+  assert.equal(mandaKendra(100).kendra, 242);         // १०० − २१८ = −११८ → २४२
+  assert.equal(mandaKendra(218).kendra, 0);
+});
+
+test('पृ.53 — भुजांश ०–९० में, और मेषादि धन / तुलादि ऋण', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(bhujamsha(42.8378).bhuja, 42.8378);
+  assert.equal(bhujamsha(42.8378).sign, +1);
+  near(bhujamsha(137.1622).bhuja, 42.8378);
+  assert.equal(bhujamsha(137.1622).sign, +1);
+  near(bhujamsha(222.8378).bhuja, 42.8378);
+  assert.equal(bhujamsha(222.8378).sign, -1);
+  near(bhujamsha(317.1622).bhuja, 42.8378);
+  assert.equal(bhujamsha(317.1622).sign, -1);
+});
+
+test('पृ.54 — भुजांश ९० पर मन्दफल लगभग परम १२५/५७ (≈२.१९३°)', () => {
+  const parama = 125 / 57;
+  const r = mandaPhala(90);
+  assert.ok(Math.abs(r.phala - parama) / parama < 0.01, `${r.phala} vs ${parama}`);
+  assert.ok(r.phala > 2.1 && r.phala < 2.2, String(r.phala));
+});
+
+test('मन्दफल शून्य पर शून्य, और बढ़ते भुज के साथ बढ़ता है', () => {
+  assert.equal(mandaPhala(0).phala, 0);
+  let prev = -1;
+  for (const b of [0, 15, 30, 45, 60, 75, 90]) {
+    const p = mandaPhala(b).phala;
+    assert.ok(p > prev, `bhuja ${b}`);
+    prev = p;
+  }
+});
+
+test('स्पष्ट रवि = मध्यम + चिह्न-सहित मन्दफल', () => {
+  const r = sphutaRavi(300);          // केन्द्र ८२ → भुज ८२, धन
+  assert.ok(r.totalDeg > 300);
+  const q = sphutaRavi(100);          // केन्द्र २४२ → भुज ६२, ऋण
+  assert.ok(q.totalDeg < 100);
+});
+
+test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
+  assert.fail('TODO');
+});
