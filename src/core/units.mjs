@@ -35,3 +35,13 @@ export function ghatiPalaToDay(ghati = 0, pala = 0) {
 export function bhutasamkhyaToNumber() {
   throw new Error('TODO: implement (PLANNED)');
 }
+
+/**
+ * दशमलव अंश से राशि (0–11) — ऋणात्मक मान पर भी सही।
+ * समीक्षा में यही गड़बड़ी पकड़ी गई थी (Math.floor(x/30) % 12 ऋणात्मक राशि देता था),
+ * इसलिए अब सारे मॉड्यूल यही एक सहायक इस्तेमाल करते हैं।
+ */
+export function rashiOf(totalDeg) {
+  const r = Math.floor(totalDeg / 30) % 12;
+  return (r + 12) % 12;
+}

@@ -12,7 +12,8 @@
 // स्थिति: PARTIAL — ढाँचा तैयार, पर ग्रहों की दैनिक गति (भुक्ति) के अंक पृ.25–27 से अभी नहीं निकाले गए,
 // इसलिए पुस्तक के किसी उदाहरण से पूरा मिलान नहीं हुआ। गति आने पर IMPLEMENTED होगा।
 import { kshepakaFrom } from './kshepaka.mjs';
-import { dmsToDegrees, degreesToDms } from '../core/units.mjs';
+import { dmsToDegrees, degreesToDms, rashiOf } from '../core/units.mjs';
+import { assertNonNegative } from '../core/validate.mjs';
 
 /**
  * मध्यम ग्रह (रेखादेशीय सूर्योदय कालिक)।
@@ -24,11 +25,15 @@ import { dmsToDegrees, degreesToDms } from '../core/units.mjs';
  * @param {string} [o.table]    क्षेपक-सारणी: 'shloka' (पृ.20) | 'bija' (पृ.21) | 'modern1847' (पृ.22)
  */
 export function madhyamaGraha({ ahargana, gati, planet, chakra = 0, table = 'shloka' }) {
-  if (typeof gati !== 'number') throw new Error('gati (दैनिक गति) देना आवश्यक है — पृ.25–27 से');
+  if (gati === undefined) throw new Error('gati (दैनिक गति) देना आवश्यक है — पृ.25–27 से');
+  assertNonNegative('ahargana', ahargana);
+  assertNonNegative('gati', gati);
+  assertNonNegative('chakra', chakra);
   const k = kshepakaFrom(table, planet);
   const dhruvaDeg = dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
   const total = ahargana * gati + dhruvaDeg * chakra + dhruvaDeg;
-  return { degrees: ((total % 360) + 360) % 360, dms: degreesToDms(total), kshepakaDeg: dhruvaDeg };
+  return { degrees: ((total % 360) + 360) % 360, dms: degreesToDms(total),
+           rashi: rashiOf(total), kshepakaDeg: dhruvaDeg };
 }
 
 /** देशान्तर संस्कार — पृ.24: "अपने देशीय खमध्य व रेखादेशीय खमध्यों के अन्तर योजन में ६ का भाग" */
