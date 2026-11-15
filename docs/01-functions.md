@@ -3,7 +3,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-वर्तमान: IMPLEMENTED **17**, PARTIAL **6**, PLANNED **59** (कुल 82)
+वर्तमान: IMPLEMENTED **18**, PARTIAL **5**, PLANNED **59** (कुल 82)
 
 ## 1. मध्यमाधिकार
 
@@ -22,7 +22,7 @@
 | 1-11 | `chandraMasa` | चान्द्रमास | सौर मास + अधिमास − क्षय → चान्द्र मास | 343 | page-read | PLANNED |
 | 1-12 | `chandraDina` | चान्द्राह | चान्द्र मास × 30 → चान्द्र दिन | 343 | page-read | PLANNED |
 | 1-13 | `gataTithi` | गत तिथि | चैत्रादि मास × 30 + गत तिथि | 12 | page-read | PLANNED |
-| 1-14 | `varaFromAhargana` | वार-साधन | (सप्तगुणित चक्र + अहर्गण) ÷ 7 → शेष से वार | 343 | page-read | PARTIAL |
+| 1-14 | `varaFromAhargana` | वार-साधन | (सप्तगुणित चक्र + अहर्गण) ÷ 7 → शेष से वार | 343 | page-read | IMPLEMENTED |
 | 1-15 | `dhruvaka` | ध्रुवक | प्रत्येक ग्रह का ध्रुव (कल्पादि से शून्य अंश पर आधारित) | 24 | page-read | IMPLEMENTED |
 | 1-16 | `madhyamaGraha` | मध्यम ग्रह | अहर्गण × दैनिक गति + क्षेपक (ध्रुव) → मध्यम ग्रह | 24 | page-read | PARTIAL |
 | 1-17 | `deshantaraSamskara` | देशान्तर-संस्कार | अपने देशीय खमध्य और रेखादेशीय खमध्य के अन्तर में ६ का भाग → मध्यम चन्द्र में संस्कार | 24 | page-read | IMPLEMENTED |
