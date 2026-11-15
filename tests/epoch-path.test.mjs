@@ -2,7 +2,7 @@
 // लक्ष्य-मान आधुनिक मध्यम अयनांश-सूत्रों से (Meeus) — स्वतंत्र सत्यापन
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
+import { madhyamaByEpoch, daysSinceEpoch, GATI, EPOCH_LON, DAYS_PER_CHAKRA_BOOK, DAYS_PER_CHAKRA_REAL, totalDaysFromChakra, suryaApogee, sphutaSuryaByEpoch, chandraApogee, sphutaChandraByEpoch } from '../src/madhyamadhikara/epoch-path.mjs';
 
 const CASES = [
   // [तिथि, आधुनिक मध्यम चन्द्र, आधुनिक मध्यम सूर्य]
@@ -97,4 +97,28 @@ test('स्पष्ट सूर्य (चलते अपग के सा�
 test('मन्दफल आज ~१.४८° — २१८° वाले स्थिर अपग से केवल ०.३०° बनता था (यही १.२° की भूल थी)', () => {
   const r = sphutaSuryaByEpoch(new Date('2026-11-15T01:15:00Z'));
   assert.ok(Math.abs(r.phala - 1.48) < 0.05, String(r.phala));
+});
+
+test('चन्द्र का अपग आज ~२४९° (चलता, ४०.७°/वर्ष)', () => {
+  const a = chandraApogee(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(Math.abs(a - 249.1) < 1, String(a));
+});
+
+test('स्पष्ट चन्द्र — आधुनिक स्पष्ट चन्द्र से २.५° के भीतर', () => {
+  const r = sphutaChandraByEpoch(new Date('2026-11-15T01:15:00Z'));
+  let d = Math.abs(r.deg - 271.689); if (d > 180) d = 360 - d;
+  assert.ok(d < 2.5, `${r.deg.toFixed(2)} vs 271.689 → ${d.toFixed(2)}°`);
+});
+
+test('चन्द्र का मन्दफल आज ~२.३° (परम ५.८१°, भुज ~२३°)', () => {
+  const r = sphutaChandraByEpoch(new Date('2026-11-15T01:15:00Z'));
+  assert.ok(r.phala > 2 && r.phala < 2.7, String(r.phala));
+});
+
+test('तिथि — हमारे ही स्पष्ट सूर्य व चन्द्र से आज षष्ठी (पंचांग से मिलान)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const sun = sphutaSuryaByEpoch(d).deg, moon = sphutaChandraByEpoch(d).deg;
+  const elong = ((moon - sun) % 360 + 360) % 360;
+  const tithi = Math.floor(elong / 12) + 1;
+  assert.equal(tithi, 6, `अंतर ${elong.toFixed(2)}° → तिथि ${tithi}`);
 });

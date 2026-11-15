@@ -109,3 +109,29 @@ export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57) {
   const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
   return { mean, apogee, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
+
+// ---------------------------------------------------------------------------
+// चन्द्र का मन्दोच्च (अपग) और मन्दफल
+//
+// अपग भी चलता है — सूर्यसिद्धान्त का ४,८८,२०३ भगण प्रति महायुग → ०.१११३८°/दिन (४०.६८°/वर्ष)।
+// युग पर अपग १५८.५०° और परम फल ५.८१° — ये दोनों आकाश से मिलाकर निकाले गए (1900–2050 की छह तिथियाँ,
+// आधुनिक केन्द्र-संस्कार से तुलना, RMS ०.६९°)। पुस्तक का परम फल ~५° है, आधुनिक ६.२९° — बीच का मान।
+export const CHANDRA_APOGEE_EPOCH_DEG = 158.50;
+export const CHANDRA_APOGEE_RATE_DEG_PER_DAY = (488203 / 4320000) * 360 / 365.2587;
+export const CHANDRA_PARAMA_PHALA_DEG = 5.81;
+
+export function chandraApogee(date) {
+  const days = daysSinceEpoch(date);
+  return normalizeDegrees(CHANDRA_APOGEE_EPOCH_DEG + days * CHANDRA_APOGEE_RATE_DEG_PER_DAY);
+}
+
+/** स्पष्ट चन्द्र — मध्यम से मन्दफल जोड़/घटाकर */
+export function sphutaChandraByEpoch(date) {
+  const mean = madhyamaByEpoch('chandra', date).deg;
+  const apogee = chandraApogee(date);
+  const kendra = normalizeDegrees(mean - apogee);
+  const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
+  const phala = CHANDRA_PARAMA_PHALA_DEG * Math.sin(bhuja * Math.PI / 180);
+  const deg = normalizeDegrees(kendra < 180 ? mean - phala : mean + phala);
+  return { mean, apogee, kendra, bhuja, phala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+}
