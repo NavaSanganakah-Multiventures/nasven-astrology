@@ -1,38 +1,38 @@
-// पूरी श्रृंखला की जाँच: अहर्गण → मध्यम सूर्य → मन्दकेन्द्र → मन्दफल → स्पष्ट सूर्य
-// और उसकी तुलना आधुनिक ephemeris (astronomy-engine, लाहिरी अयनांश) से — यह पुस्तक का उदाहरण नहीं,
-// बल्कि बाहरी प्रमाण है, इसलिए सहनशीलता ढीली रखी गई है और अंतर दर्ज किया गया है।
+// ग्रहलाघव की श्रृंखला की जाँच — अहर्गण से स्पष्ट सूर्य तक
+//
+// ⚠ सुधार (Director की पकड़): पहले इस टेस्ट में अहर्गण ५५५७७१ डाला गया था, जो **रोमक/पञ्चसिद्धान्तिका**
+// की विधि से निकला था। ग्रहलाघव का अहर्गण अलग है (पृ.12, 343: शक − १४४२, ÷११, अधिमास, क्षय)।
+// इसलिए वह मिलान (०.८९°) **अमान्य** था और वापस लिया गया। अब इनपुट ग्रहलाघव का ही अहर्गण है।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ahargana } from '../src/core/ahargana.mjs';
 import { madhyamaSuryaBudhaShukra } from '../src/madhyamadhikara/surya-budha-shukra.mjs';
 import { sphutaRavi, mandaKendra, bhujamsha, mandaPhala } from '../src/sphutadhikara/manda.mjs';
 
-// 15-11-2026, सूर्योदय, सुथलिया (23.9833 N, 77.0167 E) — अहर्गण ५५५७७१ (docs/03 देखें)
-const AHARGANA = 555771;
-const ENGINE_TRUE_SUN = 208.449;   // इंजन की निरयण (लाहिरी) स्पष्ट सूर्य-रेखांश, उसी सूर्योदय पर
+// 15-11-2026, सूर्योदय, सुथलिया — शक १९४८, कार्तिक शुक्ल षष्ठी, चैत्रादि गतमास ८ (अधिक ज्येष्ठ सहित)
+const A = ahargana({ shaka: 1948, gataMasa: 8, gataTithi: 6 });
 
-const madhya = madhyamaSuryaBudhaShukra(AHARGANA).totalDeg % 360;
-const sphuta = sphutaRavi(madhya);
-
-test('श्रृंखला चलती है: अहर्गण ५५५७७१ → मध्यम सूर्य ≈ २०९.६६°', () => {
-  assert.ok(Math.abs(madhya - 209.6622) < 0.01, String(madhya));
+test('ग्रहलाघव का अहर्गण (पृ.12/343): चक्र ४६, अहर्गण ३३८', () => {
+  assert.equal(A.chakra, 46);
+  assert.equal(A.shesha, 0);
+  assert.equal(A.ahargana, 338);
 });
 
-test('मन्दकेन्द्र ३५१.६६° → भुज ८.३४° → मन्दफल ≈ ०.३२° (ऋण)', () => {
-  const k = mandaKendra(madhya);
-  assert.ok(Math.abs(k.kendra - 351.6622) < 0.01, String(k.kendra));
-  const b = bhujamsha(k.kendra);
-  assert.ok(Math.abs(b.bhuja - 8.3378) < 0.01, String(b.bhuja));
-  assert.equal(b.sign, -1);                       // तुलादि केन्द्र → ऋण
-  const p = mandaPhala(b.bhuja);
-  assert.ok(Math.abs(p.phala - 0.3211) < 0.01, String(p.phala));
+test('उस अहर्गण से मध्यम सूर्य (पृ.28–29 की ÷७०/÷१५० विधि)', () => {
+  const m = madhyamaSuryaBudhaShukra(A.ahargana);
+  assert.ok(Math.abs((m.totalDeg % 360) - 333.1342) < 0.01, String(m.totalDeg % 360));
 });
 
-test('स्पष्ट सूर्य ≈ २०९.३४°', () => {
-  assert.ok(Math.abs((sphuta.totalDeg % 360) - 209.3412) < 0.01, String(sphuta.totalDeg % 360));
+test('श्रृंखला चलती है: मध्यम → मन्दकेन्द्र → भुज → मन्दफल → स्पष्ट (कोई त्रुटि नहीं)', () => {
+  const madhya = madhyamaSuryaBudhaShukra(A.ahargana).totalDeg % 360;
+  const s = sphutaRavi(madhya);
+  assert.ok(Number.isFinite(s.totalDeg));
+  assert.ok(s.kendra >= 0 && s.kendra < 360);
+  assert.ok(s.bhuja >= 0 && s.bhuja <= 90);
+  assert.ok(s.phala >= 0 && s.phala <= 2.2);
 });
 
-test('आधुनिक ephemeris से अंतर १.५° के भीतर (पुस्तक का उदाहरण नहीं, बाहरी प्रमाण)', () => {
-  let diff = Math.abs(((sphuta.totalDeg % 360) - ENGINE_TRUE_SUN + 540) % 360 - 180);
-  assert.ok(diff < 1.5, `अंतर ${diff.toFixed(3)}°`);
-  // दर्ज मान: अंतर ≈ ०.८९° — यानी ५०० वर्ष पुराने करण से आज का सूर्य एक डिग्री के भीतर
+test('ज्ञात अंतर — आधुनिक ephemeris से मिलान अभी सम्भव नहीं', { todo: 'चक्र → दिन की कड़ी (पृ.13 का श्लोक: चक्र × ४०१६) अभी सत्यापित नहीं; उसके बिना मध्यम सूर्य सही पैमाने पर नहीं आता, इसलिए बाहरी मिलान टाला गया' }, () => {
+  // जब चक्र-कड़ी पक्की हो जाए, तब यहाँ ephemeris से तुलना जोड़ी जाएगी
+  assert.fail('TODO');
 });
