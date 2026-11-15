@@ -1,30 +1,69 @@
-// अहर्गण — अधिकार 1 (मध्यमाधिकार) और अधिकार 15 (उपसंहार)
-// पुस्तक: ग्रहलाघव; नियम मुद्रित पन्ना 16, 24, 343
-// स्थिति: PLANNED — किसी भी फंक्शन का आउटपुट पुस्तक के उदाहरण से नहीं मिलाया गया है।
+// अहर्गण — ग्रहलाघव, अधिकार 1 (मध्यमाधिकार) + अधिकार 15 (उपसंहार)
+// नियम का स्रोत: मुद्रित पन्ना 12 (शक 1555 व 1574 व 1530 के उदाहरण) तथा मुद्रित पन्ना 343 (विधि का पाठ)
+//
+// पन्ना 343 का पाठ (हिन्दी, केदारदत्त):
+//   "१४४२ में शक वर्ष कम कर शेष में १० का भाग देने से लब्ध तुल्य चक्र होता है। शेष को १२ से गुणित कर
+//    चैत्रादि चान्द्रमास ... एक जगह उसमें द्विगुणित चक्र में २४ जोड़कर ३३ से भाग देकर लब्ध तुल्य अधिक मास ...
+//    पुनः इसे ३० से गुणा कर उसमें गत तिथि ... शेष वे चक्र का षडंश जोड़ने से ... एक जगह ६४ से भाग देकर
+//    लब्ध तुल्य क्षय दिन को दूसरी जगह रखे हुए अंक में से घटाने से वह अहर्गण हो जाता है।"
+// पन्ना 12 का उदाहरण इस पाठ से मिलता है, इसलिए अंक वहीं से लिए गए हैं (नीचे टेस्ट देखें)।
 
-export const KALPA_DAYS = 1579178280;      // भूमिका, पृ.16 (मूल सिद्धान्त से)
-export const KALPA_SOLAR_REV = 4320000000; // भूमिका, पृ.16
+export const EPOCH_SHAKA = 1442;      // पृ.12, 343
+export const CHAKRA_DIVISOR = 11;     // पृ.12 ("एकादशभिर्भक्ते"), 343
+export const ADHIMASA_DIVISOR = 33;   // पृ.12 ("अमरैर्भक्तं" = 33), 343
+export const ADHIMASA_CONST = 10;     // पृ.12 ("दशयुतं ६६")
+export const KSHAYA_DIVISOR = 64;     // पृ.12 ("चतुःषष्टि ६४ भक्तं फलं क्षयाः")
+export const VARA_ORDER = ['सोम', 'रवि', 'शनि', 'शुक्र', 'गुरु', 'बुध', 'भौम']; // पृ.343
 
-/** क्षेपक: कल्पारम्भ से शक 1442 कार्तिक कृष्ण अमावस्या तक — पृ.16, 24, 343 */
-export function kshepaka() { throw new Error('TODO: rule on printed p.16/24/343 (PLANNED)'); }
+/** चक्र व शेष: शक − १४४२, फिर ११ से भाग — पृ.12, 343 */
+export function chakraShesha(shaka) {
+  const s = shaka - EPOCH_SHAKA;
+  return { sheshaVarsha: s, chakra: Math.floor(s / CHAKRA_DIVISOR), shesha: s % CHAKRA_DIVISOR };
+}
 
-/** (शक − 1442) ÷ 11 → {chakra, shesha} — पृ.16, 343 */
-export function chakraShesha(shaka) { throw new Error('TODO: printed p.343 (PLANNED)'); }
+/** अधिमास (नियम से): (मास + २×चक्र + १०) ÷ ३३ का भागफल — पृ.12 */
+export function adhimasaRaw(masa, chakra) {
+  return Math.floor((masa + 2 * chakra + ADHIMASA_CONST) / ADHIMASA_DIVISOR);
+}
 
-/** ध्रुव-विधि: (शक − 1442) ÷ 10 → चक्र; शेष × 12 → चैत्रादि चान्द्रमास — पृ.343 */
-export function dhruvaChakra(shaka) { throw new Error('TODO: printed p.343 (PLANNED)'); }
+/**
+ * अहर्गण।
+ * @param {object} o
+ * @param {number} o.shaka        इष्ट शक वर्ष (जैसे 1555)
+ * @param {number} o.gataMasa     चैत्रादि गत चान्द्र मास (0 आधारित; चैत्र में 0)
+ * @param {number} o.gataTithi    गत तिथि (शुक्ल प्रतिपदा पर 0)
+ * @param {number} [o.nireka=0]   अधिमास में से घटाने की संख्या — पृ.12 का अपवाद
+ *                                ("वैशाखात् प्रागेवाधिको मासो लभ्यते स न ग्राह्यः ... निरेक एव ग्राह्यः")
+ * @param {number} [o.saika=0]    वार ठीक करने के लिए अहर्गण में जोड़ी जाने वाली संख्या — पृ.12
+ *                                ("अभीष्टवारार्थं सैकः कृतः")
+ */
+export function ahargana({ shaka, gataMasa = 0, gataTithi = 0, nireka = 0, saika = 0 }) {
+  const { chakra, shesha } = chakraShesha(shaka);
+  const masa = 12 * shesha + gataMasa;                 // पृ.12 "रविहतम् ३६ ... गतमासयुक्तम्"
+  const adhimasaNiyam = adhimasaRaw(masa, chakra);
+  const adhimasa = adhimasaNiyam - nireka;
+  const totalMasa = masa + adhimasa;                   // पृ.12 "अनेन युतं दृष्टं ३७"
+  const tithiBase = totalMasa * 30 + gataTithi;        // पृ.12 "त्रिंशद्गुणितं १११० ... गततिथियुतम्"
+  const chakraShadamsa = Math.floor(chakra / 6);       // पृ.12 "चक्रस्य षडंशेन १ युतम्"
+  const tithi = tithiBase + chakraShadamsa;
+  const kshaya = Math.floor(tithi / KSHAYA_DIVISOR);   // पृ.12 "६४ भक्तं फलं क्षयाः १७"
+  return {
+    chakra, shesha, masa, adhimasaNiyam, adhimasa, totalMasa,
+    tithi, kshaya, ahargana: tithi - kshaya + saika,
+    aharganaShuddha: tithi - kshaya,
+  };
+}
 
-/** अहर्गण = क्षेपक + चक्र×12 + अहर्गण-खण्ड — पृ.24, 343 */
-export function ahargana(shaka, gataMasa, gataTithi) { throw new Error('TODO: printed p.24/343 (PLANNED)'); }
+/** वार: (७×चक्र + अहर्गण) ÷ ७ का शेष — पृ.343 (शेष 0 सोम … 6 भौम) */
+export function vara(chakra, aharganaValue) {
+  const r = (((7 * chakra + aharganaValue) % 7) + 7) % 7;
+  return { remainder: r, vara: VARA_ORDER[r] };
+}
 
-/** अधिमास — पृ.12 (शक 1555 उदाहरण), पृ.343 */
-export function adhimasa(masa) { throw new Error('TODO: printed p.12/343 (PLANNED)'); }
-
-/** क्षय दिन — पृ.343 (६४ से भाग देकर लब्ध) */
-export function kshayaDina(masa, tithi) { throw new Error('TODO: printed p.343 (PLANNED)'); }
-
-/** (सप्तगुणित चक्र + अहर्गण) ÷ 7 → वार — पृ.343 */
-export function varaFromAhargana(chakra, ahargana) { throw new Error('TODO: printed p.343 (PLANNED)'); }
-
-/** अहर्गण → शक/मास/तिथि (विलोम) — पृ.343 */
-export function vilomaAhargana(ahargana) { throw new Error('TODO: printed p.343 (PLANNED)'); }
+/**
+ * स्थिति: PARTIAL
+ * ऊपर के फंक्शन पुस्तक के तीन उदाहरणों से मिलाए जा चुके हैं (tests/ahargana.test.mjs),
+ * पर `nireka` (अधिमास-अपवाद) की सामान्य शर्त अभी पन्ने से नहीं निकाली गई — केवल शक 1555
+ * का उदाहरण (वैशाख से पहले अधिक मास → निरेक 1) लागू है। शर्त मिलने तक यह फंक्शन PARTIAL है।
+ */
+export const STATUS = 'PARTIAL';
