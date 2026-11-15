@@ -8,11 +8,11 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 7 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| IMPLEMENTED | 9 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
 | PARTIAL | 4 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
 | PLANNED | 64 | नियम/पन्ना तय, कोड नहीं |
 
-कुल 75 फंक्शन, 15 अधिकार।
+कुल 77 फंक्शन, 15 अधिकार।
 
 **अभी जो चलता है** (`src/core/ahargana.mjs`, टेस्ट `tests/ahargana.test.mjs`, `npm test`):
 `chakraShesha`, `ahargana`, `kshayaDina` — तीनों पुस्तक के तीन उदाहरणों से मिलते हैं
@@ -20,6 +20,7 @@
 `dhruvaka` — पृ.20 की सारणी के नौ क्षेपक (`src/madhyamadhikara/kshepaka.mjs`)।
 `madhyamaSuryaBudhaShukra` — पृ.28–29 की ÷७०/÷१५० विधि; अहर्गण ३३२८ पर पुस्तक का उदाहरण मिलता है।
 `madhyamaChandra` — पृ.27 की १४ − १/१७ − १/१४० विधि; नियम से निकली गति पुस्तक की १३।१०।३४।५१ से मेल खाती है।
+`madhyamaChandraUchcha` व `madhyamaRahu` — पृ.33 के श्लोक ११; दोनों की नियम-जनित गति पुस्तक के अंकों से मेल।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
 
 ## फ़ोल्डर
