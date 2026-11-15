@@ -18,6 +18,7 @@ id,adhikara_no,adhikara,function_name,printed_name,purpose,inputs,output,rule_re
 1-17,1,मध्यमाधिकार,deshantaraSamskara,देशान्तर-संस्कार,अपने देशीय खमध्य और रेखादेशीय खमध्य के अन्तर में ६ का भाग → मध्यम चन्द्र में संस्कार,"local khamadhya, rekha khamadhya",kala correction,म. 24,24,111,IMPLEMENTED,page-read,पृ.24: योजन-अन्तर में ६ का भाग; tests/madhyama.test.mjs
 1-18,1,मध्यमाधिकार,rekhaSuryodaya,रेखा-सूर्योदय,रेखादेश (उज्जयिनी) के सूर्योदय से इष्ट स्थान के सूर्योदय का अन्तर,"local sunrise, rekha sunrise",time difference,म. 24,24,111,PLANNED,page-read,"क्षेपक की तीन सारणियाँ (पृ.20, 21, 22) मिल गई हैं; रेखा-सूर्योदय का नियम पृ.24–25 से लेना बाकी"
 1-19,1,मध्यमाधिकार,madhyamaAtIshta,इष्टकालिक मध्यम,सूर्योदय-आधारित मध्यम से इष्ट समय का मध्यम,"madhyama, ishta kala",madhyama at ishta kala,म. 24,24,111,PLANNED,page-read,
+1-20,1,मध्यमाधिकार,madhyamaSuryaBudhaShukra,मध्यम सूर्य-बुध-शुक्र,"अहर्गण ÷ ७० और ÷ १५० की पुस्तक-विधि से मध्यम सूर्य, मध्यम बुधकेन्द्र, मध्यम शुक्र",ahargana,राशि-अंश-कला-विकला,श्लोक १० (पृ.27) + उपपत्ति (पृ.28–29),28,115,IMPLEMENTED,page-read,अहर्गण ३३२८ → ३२८०।५।१५ → १।१०।५।१५; दूसरी विधि ३३२८ × ५९।८ = ३२७९।५५।४४ (दोनों मिलते हैं)
 2-01,2,रविचन्द्रस्पष्टाधिकार,mandoccaRavi,रवि मन्दोच्च,सूर्य का मन्दोच्च (पुस्तक में २१८° दिया है),—,mandocca longitude,म. 53,53,140,PLANNED,page-read,
 2-02,2,रविचन्द्रस्पष्टाधिकार,mandaKendra,मन्दकेन्द्र,मध्यम − मन्दोच्च → मन्दकेन्द्र (0–360°),"madhya, mandocca",manda kendra,म. 53,53,140,PLANNED,page-read,
 2-03,2,रविचन्द्रस्पष्टाधिकार,bhujamsha,भुजांश,मन्दकेन्द्र से भुजांश व कोट्यंश (राशि-द्वय के अनुसार),manda kendra,"bhuja, kotya",म. 53,53,140,PLANNED,page-read,
@@ -72,4 +73,3 @@ id,adhikara_no,adhikara,function_name,printed_name,purpose,inputs,output,rule_re
 15-01,15,उपसंहाराधिकार,vilomaAhargana,विलोम अहर्गण,अहर्गण से शक वर्ष/तिथि (विलोम विधि),ahargana,"shaka, masa, tithi",उप. 343,343,430,PLANNED,page-read,
 15-02,15,उपसंहाराधिकार,shakaToAhargana,अनुलोम अहर्गण,शक वर्ष से अहर्गण (अनुलोम विधि),"shaka, masa, tithi",ahargana,उप. 343,343,430,PLANNED,page-read,
 15-03,15,उपसंहाराधिकार,kshepakaMethod,क्षेपक-विधि,अहर्गण से उत्पन्न ग्रह को क्षेपक में जोड़/घटाकर मध्यम ग्रह,"ahargana, kshepaka",madhyama,उप. 343,343,430,PLANNED,page-read,
-1-20,1,मध्यमाधिकार,madhyamaSuryaBudhaShukra,मध्यम सूर्य-बुध-शुक्र,"अहर्गण ÷ ७० और ÷ १५० की पुस्तक-विधि से मध्यम सूर्य, मध्यम बुधकेन्द्र, मध्यम शुक्र",ahargana,राशि-अंश-कला-विकला,श्लोक १० (पृ.27) + उपपत्ति (पृ.28–29),28,115,IMPLEMENTED,page-read,अहर्गण ३३२८ → ३२८०।५।१५ → १।१०।५।१५; दूसरी विधि ३३२८ × ५९।८ = ३२७९।५५।४४ (दोनों मिलते हैं)

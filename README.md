@@ -12,7 +12,7 @@
 | PARTIAL | 4 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
 | PLANNED | 64 | नियम/पन्ना तय, कोड नहीं |
 
-कुल 73 फंक्शन, 15 अधिकार।
+कुल 74 फंक्शन, 15 अधिकार।
 
 **अभी जो चलता है** (`src/core/ahargana.mjs`, टेस्ट `tests/ahargana.test.mjs`, `npm test`):
 `chakraShesha`, `ahargana`, `kshayaDina` — तीनों पुस्तक के तीन उदाहरणों से मिलते हैं
