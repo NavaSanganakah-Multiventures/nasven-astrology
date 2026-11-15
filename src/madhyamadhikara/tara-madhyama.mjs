@@ -15,7 +15,7 @@
 //   योग १०३४०।३४।१७; और ३३२८/३८ कला = ८७।३४ (पुस्तक में ८७।३६ छपा है) = १।२७।३४
 //
 // दोनों की नियम-जनित गति: मंगल ०.५२४०३३ अंश/दिन (ज्ञात ३१'२६" = ०.५२४०), बुधकेन्द्र ३.१०६१ अंश/दिन
-import { degreesToDms } from '../core/units.mjs';
+import { degreesToDms, rashiOf } from '../core/units.mjs';
 import { assertNonNegative } from '../core/validate.mjs';
 
 export const MANGALA_GATI_DEG = 10 / 19 - 10 / (73 * 60);
@@ -29,7 +29,7 @@ export function madhyamaMangala(ahargana) {
   const kala = base / (73 * 60);
   const totalDeg = amsha - kala;
   return { totalDeg, amshaDeg: amsha, kalaDeg: kala, dms: degreesToDms(totalDeg),
-           rashis: Math.floor(totalDeg / 30), rashi: Math.floor(totalDeg / 30) % 12 };
+           rashis: Math.floor(totalDeg / 30), rashi: rashiOf(totalDeg) };
 }
 
 /** मध्यम बुधकेन्द्र — ३×अहर्गण + (३×अहर्गण)/२८ − अहर्गण/३८ कला (पृ.36–37) */
@@ -40,7 +40,7 @@ export function madhyamaBudhaKendra(ahargana) {
   const kalaDeg = ahargana / (38 * 60);
   const totalDeg = base + vimshatiAshta - kalaDeg;
   return { totalDeg, base, vimshatiAshta, kalaDeg, dms: degreesToDms(totalDeg),
-           rashis: Math.floor(totalDeg / 30), rashi: Math.floor(totalDeg / 30) % 12 };
+           rashis: Math.floor(totalDeg / 30), rashi: rashiOf(totalDeg) };
 }
 
 export const STATUS = 'IMPLEMENTED';
