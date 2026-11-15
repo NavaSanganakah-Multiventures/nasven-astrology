@@ -21,10 +21,14 @@ test('पृ.20 — सूर्य की ध्रुवा ०।१।४९
   assert.ok(Math.abs(kshepakaDegrees('surya') - 1.819722) < 1e-5);
 });
 
-test('units — dms ↔ degrees एक-दूसरे के उलटे हैं', () => {
-  for (const d of [0, 1.819722, 123.4567, 359.9999]) {
+test('units — dms ↔ degrees एक-दूसरे के उलटे हैं (वृत्तीय अंतर, १ विकला = ०.०००२७८° तक)', () => {
+  // विकला पूर्णांक में दिया जाता है, इसलिए अधिकतम त्रुटि आधा विकला (≈0.000139°) है
+  for (const d of [0, 1.819722, 123.4567, 359.9999, 89.5, 270.25]) {
     const { rashi, amsha, kala, vikala } = degreesToDms(d);
-    assert.ok(Math.abs(dmsToDegrees(rashi, amsha, kala, vikala) - d) < 1e-4, String(d));
+    const back = dmsToDegrees(rashi, amsha, kala, vikala);
+    let diff = Math.abs(back - d) % 360;
+    if (diff > 180) diff = 360 - diff;          // 0° और 360° एक ही हैं
+    assert.ok(diff < 1e-3, `${d} → ${back}`);
   }
 });
 
@@ -55,4 +59,24 @@ test('पृ.22 — शके १८४७ के नवीन गणित क�
 test('तीनों सारणियाँ एक-दूसरे से भिन्न हैं (यह जानना ज़रूरी है)', () => {
   assert.notDeepEqual(KSEPAKA.surya, KSEPAKA_BIJA.surya);
   assert.notDeepEqual(KSEPAKA.surya, KSEPAKA_MODERN_1847.surya);
+});
+
+test('units — कोई घटक सीमा से बाहर नहीं (vikala 0–59, kala 0–59, amsha 0–29, rashi 0–11)', () => {
+  const edge = [0, 29.999999, 59.99999999, 89.9999999, 179.9999999, 269.9999999, 359.9999999, 360, 719.9999999, -0.0000001];
+  const many = [...edge];
+  for (let i = 0; i < 2000; i++) many.push(Math.random() * 720 - 360);
+  for (const d of many) {
+    const { rashi, amsha, kala, vikala } = degreesToDms(d);
+    assert.ok(rashi >= 0 && rashi <= 11, `rashi ${rashi} @ ${d}`);
+    assert.ok(amsha >= 0 && amsha <= 29, `amsha ${amsha} @ ${d}`);
+    assert.ok(kala >= 0 && kala <= 59, `kala ${kala} @ ${d}`);
+    assert.ok(vikala >= 0 && vikala <= 59, `vikala ${vikala} @ ${d}`);
+  }
+});
+
+test('units — 29.999999 अंश ०।२९।५९।६० नहीं, बल्कि १।०।०।० के निकट होना चाहिए', () => {
+  const r = degreesToDms(29.999999);
+  assert.equal(r.vikala < 60, true);
+  // सन्निकटन से 30 अंश पूरे हो जाते हैं, इसलिए राशि 1, अंश 0
+  assert.deepEqual([r.rashi, r.amsha, r.kala, r.vikala], [1, 0, 0, 0]);
 });

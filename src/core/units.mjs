@@ -6,15 +6,23 @@ export function dmsToDegrees(rashi = 0, amsha = 0, kala = 0, vikala = 0) {
   return rashi * 30 + amsha + kala / 60 + vikala / 3600;
 }
 
-/** दशमलव अंश → {rashi, amsha, kala, vikala} (0–360 में घुमाकर) */
+/**
+ * दशमलव अंश → {rashi, amsha, kala, vikala} (0–360 में घुमाकर)
+ *
+ * पूर्णांक विकला से बाँटा जाता है, ताकि कोई भी घटक अपनी सीमा से बाहर न जाए
+ * (vikala 0–59, kala 0–59, amsha 0–29, rashi 0–11)। पहले `Math.round` से vikala 60
+ * आ सकता था — यह एक समीक्षा-टिप्पणी में पकड़ा गया और यहीं ठीक किया गया।
+ */
 export function degreesToDms(deg) {
   const d = ((deg % 360) + 360) % 360;
-  const rashi = Math.floor(d / 30);
-  let rem = d - rashi * 30;
-  const amsha = Math.floor(rem);
-  rem = (rem - amsha) * 60;
-  const kala = Math.floor(rem);
-  const vikala = Math.round((rem - kala) * 60);
+  let totalVikala = Math.round(d * 3600);          // पूर्णांक विकला
+  if (totalVikala >= 360 * 3600) totalVikala = 0;  // 360° घूमकर शून्य
+  const rashi = Math.floor(totalVikala / (30 * 3600));
+  let rem = totalVikala % (30 * 3600);
+  const amsha = Math.floor(rem / 3600);
+  rem %= 3600;
+  const kala = Math.floor(rem / 60);
+  const vikala = rem % 60;
   return { rashi, amsha, kala, vikala };
 }
 
