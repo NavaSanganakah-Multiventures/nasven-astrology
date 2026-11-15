@@ -40,3 +40,29 @@ export function aharganajaRahu(ahargana) {
 }
 
 export const STATUS = 'IMPLEMENTED';
+
+/**
+ * मध्यम ग्रह की पूरी कड़ी — पृ.28 के चन्द्रोच्च उदाहरण से:
+ *   मध्यम = (अहर्गणोत्पन्न) − (ध्रुव × चक्र, ३६०° में) + (क्षेपक)
+ *
+ * Director की पुष्टि: **ध्रुव और क्षेपक दोनों अलग हैं और दोनों लगाने हैं।**
+ *   ध्रुव   = श्लोक-सारणी (MLBD पृ.20)   — पृ.28: "राहु के ध्रुव ७।२।५०"
+ *   क्षेपक = खेमराज 1925 पृ.24 की सारणी — पृ.28: "राहु के क्षेपकांक ०।२७।३८"
+ *
+ * @param {object} o
+ * @param {number} o.aharganaBornDeg  अहर्गणोत्पन्न ग्रह (अंश)
+ * @param {string} o.planet           ध्रुव के लिए ग्रह-कुंजी (kshepaka.mjs)
+ * @param {number} o.chakra           चक्र
+ * @param {number} [o.kshepakaDeg]    क्षेपक अंशों में (न दे तो खेमराज सारणी से उसी ग्रह का)
+ */
+export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg }) {
+  assertNonNegative('aharganaBornDeg', aharganaBornDeg);
+  const dc = dhruvaTimesChakra(planet, chakra);
+  const ks = kshepakaDeg !== undefined
+    ? kshepakaDeg
+    : dmsToDegrees(...Object.values(kshepakaFrom('khemraj', planet)).slice(0, 4));
+  const total = aharganaBornDeg - dc.reducedDeg + ks;
+  const reduced = ((total % 360) + 360) % 360;
+  return { totalDeg: total, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced),
+           dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks };
+}
