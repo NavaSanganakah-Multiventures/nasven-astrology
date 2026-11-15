@@ -69,3 +69,24 @@ test('पूरी कड़ी में ध्रुव और क्षेप
   const noKshepaka = madhyamaFromParts({ aharganaBornDeg: 169.034, planet: 'chandraUchcha', chakra: 8, kshepakaDeg: 0 });
   assert.ok(Math.abs(full.reducedDeg - noKshepaka.reducedDeg) > 160, 'क्षेपक छोड़ने पर फल बदलना चाहिए');
 });
+
+// --- 1925 खेमराज, मुद्रित पृ.23 का ध्रुव-कोष्ठक (नौ ग्रह) ---
+test('पृ.23 (1925 खेमराज) — ध्रुव-सारणी के नौ मान जैसे छपे हैं', () => {
+  const printed = {
+    surya: [0, 1, 49, 11], chandra: [0, 3, 46, 11], chandraUchcha: [9, 2, 45, 0],
+    rahu: [7, 2, 50, 0], mangala: [1, 25, 32, 0], budhaKendra: [4, 3, 27, 0],
+    guru: [0, 26, 18, 0], shukraKendra: [1, 14, 2, 0], shani: [7, 15, 42, 0],
+  };
+  for (const [k, v] of Object.entries(printed)) {
+    const d = dhruva(k);
+    assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], v, k);
+  }
+});
+
+test('ध्रुव सदा घटता है, क्षेपक सदा जुड़ता है — Director का निर्देश (श्लोक ९: "ध्रुवोनः स्वक्षेपयुक्")', () => {
+  const r = madhyamaFromParts({ aharganaBornDeg: 100, planet: 'chandra', chakra: 10 });
+  const dc = dhruvaTimesChakra('chandra', 10).reducedDeg;
+  const ks = r.kshepakaDeg;
+  assert.ok(Math.abs(r.reducedDeg - (((100 - dc + ks) % 360) + 360) % 360) < 1e-9);
+  assert.ok(dc > 0 && ks > 0);
+});
