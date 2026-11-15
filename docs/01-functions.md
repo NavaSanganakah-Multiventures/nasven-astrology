@@ -3,7 +3,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-वर्तमान: IMPLEMENTED **18**, PARTIAL **6**, PLANNED **59** (कुल 83)
+वर्तमान: IMPLEMENTED **19**, PARTIAL **6**, PLANNED **59** (कुल 84)
 
 ## 1. मध्यमाधिकार
 
@@ -154,6 +154,7 @@
 | 14-02 | `tithiVaraNadi` | तिथि-वार-नाड़ी | वार, तिथि और नाड़ी का स्पष्टीकरण | 333 | page-read | PLANNED |
 | 14-03 | `panchanga` | पञ्चाङ्ग | पञ्चाङ्ग के पाँच अङ्गों का संयोजन | 333 | page-read | PLANNED |
 | 14-04 | `chandraGrahanaAnayana` | चन्द्रग्रहण-अनयन | पञ्चाङ्ग से चन्द्रग्रहण का अनयन | 333 | chapter-scope | PLANNED |
+| 14-05 | `tithiFromLongitudes` | तिथि (सूर्य-चन्द्र अंतर से) | स्पष्ट सूर्य व चन्द्र के अंतर से तिथि, पक्ष, गत तिथियाँ | 14 | page-read | IMPLEMENTED |
 
 ## 15. उपसंहाराधिकार
 

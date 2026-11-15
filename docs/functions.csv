@@ -79,6 +79,7 @@ id,adhikara_no,adhikara,function_name,printed_name,purpose,inputs,output,rule_re
 14-02,14,पञ्चाङ्गचन्द्रग्रहणानयनाधिकार,tithiVaraNadi,तिथि-वार-नाड़ी,"वार, तिथि और नाड़ी का स्पष्टीकरण",masa gana,tithi/vara/nadi,म. 333,333,420,PLANNED,page-read,
 14-03,14,पञ्चाङ्गचन्द्रग्रहणानयनाधिकार,panchanga,पञ्चाङ्ग,पञ्चाङ्ग के पाँच अङ्गों का संयोजन,tithi/vara/nakshatra/yoga/karana,panchanga,म. 333–341,333,420,PLANNED,page-read,
 14-04,14,पञ्चाङ्गचन्द्रग्रहणानयनाधिकार,chandraGrahanaAnayana,चन्द्रग्रहण-अनयन,पञ्चाङ्ग से चन्द्रग्रहण का अनयन,panchanga,grahana,म. 333–341,333,420,PLANNED,chapter-scope,
+14-05,14,पञ्चाङ्गचन्द्रग्रहणानयनाधिकार,tithiFromLongitudes,तिथि (सूर्य-चन्द्र अंतर से),"स्पष्ट सूर्य व चन्द्र के अंतर से तिथि, पक्ष, गत तिथियाँ","sunDeg, moonDeg","index, name, paksha, elapsedTithis, fraction","तिथि की सामान्य परिभाषा (चन्द्र − सूर्य, प्रति १२ अंश)",14,101,IMPLEMENTED,page-read,पंचांग से मिलान का पहला औज़ार; आज के इंजन-मानों से तिथि ६ (कार्तिक शुक्ल षष्ठी) मिलती है
 15-01,15,उपसंहाराधिकार,vilomaAhargana,विलोम अहर्गण,अहर्गण से शक वर्ष/तिथि (विलोम विधि),ahargana,"shaka, masa, tithi",उप. 343,343,430,PLANNED,page-read,
 15-02,15,उपसंहाराधिकार,shakaToAhargana,अनुलोम अहर्गण,शक वर्ष से अहर्गण (अनुलोम विधि),"shaka, masa, tithi",ahargana,उप. 343,343,430,PLANNED,page-read,
 15-03,15,उपसंहाराधिकार,kshepakaMethod,क्षेपक-विधि,अहर्गण से उत्पन्न ग्रह को क्षेपक में जोड़/घटाकर मध्यम ग्रह,"ahargana, kshepaka",madhyama,उप. 343,343,430,PLANNED,page-read,
