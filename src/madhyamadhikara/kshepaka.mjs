@@ -19,16 +19,20 @@ export const KSEPAKA = {
   shani:       { rashi: 7, amsha: 15, kala: 42, vikala: 0 },
 };
 
-/** किसी ग्रह का क्षेपक राश्यादि रूप में — पृ.20 की सारणी */
-export function kshepaka(planet) {
-  const k = KSEPAKA[planet];
+/**
+ * किसी ग्रह का क्षेपक राश्यादि रूप में।
+ * डिफ़ॉल्ट सारणी अब **खेमराज 1925 (पृ.24)** है — Director का निर्णय (1925 संस्करण ही मानक)।
+ * पुरानी MLBD श्लोक-सारणी `kshepakaFrom('shloka', planet)` से मिलेगी।
+ */
+export function kshepaka(planet, table = 'khemraj') {
+  const k = kshepakaFrom(table, planet);
   if (!k) throw new Error(`अज्ञात ग्रह: ${planet}`);
   return { ...k };
 }
 
-/** किसी ग्रह का क्षेपक दशमलव अंश में (0–360) */
-export function kshepakaDegrees(planet) {
-  const k = kshepaka(planet);
+/** किसी ग्रह का क्षेपक दशमलव अंश में (0–360) — डिफ़ॉल्ट खेमराज 1925 सारणी */
+export function kshepakaDegrees(planet, table = 'khemraj') {
+  const k = kshepakaFrom(table, planet);
   return dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
 }
 

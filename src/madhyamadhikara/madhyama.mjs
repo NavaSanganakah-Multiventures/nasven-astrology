@@ -24,7 +24,7 @@ import { assertNonNegative } from '../core/validate.mjs';
  * @param {number} [o.chakra]   चक्र (ध्रुव × चक्र के लिए); न दे तो 0
  * @param {string} [o.table]    क्षेपक-सारणी: 'shloka' (पृ.20) | 'bija' (पृ.21) | 'modern1847' (पृ.22)
  */
-export function madhyamaGraha({ ahargana, gati, planet, chakra = 0, table = 'shloka' }) {
+export function madhyamaGraha({ ahargana, gati, planet, chakra = 0, table = 'khemraj' }) {
   if (gati === undefined) throw new Error('gati (दैनिक गति) देना आवश्यक है — पृ.25–27 से');
   assertNonNegative('ahargana', ahargana);
   assertNonNegative('gati', gati);
