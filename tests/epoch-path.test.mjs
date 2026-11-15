@@ -51,12 +51,26 @@ test('चक्र की लम्बाई: पुस्तक ४०१६, �
   assert.ok(Math.abs(DAYS_PER_CHAKRA_REAL - 4017.846) < 0.01, String(DAYS_PER_CHAKRA_REAL));
 });
 
+test('डिफ़ॉल्ट चक्र-लम्बाई अब वास्तविक ४०१७.८५ है (Director: पुस्तक का ४०१६ उपयोग नहीं होगा)', () => {
+  assert.equal(totalDaysFromChakra({ chakra: 1, ahargana: 0 }), DAYS_PER_CHAKRA_REAL);
+});
+
 test('केवल ४०१६ → ४०१७.८५ बदलने से फल बिगड़ता है (इसीलिए मुख्य मार्ग युग-दिन है)', () => {
   const real = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'));       // १८५,०४३
-  const book = totalDaysFromChakra({ chakra: 46, ahargana: 338 });      // १८५,०७४
-  const half = totalDaysFromChakra({ chakra: 46, ahargana: 338, daysPerChakra: DAYS_PER_CHAKRA_REAL });
-  const full = totalDaysFromChakra({ chakra: 46, ahargana: 241, daysPerChakra: DAYS_PER_CHAKRA_REAL });
+  const book = totalDaysFromChakra({ chakra: 46, ahargana: 338, daysPerChakra: DAYS_PER_CHAKRA_BOOK });
+  const half = totalDaysFromChakra({ chakra: 46, ahargana: 338 });   // डिफ़ॉल्ट = वास्तविक ४०१७.८५
+  const full = totalDaysFromChakra({ chakra: 46, ahargana: 241 });
   assert.ok(Math.abs(book - real) < 40, `${book} vs ${real}`);          // +३१
   assert.ok(half > book, 'आधा सुधार और बिगाड़ता है');                    // +११६
   assert.ok(Math.abs(full - real) < 25, `${full} vs ${real}`);          // +१९
+});
+
+test('ब्रह्मतुल्य मार्ग (पृ.13) में ४०१६ ही रहना चाहिए — १२३१३१३ उसी के साथ बना है', () => {
+  // ४०१६ → ४०१७.८५ करने पर स्पष्ट सूर्य २०७.७०° से २९४.०४° पर चला जाता है (८५.६° बिगड़ता है)
+  const sunGati = 59 / 60 + 8 / 3600;
+  const withBook = ((338 + 1231313 + 46 * 4016) * sunGati) % 360;
+  const withReal = ((338 + 1231313 + 46 * 4017.85) * sunGati) % 360;
+  assert.ok(Math.abs(withBook - 208.077) < 0.01, String(withBook));
+  assert.ok(Math.abs(withReal - 291.95) < 0.05, String(withReal));
+  assert.ok(Math.abs(withReal - withBook) > 80, 'अंतर ८०° से अधिक होना चाहिए');
 });

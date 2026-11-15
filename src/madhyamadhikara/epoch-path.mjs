@@ -56,7 +56,7 @@ export function madhyamaByEpoch(planet, date) {
 export const STATUS = 'IMPLEMENTED';
 
 /**
- * चक्र-आधारित कुल दिन — पुस्तक का रूप, पर चक्र की लम्बाई चुनने योग्य।
+ * चक्र-आधारित कुल दिन — डिफ़ॉल्ट **वास्तविक** ४०१७.८५ (Director का निर्णय: पुस्तक का ४०१६ अब उपयोग नहीं होगा)।
  * ध्यान: केवल ४०१६ → ४०१७.८५ बदलने से फल **बिगड़ता** है, क्योंकि अहर्गण स्वयं सावन-गिनती है
  * (आज ३३८, जबकि नागरिक दिन २४१)। इसीलिए मुख्य मार्ग `madhyamaByEpoch` है, यह नहीं।
  *
@@ -65,7 +65,7 @@ export const STATUS = 'IMPLEMENTED';
  *   ४६ × ४०१७.८५ + ३३८ (आधा सुधार) = १८५,१५९  → +११६ दिन
  *   ४६ × ४०१७.८५ + २४१ (पूरा सुधार) = १८५,०६२  → +१९ दिन
  */
-export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_BOOK }) {
+export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_REAL }) {
   assertNonNegative('chakra', chakra);
   assertNonNegative('ahargana', ahargana);
   return chakra * daysPerChakra + ahargana;
