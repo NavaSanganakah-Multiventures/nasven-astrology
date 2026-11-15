@@ -147,3 +147,17 @@ test('सुरक्षा — अज्ञात ग्रह व अमान
   assert.throws(() => sphutaGati('mangala', new Date()), /अज्ञात ग्रह/);
   assert.throws(() => sphutaGati('surya', new Date(), 0), /spanDays/);
 });
+
+test('spanDays > 1 पर भी गति **प्रति दिन** ही आती है (समीक्षा की चेतावनी)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const one = sphutaGati('chandra', d).gati;
+  const week = sphutaGati('chandra', d, 7).gati;
+  assert.ok(Math.abs(week - one) < 0.6, `1 दिन ${one.toFixed(3)} vs 7 दिन ${week.toFixed(3)}`);
+  assert.ok(week < 16, `7 दिन की दर ${week.toFixed(3)} — प्रति दिन होनी चाहिए`);
+});
+
+test('spanDays = 30 पर भी दर प्रति दिन (घुमाव सुधार सहित)', () => {
+  const d = new Date('2026-11-15T01:15:00Z');
+  const m = sphutaGati('chandra', d, 30).gati;
+  assert.ok(m > 11 && m < 15.5, String(m));
+});

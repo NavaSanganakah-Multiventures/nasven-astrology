@@ -159,8 +159,11 @@ export function sphutaGati(planet, date, spanDays = 1) {
   const half = (spanDays * 86400000) / 2;
   const before = fn(new Date(t - half)).deg;
   const after = fn(new Date(t + half)).deg;
-  let gati = after - before;
-  if (gati < -180) gati += 360;
-  if (gati > 180) gati -= 360;
-  return { gati, madhyamaGati: GATI[planet], before, after };
+  let diff = after - before;
+  // घुमाव सुधार: अपेक्षित घुमाव (मध्यम गति × अवधि) के निकटतम पूर्ण चक्कर जोड़ें।
+  // इससे spanDays = 1 पर भी सही, और 7 या 30 जैसी अवधि पर भी (जहाँ अंतर ३६०° से अधिक हो सकता है)।
+  const expected = GATI[planet] * spanDays;
+  diff += Math.round((expected - diff) / 360) * 360;
+  const gati = diff / spanDays;   // प्रति दिन दर — अवधि से भाग देना ज़रूरी है
+  return { gati, madhyamaGati: GATI[planet], before, after, spanDays };
 }
