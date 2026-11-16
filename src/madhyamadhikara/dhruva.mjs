@@ -117,3 +117,24 @@ export function dhruvaSanskaritaTimesChakra(planet, chakra) {
   const deg = dmsToDegrees(d.rashi, d.amsha, d.kala, d.vikala) * chakra;
   return { dhruva: d, productDeg: deg, reducedDeg: normalizeDegrees(deg) };
 }
+
+// ---------------------------------------------------------------------------
+// चक्र — अहर्गण से निकलता है (Director का संकेत)
+//
+// "चक्र हमेशा स्थिर नहीं होते, वे अहर्गण से निकलते हैं — वही चक्र जिसे ११ से भाग देते हैं;
+//  ११ वर्ष का एक चक्र बनता है; यह गणना को आसान करने वाला है, इसलिए इसे करण-ग्रंथ कहते हैं।"
+//
+// यानी: चक्र = floor(अहर्गण ÷ (११ वर्ष के दिन)) = floor(अहर्गण ÷ ४०१७.८५)
+// ---------------------------------------------------------------------------
+export const DAYS_PER_CHAKRA = 11 * 365.2585;   // ≈ ४०१७.८५ दिन
+
+/**
+ * अहर्गण से चक्र — पूरे ११-वर्षीय चक्रों की संख्या।
+ * @param {number} ahargana
+ */
+export function chakraFromAhargana(ahargana) {
+  if (typeof ahargana !== 'number' || !Number.isFinite(ahargana) || ahargana < 0) {
+    throw new Error(`अमान्य अहर्गण: ${ahargana}`);
+  }
+  return Math.floor(ahargana / DAYS_PER_CHAKRA);
+}

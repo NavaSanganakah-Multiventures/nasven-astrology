@@ -1,7 +1,7 @@
 // पाँच ताराओं के ध्रुव व क्षेपक — Director से पुष्ट अंकों के साथ मिलान
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dhruva, dhruvaSanskarita, dhruvaSanskaritaTimesChakra, DHRUVA_SANSKARA } from '../src/madhyamadhikara/dhruva.mjs';
+import { dhruva, dhruvaSanskarita, dhruvaSanskaritaTimesChakra, DHRUVA_SANSKARA, chakraFromAhargana, DAYS_PER_CHAKRA } from '../src/madhyamadhikara/dhruva.mjs';
 import { kshepakaFrom } from '../src/madhyamadhikara/kshepaka.mjs';
 
 const KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
@@ -53,4 +53,31 @@ test('बाकी ग्रहों पर कोई संस्कार न
   const d = dhruvaSanskarita('guru');
   assert.equal(d.sanskara, null);
   assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [0, 26, 18, 0]);
+});
+
+// --- चक्र अहर्गण से निकलता है (Director का संकेत) ---
+test('११ वर्ष = एक चक्र ≈ ४०१७.८५ दिन', () => {
+  assert.ok(Math.abs(DAYS_PER_CHAKRA - 4017.84) < 0.05, String(DAYS_PER_CHAKRA));
+});
+
+test('चक्र = floor(अहर्गण ÷ ४०१७.८५) — स्थिर नहीं, अहर्गण से', () => {
+  assert.equal(chakraFromAhargana(0), 0);
+  assert.equal(chakraFromAhargana(4000), 0);
+  assert.equal(chakraFromAhargana(4018), 1);
+  assert.equal(chakraFromAhargana(32143), 8);
+  assert.equal(chakraFromAhargana(36161), 9);
+});
+
+test('⚠ पुस्तक के गुरु-उदाहरण का चक्र ८ इस नियम से नहीं बनता (खुला प्रश्न)', () => {
+  // पुस्तक: अहर्गण १५२१ पर चक्र ८ का प्रयोग
+  // नियम:   १५२१ ÷ ४०१७.८५ = ०.३८ → चक्र ०
+  // चक्र ८ के लिए अहर्गण ३२१४३–३६१६० चाहिए।
+  assert.equal(chakraFromAhargana(1521), 0);
+  assert.equal(chakraFromAhargana(32143), 8);
+  // यानी उदाहरण का "१५२१" शायद अहर्गण नहीं, या चक्र किसी और अहर्गण से आया — Director से पूछना बाकी
+});
+
+test('सुरक्षा — अमान्य अहर्गण पर त्रुटि', () => {
+  assert.throws(() => chakraFromAhargana(-1), /अमान्य अहर्गण/);
+  assert.throws(() => chakraFromAhargana(NaN), /अमान्य अहर्गण/);
 });
