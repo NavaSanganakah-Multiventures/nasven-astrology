@@ -7,9 +7,9 @@ test('पृ.53 — सूर्य का मन्दोच्च ७८° ह
   assert.equal(MANDOCCA_RAVI_DEG, 78);
 });
 
-test('पृ.53 — मन्दकेन्द्र = मध्यम − मन्दोच्च (0–360 में)', () => {
-  assert.equal(mandaKendra(300).kendra, 222);         // ३०० − ७८
-  assert.equal(mandaKendra(100).kendra, 22);          // १०० − ७८
+test('मन्दकेन्द्र = मन्दोच्च − ग्रह (पुस्तक की परिपाठी, तारों जैसी)', () => {
+  assert.equal(mandaKendra(300).kendra, 138);         // ७८ − ३०० = −२२२ → १३८
+  assert.equal(mandaKendra(100).kendra, 338);         // ७८ − १०० = −२२ → ३३८
   assert.equal(mandaKendra(78).kendra, 0);
 });
 
@@ -43,10 +43,12 @@ test('मन्दफल शून्य पर शून्य, और बढ�
 });
 
 test('स्पष्ट रवि = मध्यम + चिह्न-सहित मन्दफल', () => {
-  const r = sphutaRavi(100);          // केन्द्र २२ → भुज २२, मेषादि → धन
-  assert.ok(r.totalDeg > 100, String(r.totalDeg));
-  const q = sphutaRavi(300);          // केन्द्र २२२ → भुज ४२, तुलादि → ऋण
-  assert.ok(q.totalDeg < 300, String(q.totalDeg));
+  // ग्रह मन्दोच्च से आगे (३०० > ७८) → केन्द्र १३८ → भुज ४२, मेषादि → धन
+  const r = sphutaRavi(300);
+  assert.ok(r.totalDeg > 300, String(r.totalDeg));
+  // ग्रह मन्दोच्च से पीछे (१००) → केन्द्र ३३८ → भुज २२, तुलादि → ऋण
+  const q = sphutaRavi(100);
+  assert.ok(q.totalDeg < 100, String(q.totalDeg));
 });
 
 test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {

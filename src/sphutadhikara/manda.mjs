@@ -30,11 +30,20 @@ import { assertNonNegative } from '../core/validate.mjs';
  */
 export const MANDOCCA_RAVI_DEG = 78;
 
-/** मन्दकेन्द्र = मध्यम − मन्दोच्च (0–360 में) */
+/**
+ * मन्दकेन्द्र = **मन्दोच्च − ग्रह** (0–360 में) — पुस्तक की परिपाटी।
+ *
+ * ⚠ यह दिशा महत्वपूर्ण है और एक बार मैंने इसे उलटा लिख दिया था। तारों की कड़ी
+ * (`taraMandaPhala`) "मन्दोच्च − ग्रह" लेती है; सूर्य के लिए भी वही होना चाहिए। पहले यहाँ
+ * "मध्यम − मन्दोच्च" था, जिससे चिह्न उलट जाता था और स्पष्ट सूर्य + की तरफ चला जाता था।
+ *
+ * भौतिक अर्थ: मन्दोच्च = कक्षा का वह बिंदु जो पृथ्वी से सबसे दूर है, जहाँ ग्रह की गति सबसे मन्द
+ * दिखती है। मन्दोच्च से आगे बढ़ते ही ग्रह मध्यम से **पीछे** रह जाता है → फल **ऋण**।
+ */
 export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
   assertNonNegative('madhyaDeg', madhyaDeg);
   assertNonNegative('mandoccaDeg', mandoccaDeg);
-  const kendra = ((madhyaDeg - mandoccaDeg) % 360 + 360) % 360;
+  const kendra = ((mandoccaDeg - madhyaDeg) % 360 + 360) % 360;
   return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
 }
 
