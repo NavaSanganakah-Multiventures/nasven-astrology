@@ -26,7 +26,7 @@ import { degreesToDms } from '../core/units.mjs';
 /**
  * किसी ग्रह का शीघ्रफल (सचिह्न) — केन्द्र देकर।
  * @param {string} planet 'mangala' | 'budha' | 'guru' | 'shukra' | 'shani'
- * @param {number} kendraDeg शीघ्र-केन्द्र (मध्यम रवि − मन्द-संस्कृत ग्रह)
+ * @param {number} kendraDeg शीघ्र-केन्द्र — पुस्तक के अनुसार **मध्यम रवि − मध्यम ग्रह**
  */
 export function taraShighraPhala(planet, kendraDeg) {
   const tbl = SHIGHRA_ANKA[planet];
