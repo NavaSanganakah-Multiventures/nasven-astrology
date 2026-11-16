@@ -67,3 +67,15 @@ test('दिशा-रक्षक — केन्द्र सदा मन्
   assert.equal(bhujamsha(138).sign, +1);
   assert.equal(bhujamsha(222).sign, -1);
 });
+
+test('धनात्मक विधि — ग्रह बड़ा हो तो मन्दोच्च में ३६० जोड़कर घटाओ (ऋण अंकगणित नहीं)', () => {
+  // Director: "360 डिग्री 78 में जोड़ देंगे… गणित की क्रिया माइनस में नहीं जाती"
+  assert.equal(mandaKendra(300, 78).kendra, (78 + 360) - 300);   // १३८
+  assert.equal(mandaKendra(50, 78).kendra, 78 - 50);              // २८
+  assert.equal(mandaKendra(78, 78).kendra, 0);
+  // हर स्थिति में ०–३६० में, और कभी ऋणात्मक नहीं
+  for (let m = 0; m < 360; m += 7) {
+    const k = mandaKendra(m, 78).kendra;
+    assert.ok(k >= 0 && k < 360, `${m} → ${k}`);
+  }
+});

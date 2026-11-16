@@ -43,7 +43,13 @@ export const MANDOCCA_RAVI_DEG = 78;
 export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
   assertNonNegative('madhyaDeg', madhyaDeg);
   assertNonNegative('mandoccaDeg', mandoccaDeg);
-  const kendra = ((mandoccaDeg - madhyaDeg) % 360 + 360) % 360;
+  // Director की विधि (2026-11-16): **ऋण अंकगणित में मत जाओ।** यदि ग्रह मन्दोच्च से बड़ा है तो
+  // मन्दोच्च में ३६० जोड़कर घटाओ — परिणाम वही, पर गणित सदा धनात्मक रहता है और समझने में आसान।
+  //   मन्दोच्च ७८, ग्रह ३००  →  (७८ + ३६०) − ३०० = १३८
+  //   मन्दोच्च ७८, ग्रह ५०   →  ७८ − ५० = २८
+  const kendra = madhyaDeg > mandoccaDeg
+    ? (mandoccaDeg + 360) - madhyaDeg
+    : mandoccaDeg - madhyaDeg;
   return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
 }
 
