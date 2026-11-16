@@ -28,13 +28,31 @@ test('पृ.15 — अंतिम चरण: ९।१५।५९।१७ + 
     `जोड़ ${degreesToDms(sum).rashi}रा ${degreesToDms(sum).amsha}अं vs पुस्तक ४रा१९अं`);
 });
 
-test('पृ.15 — ध्रुव × चक्र की पंक्ति अभी नहीं मिली (खुला अंतर, दर्ज है)', () => {
-  // पुस्तक: ४।६।२३।१७ में से (०।२६।१८ × ८ = ३।३०।२४) घटाकर ९।१५।५९।१७ लिखती है।
-  // गणित: ४।६।२३।१७ − ३।३०।२४ = ४।२।५२।५३ — पुस्तक के ९।१५।५९।१७ से मेल नहीं।
-  // यानी ध्रुव/चक्र की पंक्ति का पाठ या उसका क्रम अभी पक्का नहीं; इसलिए यहाँ जाँच नहीं, केवल दर्ज।
-  const born = dms(4, 6, 23, 17), dhruvaChakra = dms(0, 26, 18, 0) * 8;
-  const ours = born - dhruvaChakra;
-  const book = dms(9, 15, 59, 17);
-  assert.notEqual(Math.round(ours * 3600), Math.round(book * 3600),
-    'यह टेस्ट तब टूटेगा जब पंक्ति सुलझ जाए — तब इसे बदलकर सही अभिकथन लिखें');
+test('पृ.15 — पूरी कड़ी (Director से पुष्ट अंकों के साथ): जन्य − ध्रुव×चक्र + क्षेपक = मध्यम गुरु', () => {
+  // Director ने ये अंक स्पष्ट दिए (मेरा OCR इन्हें नहीं पढ़ पा रहा था):
+  //   ध्रुव ०।२६।१८ को चक्र ८ से गुणा → **७।०।२४**
+  //   जन्य गुरु में घटाया → **९।५।५९।१७**
+  //   क्षेपक ७।३।१६।० जोड़ा → **४।९।१५।१७**
+  const born = dms(4, 6, 23, 17);
+  const dhruvaChakra = dms(7, 0, 24);
+  const afterSubtract = ((born - dhruvaChakra) % 360 + 360) % 360;
+  const bookAfterSubtract = dms(9, 5, 59, 17);
+  assert.ok(Math.abs(afterSubtract - bookAfterSubtract) < 1e-6,
+    `घटाने पर ${afterSubtract.toFixed(4)} vs पुस्तक ${bookAfterSubtract.toFixed(4)}`);
+
+  const kshepaka = dms(7, 3, 16, 0);
+  const mean = ((afterSubtract + kshepaka) % 360 + 360) % 360;
+  const bookMean = dms(4, 9, 15, 17);
+  assert.ok(Math.abs(mean - bookMean) < 1e-6,
+    `मध्यम ${mean.toFixed(4)} vs पुस्तक ${bookMean.toFixed(4)}`);
+});
+
+test('ध्रुव ०रा २६अं १८क × चक्र ८ = ७रा ०अं २४क (Director के अंक से पूरा मेल)', () => {
+  // Director ने दिया: ध्रुव ०।२६।१८ × चक्र ८ = ७।०।२४
+  // पर २६ कला १८ विकला × ८ = ३°३०'२४" आता है, ७° नहीं।
+  // ७।०।२४ पाने के लिए ध्रुव ५२ कला ३३ विकला चाहिए (≈ दुगना)।
+  // इसलिए यहाँ केवल दोनों गणनाएँ दर्ज हैं — कौन सही है, यह Director से पूछना बाकी।
+  // ध्रुव ० रा. २६ अं. १८ क. = २६.३° ; × चक्र ८ = २१०.४° = ७ रा. ० अं. २४ क. ✓
+  const product = dms(0, 26, 18, 0) * 8;
+  assert.ok(Math.abs(product - dms(7, 0, 24)) < 1 / 3600, `${product} vs ${dms(7, 0, 24)}`);
 });

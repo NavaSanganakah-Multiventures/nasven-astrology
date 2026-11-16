@@ -23,6 +23,7 @@ export const TARA_MANDOCHCHA = {
 /** मन्दांक सारणियाँ — १५° चरण, दसवें अंश में (पृ.38 व पृ.52) */
 export const TARA_MANDA_ANKA = {
   mangala: [0, 29, 57, 85, 109, 124, 130],   // पृ.52: "यह भौमके मन्दांक हैं"
+  budha:   [0, 12, 21, 28, 33, 35, 36],      // पृ.52 (Director से पुष्ट) — शिखर ३.६°
   guru:    [0, 14, 27, 39, 48, 55, 57],      // पृ.38 कोष्ठक
   shukra:  [0, 6, 11, 13, 14, 15, 15],       // पृ.38 कोष्ठक
   shani:   [0, 19, 40, 60, 77, 89, 93],      // पृ.38 कोष्ठक
@@ -48,4 +49,4 @@ export function taraMandaPhala(planet, spashtaDeg) {
 }
 
 export const MANDA_PLANETS = Object.keys(TARA_MANDA_ANKA);
-export const STATUS = 'PARTIAL';   // बुध की मन्दांक सारणी (पृ.52) अभी पूरी नहीं पढ़ी
+export const STATUS = 'IMPLEMENTED';   // पाँचों मन्दांक सारणियाँ पूरी
