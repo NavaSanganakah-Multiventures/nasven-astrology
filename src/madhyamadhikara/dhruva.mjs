@@ -15,6 +15,7 @@
 import { degreesToDms, dmsToDegrees, rashiOf } from '../core/units.mjs';
 import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
 import { kshepakaFrom } from './kshepaka.mjs';
+import { assertSource, SOURCE } from '../core/source.mjs';
 
 /**
  * किसी ग्रह का ध्रुव (श्लोक-सारणी, MLBD पृ.20) — ध्रुव × चक्र के लिए।
@@ -68,16 +69,21 @@ export const STATUS = 'IMPLEMENTED';
  * @param {number} o.chakra           चक्र
  * @param {number} [o.kshepakaDeg]    क्षेपक अंशों में (न दे तो खेमराज सारणी से उसी ग्रह का)
  */
-export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg }) {
+export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg, source }) {
   assertNonNegative('aharganaBornDeg', aharganaBornDeg);
+  const src = assertSource(source);
   const dc = dhruvaTimesChakra(planet, chakra);
+  // source: 'book'   → 1925 खेमराज पृ.24 की सारणी (ग्रन्थ का मानक पाठ)
+  //         'modern' → वही अंक 'modern1847' नाम से (पृ.22) — तुलना/शोध के लिए
+  // ध्यान: 'shloka' (MLBD पृ.20) सम्पादकीय सारणी है, ग्रन्थ की नहीं — इसलिए डिफ़ॉल्ट नहीं।
+  const table = src === SOURCE.MODERN ? 'modern1847' : 'khemraj';
   const ks = kshepakaDeg !== undefined
     ? kshepakaDeg
-    : dmsToDegrees(...Object.values(kshepakaFrom('khemraj', planet)).slice(0, 4));
+    : dmsToDegrees(...Object.values(kshepakaFrom(table, planet)).slice(0, 4));
   const total = aharganaBornDeg - dc.reducedDeg + ks;
   const reduced = ((total % 360) + 360) % 360;
   return { totalDeg: total, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced),
-           dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks };
+           dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks, source: src, kshepakaTable: table };
 }
 
 // ---------------------------------------------------------------------------

@@ -11,6 +11,7 @@ import { normalizeDegrees } from '../core/validate.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 import { TARA_MANDOCHCHA, TARA_MANDA_ANKA, taraMandaPhala } from './tara-mandoccha.mjs';
 import { taraShighraKendra, taraShighraPhala } from './tara-shighra.mjs';
+import { assertSource } from '../core/source.mjs';
 
 /**
  * किसी तारे की पूरी कड़ी।
@@ -19,7 +20,8 @@ import { taraShighraKendra, taraShighraPhala } from './tara-shighra.mjs';
  * @param {number} o.madhyamaGraha मध्यम ग्रह (डिग्री)
  * @param {number} o.madhyamaRavi  मध्यम सूर्य (डिग्री)
  */
-export function taraChain(planet, { madhyamaGraha, madhyamaRavi }) {
+export function taraChain(planet, { madhyamaGraha, madhyamaRavi, source }) {
+  const src = assertSource(source);
   for (const [k, v] of Object.entries({ madhyamaGraha, madhyamaRavi })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v}`);
   }
@@ -41,7 +43,7 @@ export function taraChain(planet, { madhyamaGraha, madhyamaRavi }) {
   const sphuta = normalizeDegrees(mandaSanskrta + sh2 / 2);
 
   return {
-    planet, mean, madhyamaRavi: normalizeDegrees(madhyamaRavi),
+    planet, source: src, mean, madhyamaRavi: normalizeDegrees(madhyamaRavi),
     kendra1, shighra1: sh1, shighra1Half: sh1 / 2, withHalf,
     mandaKendra: manda.kendra, mandaPhala: manda.phala, mandaSanskrta,
     kendra2, shighra2: sh2, shighra2Half: sh2 / 2,

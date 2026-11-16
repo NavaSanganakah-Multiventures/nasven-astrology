@@ -36,6 +36,17 @@ test('पाँचों ग्रह कड़ी चला सकते है
   }
 });
 
+test('source — डिफ़ॉल्ट पुस्तक, और दोनों चलते हैं', () => {
+  const a = taraChain('mangala', BOOK);
+  const b = taraChain('mangala', { ...BOOK, source: 'book' });
+  const c = taraChain('mangala', { ...BOOK, source: 'modern' });
+  assert.equal(a.source, 'book');
+  assert.equal(b.source, 'book');
+  assert.equal(c.source, 'modern');
+  assert.ok(Math.abs(a.sphuta - b.sphuta) < 1e-12);
+  assert.throws(() => taraChain('mangala', { ...BOOK, source: 'mix' }), /अज्ञात source/);
+});
+
 test('सुरक्षा — अज्ञात ग्रह व अमान्य इनपुट', () => {
   assert.throws(() => taraChain('rahu', { madhyamaGraha: 10, madhyamaRavi: 20 }), /अज्ञात ग्रह/);
   assert.throws(() => taraChain('mangala', { madhyamaGraha: NaN, madhyamaRavi: 20 }), /अमान्य/);
