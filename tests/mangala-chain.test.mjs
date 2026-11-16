@@ -17,7 +17,7 @@ test('कड़ी के पाँचों चरण मौजूद और �
 
 test('जन्य मंगल कड़ी के भीतर वही है जो अकेले फंक्शन से आता है', () => {
   const r = run();
-  assert.ok(Math.abs(r.bornDeg - taraAharganaja('mangala', 1521).deg) < 1e-9);
+  assert.ok(Math.abs(r.bornDeg - taraAharganaja(1521).deg) < 1e-9);
 });
 
 test('मध्यम = जन्य − ध्रुव×चक्र + क्षेपक (पुस्तक का क्रम)', () => {

@@ -32,7 +32,7 @@ export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mang
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v} (परिमित संख्या अपेक्षित)`);
   }
   if (chakra <= 0) throw new Error(`chakra धनात्मक होना चाहिए: ${chakra}`);
-  const born = taraAharganaja('mangala', ahargana);
+  const born = taraAharganaja(ahargana);
   const madhyama = madhyamaFromParts({ aharganaBornDeg: born.deg, planet: 'mangala', chakra });
   const mean = madhyama.reducedDeg;
 
