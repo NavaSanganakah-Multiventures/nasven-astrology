@@ -11,6 +11,18 @@ test('मन्दोच्च पुस्तक जैसे — पृ.38: �
   assert.equal(TARA_MANDOCHCHA.shani, 240);
 });
 
+test('बुध की मन्दांक सारणी — पृ.52 (Director से पुष्ट): ०, १२, २१, २८, ३३, ३५, ३६', () => {
+  assert.deepEqual(TARA_MANDA_ANKA.budha, [0, 12, 21, 28, 33, 35, 36]);
+  assert.equal(Math.max(...TARA_MANDA_ANKA.budha) / 10, 3.6);   // शिखर ३.६°
+});
+
+test('पाँचों ग्रहों की मन्दांक सारणी जुड़ी हैं', () => {
+  for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
+    assert.ok(Array.isArray(TARA_MANDA_ANKA[p]), p);
+    assert.equal(TARA_MANDA_ANKA[p].length, 7, p);
+  }
+});
+
 test('मन्दांक सारणियाँ पृ.38 के कोष्ठक से', () => {
   assert.deepEqual(TARA_MANDA_ANKA.guru, [0, 14, 27, 39, 48, 55, 57]);
   assert.deepEqual(TARA_MANDA_ANKA.shukra, [0, 6, 11, 13, 14, 15, 15]);

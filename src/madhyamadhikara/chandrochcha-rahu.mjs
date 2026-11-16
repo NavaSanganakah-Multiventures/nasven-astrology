@@ -13,8 +13,10 @@
 //
 // पृ.33 पर ही राहु की गति भी दी है: ०।३।१०।४८।२५।१५ (= ०.०५३००२ अंश/दिन) — और नियम (१/१९ + १/२७००)
 // से ठीक वही गति निकलती है, इसलिए नियम पुष्ट है। इसी तरह चन्द्रोच्च (१/९ + १/४२०० = ०.१११३५/दिन)।
+import { normalizeDegrees } from '../core/validate.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 import { assertNonNegative } from '../core/validate.mjs';
+import { dhruva } from './dhruva.mjs';
 import { kshepakaFrom } from './kshepaka.mjs';
 import { dmsToDegrees } from '../core/units.mjs';
 
@@ -40,17 +42,30 @@ export function madhyamaChandraUchcha(ahargana) {
 export function madhyamaRahu({ ahargana, chakra = 0, table = 'khemraj' }) {
   assertNonNegative('ahargana', ahargana);
   assertNonNegative('chakra', chakra);
+  // ── Director का नियम (2026-11-16) ─────────────────────────────────────────
+  //   १. राहु का ध्रुव × चक्र
+  //   २. उसे **क्षेपक में से घटाओ**
+  //   ३. और उस (क्षेपक − ध्रुव×चक्र) का योग/अंतर yuti के साथ करो
+  //   राहु **वक्री** है — इसलिए yuti घटता है (जाँच: वास्तविक राहु १०रा १अं १४क से मिलता है)
   const yuti = ahargana / 19 + ahargana / (45 * 60);     // दोनों फलों का योग
   const k = kshepakaFrom(table, 'rahu');
   const kshepakaDeg = dmsToDegrees(k.rashi, k.amsha, k.kala, k.vikala);
-  const totalDeg = ((yuti % 360) + 360) % 360 + kshepakaDeg * chakra + kshepakaDeg;
+  const d = dhruva('rahu');
+  const dhruvaDeg = dmsToDegrees(d.rashi, d.amsha, d.kala, d.vikala);
+  const dhruvaChakra = normalizeDegrees(dhruvaDeg * chakra);
+  const kshepakaMinusDhruva = normalizeDegrees(kshepakaDeg - dhruvaChakra);
+  const totalDeg = normalizeDegrees(kshepakaMinusDhruva - yuti);
   return {
     yutiDeg: yuti,
     kshepakaDeg,
+    dhruvaDeg,
+    dhruvaChakraDeg: dhruvaChakra,
+    kshepakaMinusDhruva,
     totalDeg,
     dms: degreesToDms(totalDeg),
     rashis: Math.floor(totalDeg / 30),
     rashi: rashiOf(totalDeg),
+    ketuDeg: normalizeDegrees(totalDeg + 180),
   };
 }
 
