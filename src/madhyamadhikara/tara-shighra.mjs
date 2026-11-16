@@ -5,9 +5,13 @@
 //
 // सारणियाँ पृ.50 के कोष्ठक से (anka-table.mjs का SHIGHRA_ANKA), १३ खाने, चरण १५°, अङ्क दसवें अंश में।
 //
-// ⚠ स्थिति: PARTIAL — विधि व सारणियाँ पुस्तक से लग गईं; पर पुस्तक का अपना **क्रम** (कौन-सा ग्रह किस
-// सारणी से, और शीघ्र-केन्द्र में मन्द-संस्कृत या मध्यम) अभी पूरा नहीं पढ़ा गया। इसलिए यह फंक्शन
-// केवल "दिया हुए केन्द्र पर दिए ग्रह का फल" निकालता है — पूरी स्पष्ट स्थिति नहीं।
+// **क्रम (पृ.51 की टीका से, शब्दश:):**
+//   "मध्यम रवि में मध्यम ग्रह (मङ्गल, गुरु, अथवा शनि) घटा देय जो शेष रहे वह तिसतिस ग्रह का
+//    **शीघ्र केन्द्र** होता है।"
+// यानी केन्द्र = **मध्यम रवि − मध्यम ग्रह** (मन्द-संस्कृत नहीं!)।
+// फिर: "…उन अंशोंमें पन्द्रहका भाग देय… तत्परिमित ग्रहके शीघ्राङ्क ग्रहण करे… दशका भाग देय जो लब्धि
+// मिले वह अंशादि **शीघ्रफल** होता है। वह यदि मेषादि केन्द्र छः राशिके अन्तर्गत होय तो धन… तुलादि… तो ऋण"
+// और फल मन्द-संस्कृत स्थिति में जोड़ा जाता है (वही स्पष्ट स्थिति बनती है)।
 import { phalaFromTable180, SHIGHRA_ANKA } from './anka-table.mjs';
 import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
 import { degreesToDms } from '../core/units.mjs';
@@ -29,3 +33,32 @@ export function taraShighraPhala(planet, kendraDeg) {
 
 export const SHIGHRA_TABLES = Object.keys(SHIGHRA_ANKA);
 export const STATUS = 'PARTIAL';
+
+/**
+ * शीघ्र-केन्द्र — पृ.51 की टीका के अनुसार: मध्यम रवि में से मध्यम ग्रह घटाकर।
+ * (मन्द-संस्कृत ग्रह नहीं — यह पुस्तक का शब्द है, इसलिए यही लागू किया गया है।)
+ * @param {number} madhyamaRaviDeg मध्यम सूर्य
+ * @param {number} madhyamaGrahaDeg मध्यम ग्रह (मन्द लगाने से पहले)
+ */
+export function taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg) {
+  assertNonNegative('madhyamaRaviDeg', Math.abs(madhyamaRaviDeg));
+  assertNonNegative('madhyamaGrahaDeg', Math.abs(madhyamaGrahaDeg));
+  return normalizeDegrees(madhyamaRaviDeg - madhyamaGrahaDeg);
+}
+
+/**
+ * स्पष्ट तारा — मध्यम + मन्दफल = मन्द-संस्कृत; उसमें शीघ्रफल जोड़कर स्पष्ट।
+ * (शीघ्र-केन्द्र मध्यम ग्रह से बनता है, मन्द-संस्कृत से नहीं — पृ.51।)
+ * @param {string} planet
+ * @param {number} madhyamaGrahaDeg मध्यम ग्रह
+ * @param {number} madhyamaRaviDeg मध्यम सूर्य
+ * @param {number} mandaPhalaDeg मन्दफल (सचिह्न, मध्यम में जोड़ने योग्य)
+ */
+export function taraSphuta(planet, madhyamaGrahaDeg, madhyamaRaviDeg, mandaPhalaDeg) {
+  const mandaSanskrta = normalizeDegrees(madhyamaGrahaDeg + mandaPhalaDeg);
+  const kendra = taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg);
+  const sh = taraShighraPhala(planet, kendra);
+  const sphuta = normalizeDegrees(mandaSanskrta + sh.phala);
+  return { mandaSanskrta, kendra, shighraPhala: sh.phala, sphuta,
+           dms: degreesToDms(sphuta) };
+}

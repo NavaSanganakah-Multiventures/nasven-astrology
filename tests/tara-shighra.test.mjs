@@ -1,7 +1,7 @@
 // ताराओं का शीघ्रफल — पुस्तक की सारणी व विधि (आकाश से तुलना नहीं, किताब के आधार पर)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { taraShighraPhala, SHIGHRA_TABLES } from '../src/madhyamadhikara/tara-shighra.mjs';
+import { taraShighraPhala, taraShighraKendra, taraSphuta, SHIGHRA_TABLES } from '../src/madhyamadhikara/tara-shighra.mjs';
 import { SHIGHRA_ANKA } from '../src/madhyamadhikara/anka-table.mjs';
 
 test('पाँचों तारे जुड़े हैं', () => {
@@ -32,4 +32,26 @@ test('चिह्न: मेषादि (०–१८०°) धन, तुल�
 
 test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
   assert.throws(() => taraShighraPhala('rahu', 45), /अज्ञात ग्रह/);
+});
+
+// --- क्रम (पृ.51 की टीका): केन्द्र = मध्यम रवि − मध्यम ग्रह ---
+test('शीघ्र-केन्द्र = मध्यम रवि − मध्यम ग्रह (पुस्तक का शब्द: "मध्यम रवि में मध्यम ग्रह घटा देय")', () => {
+  assert.equal(taraShighraKendra(200, 50), 150);
+  assert.equal(taraShighraKendra(50, 200), 210);   // ऋणात्मक नहीं, ०–३६० में
+});
+
+test('स्पष्ट तारा = (मध्यम + मन्दफल) + शीघ्रफल — और केन्द्र मध्यम से ही बनता है', () => {
+  const r = taraSphuta('mangala', 100, 200, 5);      // मध्यम १००, रवि २००, मन्दफल +५
+  assert.equal(r.mandaSanskrta, 105);
+  assert.equal(r.kendra, 100);                       // २०० − १०० (मन्द-संस्कृत १०५ से नहीं!)
+  const expectSh = taraShighraPhala('mangala', 100).phala;
+  assert.ok(Math.abs(r.shighraPhala - expectSh) < 1e-9);
+  assert.ok(Math.abs(r.sphuta - ((105 + expectSh) % 360 + 360) % 360) < 1e-9);
+});
+
+test('मन्दफल बदलने से शीघ्र-केन्द्र नहीं बदलता (पुस्तक का क्रम)', () => {
+  const a = taraSphuta('mangala', 100, 200, 5);
+  const b = taraSphuta('mangala', 100, 200, -5);
+  assert.equal(a.kendra, b.kendra);
+  assert.notEqual(a.sphuta, b.sphuta);
 });
