@@ -73,10 +73,11 @@ export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg
   assertNonNegative('aharganaBornDeg', aharganaBornDeg);
   const src = assertSource(source);
   const dc = dhruvaTimesChakra(planet, chakra);
-  // source: 'book'   → 1925 खेमराज पृ.24 की सारणी (ग्रन्थ का मानक पाठ)
-  //         'modern' → वही अंक 'modern1847' नाम से (पृ.22) — तुलना/शोध के लिए
-  // ध्यान: 'shloka' (MLBD पृ.20) सम्पादकीय सारणी है, ग्रन्थ की नहीं — इसलिए डिफ़ॉल्ट नहीं।
-  const table = src === SOURCE.MODERN ? 'modern1847' : 'khemraj';
+  // **Director से पुष्ट (2026-11-16):** क्षेपक वही है जो 'modern1847' नाम से है —
+  //   मङ्गल १०।७।८, बुध ८।२९।३३, गुरु ७।२।१६, शुक्र ७।२०।९, शनि ९।१५।२१
+  // और 'shloka' (MLBD पृ.20) वाली सारणी वास्तव में **ध्रुव** है, क्षेपक नहीं — इसीलिए वह ध्रुव के
+  // बराबर निकलती थी (यह दोष पकड़ा गया था)। इसलिए क्षेपक के लिए वह कभी न लें।
+  const table = 'modern1847';   // दोनों source पर वही — यही ग्रन्थ की सारणी है
   const ks = kshepakaDeg !== undefined
     ? kshepakaDeg
     : dmsToDegrees(...Object.values(kshepakaFrom(table, planet)).slice(0, 4));
