@@ -71,7 +71,7 @@ export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
   // चरण ९०° को पूरा-पूरा बाँटता हो — वरना सारणी के अंतिम मान का अर्थ ही नहीं बचता
   const steps = 90 / stepDeg;
   if (!Number.isInteger(steps)) {
-    throw new Error(`चरण ${stepDeg}° ९०° को पूरा नहीं बाँटता (९० ÷ ${stepDeg} = ${steps.toFixed(3)}) — १, २, ३, ५, ६, ९, १०, १५, १८, ३०, ४५ या ९० ही मान्य हैं`);
+    throw new Error(`चरण ${stepDeg}° ९०° को पूरा नहीं बाँटता (९० ÷ ${stepDeg} = ${steps.toFixed(3)}) — चरण ९० का पूर्ण विभाजक होना चाहिए (जैसे ६, १०, १५, ३०, ४५; और १, २, ३, ५, ९, १८, ९० भी)`);
   }
   const needed = steps + 1;   // ०° से ९०° तक के मान
   if (anka.length !== needed) {
