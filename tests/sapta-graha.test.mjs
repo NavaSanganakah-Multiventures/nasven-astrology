@@ -2,13 +2,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { saptaGraha, DAILY_GATI_DEG, SAPTA_GRAHA_NAMES } from '../src/sapta-graha.mjs';
 
-test('सातों पिंड निकलते हैं, ०–३६० में, नाम सही', () => {
+test('नौ पिंड (सात + राहु-केतु) निकलते हैं, ०–३६० में, नाम सही', () => {
   const r = saptaGraha({ ahargana: 303, chakra: 46 });
-  assert.deepEqual(SAPTA_GRAHA_NAMES, ['सूर्य', 'चन्द्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि']);
-  for (const p of ['surya', 'chandra', 'mangala', 'budha', 'guru', 'shukra', 'shani']) {
+  assert.deepEqual(SAPTA_GRAHA_NAMES, ['सूर्य', 'चन्द्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु']);
+  for (const p of ['surya', 'chandra', 'mangala', 'budha', 'guru', 'shukra', 'shani', 'rahu', 'ketu']) {
     assert.ok(r.graha[p].deg >= 0 && r.graha[p].deg < 360, p);
   }
   assert.equal(r.source, 'book');
+});
+
+test('राहु-केतु सदा १८०° दूर', () => {
+  const r = saptaGraha({ ahargana: 303, chakra: 46, ghati: 13, pal: 44 });
+  const d = Math.abs(((r.graha.rahu.deg - r.graha.ketu.deg) % 360 + 360) % 360);
+  assert.ok(Math.abs(d - 180) < 1e-9, String(d));
+});
+
+test('राहु इष्टकाल पर वक्री — उदय से पीछे खिसकता है', () => {
+  const a = saptaGraha({ ahargana: 303, chakra: 46, ghati: 0 });
+  const b = saptaGraha({ ahargana: 303, chakra: 46, ghati: 13, pal: 44 });
+  assert.ok(b.graha.rahu.deg < a.graha.rahu.deg, `${a.graha.rahu.deg} → ${b.graha.rahu.deg}`);
 });
 
 test('इष्टकाल ० और उज्जैन अक्षांश — उदय-स्थिति से केवल अक्षांश-सुधार', () => {

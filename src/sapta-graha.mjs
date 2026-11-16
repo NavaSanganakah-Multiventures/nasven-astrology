@@ -7,9 +7,10 @@
 //   २. देशान्तर — पृ.24: योजन-अंतर ÷ ६ = कला (लंका व उज्जैन एक ही रेखांश → ०)
 //   ३. अक्षांश  — चर (लंका = भूमध्यरेखा से उदय-अंतर) → इष्टकाल में सुधार
 import { degreesToDms, rashiOf } from './core/units.mjs';
+import { normalizeDegrees } from './core/validate.mjs';
 import { madhyamaSuryaBudhaShukra } from './madhyamadhikara/surya-budha-shukra.mjs';
 import { madhyamaChandra } from './madhyamadhikara/chandra.mjs';
-import { madhyamaChandraUchcha } from './madhyamadhikara/chandrochcha-rahu.mjs';
+import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandrochcha-rahu.mjs';
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
 import { taraChain } from './madhyamadhikara/tara-chain.mjs';
@@ -27,10 +28,13 @@ export const DAILY_GATI_DEG = {
   guru: 5 / 60,
   shukra: 37 / 60,               // शुक्रकेन्द्र
   shani: 2 / 60,
+  rahu: -(1 / 19 + 1 / (45 * 60)),   // राहु **वक्री** — ऋण गति (पृ.18: ३ कला ११ विकला/दिन)
+  ketu: -(1 / 19 + 1 / (45 * 60)),   // केतु राहु के साथ ही चलता है (सदा १८०° दूर)
 };
 
 const DHRUVA_KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
-const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु', shukra: 'शुक्र', shani: 'शनि' };
+const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु',
+                shukra: 'शुक्र', shani: 'शनि', rahu: 'राहु', ketu: 'केतु' };
 
 /**
  * सातों पिंड — उदय (लंका) की स्पष्ट स्थिति, फिर इष्टकाल + अक्षांश + देशान्तर के साथ।
@@ -64,7 +68,9 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   const mp = mandaPhala(mb.bhuja);
   const moonSph = ((moMean.reducedDeg + mb.sign * mp.phala) % 360 + 360) % 360;
 
-  const udaya = { surya: su.totalDeg, chandra: moonSph };
+  const rahuMean = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
+  const udaya = { surya: su.totalDeg, chandra: moonSph,
+                  rahu: rahuMean, ketu: normalizeDegrees(rahuMean + 180) };
   for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
     const r = taraMandaSphuta(p, { ahargana, chakra, source: src });
     const t = taraChain(p, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src });
