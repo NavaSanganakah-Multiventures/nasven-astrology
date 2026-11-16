@@ -20,13 +20,17 @@ export const TARA_SADHANA = {
 };
 
 /**
- * अहर्गणोत्पन्न तारा (पुस्तक की विधि से)।
- * @param {string} planet 'mangala' (अभी केवल मंगल पढ़ा गया)
+ * अहर्गणोत्पन्न **मङ्गल** — पृ.29 की विधि (÷१९, ÷७३)।
+ *
+ * ⚠ यह केवल मंगल का है। **सामान्य (पाँचों ग्रहों का) रूप `taraJanya()` है** —
+ * `src/madhyamadhikara/tara-janya.mjs` देखें; वही हर ग्रह के अपने गुणक/भाजक से चलता है।
+ * (पहले यहाँ `planet` पैरामीटर था, पर वह केवल 'mangala' स्वीकार करता था — यानी हस्ताक्षर जितना
+ *  वादा करता था उतना देता नहीं था। इसलिए हटा दिया।)
+ *
  * @param {number} ahargana अहर्गण
  */
-export function taraAharganaja(planet, ahargana) {
-  const p = TARA_SADHANA[planet];
-  if (!p) throw new Error(`इस तारे की साधना अभी नहीं जुड़ी: ${planet} (जुड़े: ${Object.keys(TARA_SADHANA).join(', ')})`);
+export function taraAharganaja(ahargana) {
+  const p = TARA_SADHANA.mangala;
   assertNonNegative('ahargana', ahargana);
   const A = ahargana * p.gunaka;
   const amsha = A / p.amshaDivisor;          // डिग्री
