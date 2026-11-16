@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { taraJanya, JANYA_PLANETS } from '../src/madhyamadhikara/tara-janya.mjs';
 
 test('तीन ग्रहों के जन्य-सूत्र जुड़े हैं', () => {
-  assert.deepEqual(JANYA_PLANETS.sort(), ['budha', 'guru', 'mangala', 'shukra']);
+  assert.deepEqual(JANYA_PLANETS.sort(), ['budha', 'guru', 'mangala', 'shani', 'shukra']);
 });
 
 test('पृ.15 का गुरु-उदाहरण: १५२१ ÷ १२ = १२६ अं. ४५ क., ÷ ७० = २१ क. ४३ वि., अंतर १२६ अं. २३ क. १७ वि.', () => {
@@ -33,7 +33,15 @@ test('पृ.16 का शुक्र-उदाहरण: ४५६३ ÷ ५ +
   assert.ok(Math.abs(r.rawDeg - book) < 0.01, `हमारा ${r.rawDeg.toFixed(3)} vs पुस्तक ${book.toFixed(3)}`);
 });
 
+test('पृ.16 का शनि-उदाहरण: १५२१ ÷ ३० = ५० अं. ४२ क., ÷ १५६ = ९ क., और जोड़ना है', () => {
+  const r = taraJanya('shani', 1521);
+  assert.ok(Math.abs(r.amshaDeg - (50 + 42 / 60)) < 0.01, String(r.amshaDeg));      // ५०।४२
+  assert.ok(Math.abs(r.kalaDeg * 60 - 9.75) < 0.05, String(r.kalaDeg * 60));        // ९ क. ४५ वि.
+  const born = 50 + 42 / 60 + 9.75 / 60;                                            // जोड़कर
+  assert.ok(Math.abs(r.rawDeg - born) < 0.01, `हमारा ${r.rawDeg.toFixed(3)} vs ${born.toFixed(3)}`);
+});
+
 test('सुरक्षा — अज्ञात ग्रह व अमान्य अहर्गण', () => {
-  assert.throws(() => taraJanya('shani', 1521), /नहीं जुड़ा/);
+  assert.throws(() => taraJanya('rahu', 1521), /नहीं जुड़ा/);
   assert.throws(() => taraJanya('guru', -1), /ahargana/);
 });
