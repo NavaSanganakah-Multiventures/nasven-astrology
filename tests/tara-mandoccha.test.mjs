@@ -21,7 +21,7 @@ test('पृ.40 का पूरा उदाहरण: १०रा१६अं
   const spashta = 10 * 30 + 16 + 44 / 60 + 40 / 3600;      // ३१६.७४४°
   const r = taraMandaPhala('mangala', spashta);
   const book = 3 + 13 / 60 + 32 / 3600;                    // ३.२२६°
-  assert.ok(Math.abs(r.phala - book) < 0.01, `हमारा ${r.phala.toFixed(4)} vs पुस्तक ${book.toFixed(4)}`);
+  assert.ok(Math.abs(r.phala - book) < 0.005, `हमारा ${r.phala.toFixed(4)} vs पुस्तक ${book.toFixed(4)}`);
   assert.ok(r.phala > 0, 'पुस्तक का फल धन है');
 });
 

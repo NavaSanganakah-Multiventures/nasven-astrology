@@ -11,13 +11,14 @@ test('पृ.29 — अहर्गण १५२१: १५२१० ÷ १९ =
   assert.ok(Math.abs(r.amshaDeg - (800 + 31 / 60 + 34 / 3600)) < 0.01, String(r.amshaDeg));
   const d = degreesToDms(r.amshaDeg);
   assert.equal(d.kala, 31);
-  assert.ok(Math.abs(d.vikala - 34) <= 1, String(d.vikala));   // ३५ आ सकता है (पुस्तक ने ३४ काटा)
+  assert.equal(d.vikala, 35);   // हमारा ३५; पुस्तक ने ३४ लिखा (एक विकला काटकर) — अंतर जान-बूझकर दर्ज है
 });
 
 test('पृ.29 — कलादि १५२१० ÷ ७३ ≈ २०८ कला (पुस्तक: २०८ क. २५ वि.; हमारा २१ वि.)', () => {
   const r = taraAharganaja('mangala', 1521);
   const kalas = r.kalaDeg * 60;
-  assert.ok(Math.abs(kalas - 208.36) < 0.05, String(kalas));
+  // १५२१० ÷ ७३ = २०८.३५६ — सूत्र से ही निकाला, अंक हाथ से नहीं लिखा
+  assert.ok(Math.abs(kalas - 15210 / 73) < 1e-9, String(kalas));
 });
 
 test('पृ.29 — अंतर ७९७ अं. ३ क. (पुस्तक में "७२७" छपा है, वह ७९७ का छपाई-दोष है)', () => {

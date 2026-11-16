@@ -9,7 +9,7 @@ const run = (o = {}) => mangalaChain({ ahargana: 1521, madhyamaRaviDeg: 200, ...
 
 test('कड़ी के पाँचों चरण मौजूद और ०–३६० में', () => {
   const r = run();
-  for (const k of ['bornDeg', 'madhyamaDeg', 'mandaSanskrta', 'shighraKendra', 'sphuta']) {
+  for (const k of ['bornDeg', 'madhyamaDeg', 'mandaSanskrta', 'kendra1', 'kendra2', 'sphuta']) {
     assert.ok(Number.isFinite(r[k]), k);
     assert.ok(r[k] >= 0 && r[k] < 360, `${k}=${r[k]}`);
   }
@@ -33,26 +33,27 @@ test('मन्दसंस्कृत = मध्यम + मन्दफल',
 
 test('स्पष्ट = मन्दसंस्कृत + **शेष आधा** शीघ्रफल (पृ.39 श्लोक १० का क्रम)', () => {
   const r = run();
-  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighra2 / 2) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighra2Half) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.shighra2Half - r.shighra2 / 2) < 1e-12);
 });
 
 test('पहले **आधा** शीघ्रफल मध्यम में लगता है, और मन्द उसी से सधता है', () => {
   const r = run();
-  assert.ok(Math.abs(r.withHalfShighra - ((r.madhyamaDeg + r.shighra1 / 2) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.withHalfShighra - ((r.madhyamaDeg + r.shighra1Half) % 360 + 360) % 360) < 1e-9);
   // मन्द-केन्द्र 'आधे शीघ्र सहित' स्थिति से बनता है, केवल मध्यम से नहीं
   assert.ok(Math.abs(r.mandaKendra - ((120 - r.withHalfShighra) % 360 + 360) % 360) < 1e-9);
 });
 
 test('शीघ्र-केन्द्र मध्यम रवि − मध्यम मंगल (मन्दसंस्कृत से नहीं)', () => {
   const r = run();
-  assert.ok(Math.abs(r.shighraKendra - ((200 - r.madhyamaDeg) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.kendra1 - ((200 - r.madhyamaDeg) % 360 + 360) % 360) < 1e-9);
 });
 
 test('मध्यम रवि बदले तो मन्द भी बदलता है — क्योंकि आधा शीघ्र पहले लगता है (पुस्तक का क्रम)', () => {
   const a = run({ madhyamaRaviDeg: 200 }), b = run({ madhyamaRaviDeg: 210 });
-  assert.equal(a.madhyamaDeg, b.madhyamaDeg);        // मध्यम नहीं बदलता
-  assert.notEqual(a.shighra1, b.shighra1);           // पहला शीघ्र बदलता
-  assert.notEqual(a.mandaPhala, b.mandaPhala);       // और इसीलिए मन्द भी
+  assert.ok(Math.abs(a.madhyamaDeg - b.madhyamaDeg) < 1e-12);   // मध्यम नहीं बदलता
+  assert.ok(Math.abs(a.shighra1 - b.shighra1) > 1e-6);           // पहला शीघ्र बदलता
+  assert.ok(Math.abs(a.mandaPhala - b.mandaPhala) > 1e-6);       // और इसीलिए मन्द भी
 });
 
 // --- पुस्तक के अपने हल किए उदाहरण से मिलान (मुद्रित पृ.40) ---
@@ -61,11 +62,11 @@ test('मध्यम रवि बदले तो मन्द भी बद�
 test('पृ.40 का उदाहरण: मन्दोच्च १२०°, आधे शीघ्र सहित १०रा१६अं४४क४०वि → मन्दफल ३अं१३क३२वि', () => {
   const withHalf = 10 * 30 + 16 + 44 / 60 + 40 / 3600;     // ३१६.७४४°
   const kendra = ((120 - withHalf) % 360 + 360) % 360;      // केन्द्र = मन्दोच्च − ग्रह
-  assert.ok(Math.abs(kendra - 163.256) < 0.01, String(kendra));
+  assert.ok(Math.abs(kendra - 163.256) < 0.001, String(kendra));
   const r = phalaFromAnkaTable(kendra, [0, 29, 57, 85, 109, 124, 130]);
   const phala = r.phala * r.sign;
   const book = 3 + 13 / 60 + 32 / 3600;                     // ३.२२६°
-  assert.ok(Math.abs(phala - book) < 0.01, `हमारा ${phala.toFixed(3)} vs पुस्तक ${book.toFixed(3)}`);
+  assert.ok(Math.abs(phala - book) < 0.005, `हमारा ${phala.toFixed(4)} vs पुस्तक ${book.toFixed(4)}`);
   assert.ok(phala > 0, 'पुस्तक का फल धन है');
 });
 

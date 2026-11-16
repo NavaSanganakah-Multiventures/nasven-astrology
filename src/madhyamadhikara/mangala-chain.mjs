@@ -15,7 +15,7 @@ import { taraShighraKendra, taraShighraPhala } from './tara-shighra.mjs';
 import { normalizeDegrees } from '../core/validate.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 
-// पृ.52 — "यह भौमके मन्दांक हैं"
+// पृ.52 — "यह भौमके मन्दांक हैं" (सारणी); मन्दोच्च १२०° पृ.40 से ("भौमके मन्दोच्च ४ राशिको")
 const MARS_MANDA_ANKA = [0, 29, 57, 85, 109, 124, 130];
 
 /**
@@ -27,6 +27,11 @@ const MARS_MANDA_ANKA = [0, 29, 57, 85, 109, 124, 130];
  * @param {number} [o.mangalaApogee=120] मन्दोच्च — पुस्तक (मुद्रित पृ.40): "भौमके मन्दोच्च ४ राशिको" = १२०°
  */
 export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mangalaApogee = 120 }) {
+  // इनपुट की जाँच — चुपचाप NaN फैलने से रोकने के लिए
+  for (const [k, v] of Object.entries({ ahargana, chakra, madhyamaRaviDeg, mangalaApogee })) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v} (परिमित संख्या अपेक्षित)`);
+  }
+  if (chakra <= 0) throw new Error(`chakra धनात्मक होना चाहिए: ${chakra}`);
   const born = taraAharganaja('mangala', ahargana);
   const madhyama = madhyamaFromParts({ aharganaBornDeg: born.deg, planet: 'mangala', chakra });
   const mean = madhyama.reducedDeg;
@@ -44,17 +49,20 @@ export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mang
   const mandaSanskrta = normalizeDegrees(mean + mandaPhala);
 
   // ३) मन्दफल का द्राक्केन्द्र में **विपरीत** प्रयोग → शेष आधा शीघ्र
+  //    (पृ.39: "उस मन्दफलको द्राक्केन्द्र में विपरीत रीतिसे धन और ऋण करे" — यानी केन्द्र बनाते समय
+  //     मन्दफल उलटा लगता है; इसीलिए यहाँ `withHalf − mandaPhala`)
   const kendra2 = taraShighraKendra(madhyamaRaviDeg, normalizeDegrees(withHalf - mandaPhala));
   const sh2 = taraShighraPhala('mangala', kendra2).phala;
   const sphuta = normalizeDegrees(mandaSanskrta + sh2 / 2);
-  const kendra = kendra1, shighra = { phala: sh2 };
   return {
     bornDeg: born.deg, bornDms: born.dms,
     madhyamaDeg: madhyama.reducedDeg, madhyamaDms: madhyama.dms,
     dhruvaChakraDeg: madhyama.dhruvaChakraDeg, kshepakaDeg: madhyama.kshepakaDeg,
     mandaKendra: mk, mandaPhala, mandaSanskrta,
-    shighraKendra: kendra, shighraPhala: shighra.phala,
-    shighra1: sh1, kendra2, shighra2: sh2, withHalfShighra: withHalf,
+    // दोनों शीघ्र अपने-अपने केन्द्र के साथ, नाम से साफ — कौन-सा किस केन्द्र का है, भ्रम न रहे
+    kendra1, shighra1: sh1, shighra1Half: sh1 / 2,
+    withHalfShighra: withHalf,
+    kendra2, shighra2: sh2, shighra2Half: sh2 / 2,
     sphuta, sphutaDms: degreesToDms(sphuta), sphutaRashi: rashiOf(sphuta),
   };
 }
