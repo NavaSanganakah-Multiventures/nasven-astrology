@@ -105,6 +105,9 @@ export function phalaFromTable180(kendraDeg, anka, scale = 10) {
   if (typeof kendraDeg !== 'number' || !Number.isFinite(kendraDeg)) {
     throw new Error(`अमान्य केन्द्र: ${kendraDeg}`);
   }
+  if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
+    throw new Error(`अमान्य scale: ${scale} (धनात्मक संख्या अपेक्षित)`);
+  }
   if (!Array.isArray(anka) || anka.length < 3) throw new Error('सारणी में कम से कम तीन मान चाहिए');
   for (const v of anka) {
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`सारणी में अमान्य अङ्क: ${v}`);

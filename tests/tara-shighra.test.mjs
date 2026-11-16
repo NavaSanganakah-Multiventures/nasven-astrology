@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { taraShighraPhala, taraShighraKendra, taraSphuta, SHIGHRA_TABLES } from '../src/madhyamadhikara/tara-shighra.mjs';
-import { SHIGHRA_ANKA } from '../src/madhyamadhikara/anka-table.mjs';
+import { SHIGHRA_ANKA, phalaFromTable180 } from '../src/madhyamadhikara/anka-table.mjs';
 
 test('पाँचों तारे जुड़े हैं', () => {
   assert.deepEqual(SHIGHRA_TABLES.sort(), ['budha', 'guru', 'mangala', 'shani', 'shukra']);
@@ -54,4 +54,16 @@ test('मन्दफल बदलने से शीघ्र-केन्द�
   const b = taraSphuta('mangala', 100, 200, -5);
   assert.equal(a.kendra, b.kendra);
   assert.notEqual(a.sphuta, b.sphuta);
+});
+
+test('ऋणात्मक कोण मुड़ जाता है (अस्वीकार नहीं), पर असंख्य/NaN अस्वीकार', () => {
+  assert.equal(taraShighraKendra(50, 200), 210);          // ५० − २०० = −१५० → २१०
+  assert.throws(() => taraShighraKendra(NaN, 100), /अमान्य/);
+  assert.throws(() => taraShighraKendra(100, Infinity), /अमान्य/);
+});
+
+test('phalaFromTable180 अमान्य scale अस्वीकार करता है', () => {
+  const t = SHIGHRA_ANKA.shani;
+  assert.throws(() => phalaFromTable180(45, t, 0), /scale/);
+  assert.throws(() => phalaFromTable180(45, t, -5), /scale/);
 });

@@ -1,7 +1,7 @@
 // ताराओं का शीघ्रफल — ग्रहलाघव, 1925 पृ.50 (श्लोक ६ व ८) + पृ.51 की विधि
 //
 // श्लोक ६ (पृ.50): "भौमार्कीज्यविहीनमध्यमरविः स्यात्स्वाशकेन्द्रं..." — शीघ्र-केन्द्र = मध्यम रवि में से
-// (मन्द-संस्कृत ग्रह) घटाकर; फिर सारणी से शीघ्रफल; मेषादि धन, तुलादि ऋण।
+// **मध्यम** ग्रह घटाकर (नीचे टीका देखें); फिर सारणी से शीघ्रफल; मेषादि धन, तुलादि ऋण।
 //
 // सारणियाँ पृ.50 के कोष्ठक से (anka-table.mjs का SHIGHRA_ANKA), १३ खाने, चरण १५°, अङ्क दसवें अंश में।
 //
@@ -13,7 +13,14 @@
 // मिले वह अंशादि **शीघ्रफल** होता है। वह यदि मेषादि केन्द्र छः राशिके अन्तर्गत होय तो धन… तुलादि… तो ऋण"
 // और फल मन्द-संस्कृत स्थिति में जोड़ा जाता है (वही स्पष्ट स्थिति बनती है)।
 import { phalaFromTable180, SHIGHRA_ANKA } from './anka-table.mjs';
-import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
+import { normalizeDegrees } from '../core/validate.mjs';
+
+/** कोण की जाँच — परिमाण से नहीं, वास्तविक संख्या से (ऋणात्मक कोण भी वैध हैं, वे ०–३६० में मुड़ जाते हैं) */
+function assertAngle(name, v) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) {
+    throw new Error(`${name} अमान्य: ${v} (परिमित संख्या अपेक्षित)`);
+  }
+}
 import { degreesToDms } from '../core/units.mjs';
 
 /**
@@ -24,7 +31,7 @@ import { degreesToDms } from '../core/units.mjs';
 export function taraShighraPhala(planet, kendraDeg) {
   const tbl = SHIGHRA_ANKA[planet];
   if (!tbl) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(SHIGHRA_ANKA).join(', ')})`);
-  assertNonNegative('kendraDeg', Math.abs(kendraDeg));
+  assertAngle('kendraDeg', kendraDeg);
   const r = phalaFromTable180(kendraDeg, tbl);
   const phala = r.phala * r.sign;
   return { kendra: normalizeDegrees(kendraDeg), phala, phalaMagnitude: Math.abs(phala),
@@ -41,8 +48,8 @@ export const STATUS = 'PARTIAL';
  * @param {number} madhyamaGrahaDeg मध्यम ग्रह (मन्द लगाने से पहले)
  */
 export function taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg) {
-  assertNonNegative('madhyamaRaviDeg', Math.abs(madhyamaRaviDeg));
-  assertNonNegative('madhyamaGrahaDeg', Math.abs(madhyamaGrahaDeg));
+  assertAngle('madhyamaRaviDeg', madhyamaRaviDeg);
+  assertAngle('madhyamaGrahaDeg', madhyamaGrahaDeg);
   return normalizeDegrees(madhyamaRaviDeg - madhyamaGrahaDeg);
 }
 
