@@ -67,3 +67,20 @@ test('phalaFromTable180 अमान्य scale अस्वीकार कर
   assert.throws(() => phalaFromTable180(45, t, 0), /scale/);
   assert.throws(() => phalaFromTable180(45, t, -5), /scale/);
 });
+
+// --- पुस्तक का पूरा उदाहरण (मुद्रित पृ.39–40): मध्यम रवि १रा४अं१३क४२वि, मध्यम मंगल ९रा२९अं५५क१३वि ---
+test('पृ.39 उदाहरण: शीघ्र-केन्द्र = ३ रा. ४ अं. १८ क. २९ वि. (पुस्तक का अंक)', () => {
+  const ravi = 1 * 30 + 4 + 13 / 60 + 42 / 3600;      // ३४.२२८°
+  const mangal = 9 * 30 + 29 + 55 / 60 + 13 / 3600;   // २९९.९२°
+  const k = taraShighraKendra(ravi, mangal);
+  const book = 3 * 30 + 4 + 18 / 60 + 29 / 3600;      // ९४.३०८°
+  assert.ok(Math.abs(k - book) < 0.001, `हमारा ${k.toFixed(3)} vs पुस्तक ${book.toFixed(3)}`);
+});
+
+test('पृ.39 उदाहरण: केन्द्र ९४.३१° पर लब्धि ६, अङ्क ३२५ व ३६५, अंतर ४० — और फल ~३३.६°', () => {
+  const k = 3 * 30 + 4 + 18 / 60 + 29 / 3600;
+  const r = phalaFromTable180(k, SHIGHRA_ANKA.mangala);
+  assert.equal(r.idx, 6);                        // ६०°–७५°... नहीं, ९०°–१०५° का खाना
+  assert.deepEqual(r.ankaUsed, [325, 365]);      // पुस्तक: "छठा शीघ्राङ्क ३२५… सातवाँ ३६५… अन्तर ४०"
+  assert.ok(r.phala > 33 && r.phala < 34.5, String(r.phala));
+});
