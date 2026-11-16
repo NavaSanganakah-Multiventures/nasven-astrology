@@ -27,7 +27,7 @@ export const isBook = (s) => s === undefined || s === SOURCE.BOOK;   // अज�
  * `book` = ग्रहलाघव 1925 का पन्ना; `modern` = आधुनिक/फ़िट किया मान (या null अगर उपलब्ध नहीं)।
  */
 export const CONSTANT_SOURCES = {
-  'kshepaka':        { book: 'पृ.20–22 (तीन सारणियाँ)', modern: 'पृ.22 की आधुनिक १८४७ सारणी' },
+  'kshepaka':        { book: 'पृ.22 की १८४७ सारणी (ग्रन्थ का पाठ)', modern: 'वही अंक — तुलना हेतु' },
   'surya-apogee':    { book: 'पृ.38 का मन्दोच्च-क्रम', modern: 'फ़िट: ५५.९६° + ०.००००८८°/दिन' },
   'chandra-apogee':  { book: 'चन्द्रोच्च की अपनी गति (पृ.28)', modern: 'फ़िट: १५८.५०° + ०.१११°/दिन' },
   'chakra':          { book: 'ceil/floor((शक−१४४२)÷११) — पृ.5', modern: 'अहर्गण ÷ ४०१७.८५' },

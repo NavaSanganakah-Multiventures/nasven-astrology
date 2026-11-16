@@ -15,7 +15,8 @@
 import { degreesToDms, dmsToDegrees, rashiOf } from '../core/units.mjs';
 import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
 import { kshepakaFrom } from './kshepaka.mjs';
-import { assertSource, SOURCE } from '../core/source.mjs';
+import { assertSource } from '../core/source.mjs';
+import { SHAKA_EPOCH } from '../core/ahargana-shaka.mjs';
 
 /**
  * किसी ग्रह का ध्रुव (श्लोक-सारणी, MLBD पृ.20) — ध्रुव × चक्र के लिए।
@@ -84,7 +85,7 @@ export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg
   const total = aharganaBornDeg - dc.reducedDeg + ks;
   const reduced = ((total % 360) + 360) % 360;
   return { totalDeg: total, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced),
-           dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks, source: src, kshepakaTable: table };
+           dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks, source: src, kshepakaTable: kshepakaDeg !== undefined ? 'बाहर से दिया (सारणी नहीं)' : table };
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +135,8 @@ export function dhruvaSanskaritaTimesChakra(planet, chakra) {
 // यानी: चक्र = floor(अहर्गण ÷ (११ वर्ष के दिन)) = floor(अहर्गण ÷ ४०१७.८५)
 // ---------------------------------------------------------------------------
 export const DAYS_PER_CHAKRA = 11 * 365.2585;   // ≈ ४०१७.८५ दिन
-export const SHAKA_EPOCH = 1442;                // ग्रहलाघव का युग — शक १४४२
+// SHAKA_EPOCH अब यहाँ दोबारा परिभाषित नहीं — एक ही स्रोत: core/ahargana-shaka.mjs
+export { SHAKA_EPOCH };
 
 /**
  * चक्र — **वर्तमान शक से**: (शक − १४४२) ÷ ११, और भागफल **ऊपर की ओर** (ceil)।
@@ -145,6 +147,14 @@ export const SHAKA_EPOCH = 1442;                // ग्रहलाघव क�
  *
  * पुस्तक के गुरु-उदाहरण से पुष्ट: शक १५२१ → (१५२१−१४४२)=७९ → ७९÷११=७.१८ → **ceil = ८** ✓
  * (नीचे की ओर ७ आता, जो उदाहरण के चक्र ८ से मेल नहीं खाता।)
+ */
+/**
+ * चक्र — (शक − १४४२) ÷ ११, भागफल **ऊपर की ओर** (ceil)।
+ *
+ * ⚠ ध्यान: `core/ahargana-shaka.mjs` का `chakraFromShaka(book, shaka)` **floor** लेता है (पृ.5 का
+ * अहर्गण-उदाहरण: शक १५३४ → ९२÷११ = ८.३६ → ८)। यहाँ **ceil** चाहिए, क्योंकि पृ.15 का गुरु-उदाहरण
+ * शक १५२१ → ७९÷११ = ७.१८ → **८** देता है। दोनों अपने-अपने उदाहरण से पुष्ट हैं, इसलिए दोनों रखे गए हैं —
+ * शक १९४८ पर (५०६÷११ = ४६ पूरा) दोनों एक ही उत्तर देते हैं।
  */
 export function chakraFromShaka(shaka) {
   if (typeof shaka !== 'number' || !Number.isFinite(shaka)) {
