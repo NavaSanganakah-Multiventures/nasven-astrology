@@ -1,0 +1,48 @@
+// मंगल की पूरी कड़ी — हर चरण पुस्तक के क्रम से, और एक-दूसरे से जुड़ा होना चाहिए
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mangalaChain } from '../src/madhyamadhikara/mangala-chain.mjs';
+import { taraAharganaja } from '../src/madhyamadhikara/tara-aharganaja.mjs';
+
+const run = (o = {}) => mangalaChain({ ahargana: 1521, madhyamaRaviDeg: 200, ...o });
+
+test('कड़ी के पाँचों चरण मौजूद और ०–३६० में', () => {
+  const r = run();
+  for (const k of ['bornDeg', 'madhyamaDeg', 'mandaSanskrta', 'shighraKendra', 'sphuta']) {
+    assert.ok(Number.isFinite(r[k]), k);
+    assert.ok(r[k] >= 0 && r[k] < 360, `${k}=${r[k]}`);
+  }
+});
+
+test('जन्य मंगल कड़ी के भीतर वही है जो अकेले फंक्शन से आता है', () => {
+  const r = run();
+  assert.ok(Math.abs(r.bornDeg - taraAharganaja('mangala', 1521).deg) < 1e-9);
+});
+
+test('मध्यम = जन्य − ध्रुव×चक्र + क्षेपक (पुस्तक का क्रम)', () => {
+  const r = run();
+  const expect = ((r.bornDeg - r.dhruvaChakraDeg + r.kshepakaDeg) % 360 + 360) % 360;
+  assert.ok(Math.abs(r.madhyamaDeg - expect) < 1e-9, `${r.madhyamaDeg} vs ${expect}`);
+});
+
+test('मन्दसंस्कृत = मध्यम + मन्दफल', () => {
+  const r = run();
+  assert.ok(Math.abs(r.mandaSanskrta - ((r.madhyamaDeg + r.mandaPhala) % 360 + 360) % 360) < 1e-9);
+});
+
+test('स्पष्ट = मन्दसंस्कृत + शीघ्रफल', () => {
+  const r = run();
+  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighraPhala) % 360 + 360) % 360) < 1e-9);
+});
+
+test('शीघ्र-केन्द्र मध्यम रवि − मध्यम मंगल (मन्दसंस्कृत से नहीं)', () => {
+  const r = run();
+  assert.ok(Math.abs(r.shighraKendra - ((200 - r.madhyamaDeg) % 360 + 360) % 360) < 1e-9);
+});
+
+test('मध्यम रवि बदले तो केवल शीघ्र बदले, मन्द नहीं', () => {
+  const a = run({ madhyamaRaviDeg: 200 }), b = run({ madhyamaRaviDeg: 210 });
+  assert.equal(a.madhyamaDeg, b.madhyamaDeg);
+  assert.equal(a.mandaPhala, b.mandaPhala);
+  assert.notEqual(a.shighraPhala, b.shighraPhala);
+});
