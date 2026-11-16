@@ -91,3 +91,39 @@ export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
 }
 
 export const STATUS = 'IMPLEMENTED';
+
+/**
+ * ०°–१८०° वाली सारणी (शीघ्र की सारणियाँ, पृ.50) — पुस्तक में १२–१४ खाने हैं।
+ * यहाँ केन्द्र सीधे ०–१८०° में लिया जाता है (कोई भुज-उलटाव नहीं), क्योंकि सारणी स्वयं
+ * ९०° के बाद उतरती है (जैसे शनि: ०, १५, २८, ३९, ४८, ५४, ५७, ५३, ४५, ३३, १८, ०)।
+ *
+ * @param {number} kendraDeg केन्द्र (०–३६०)
+ * @param {number[]} anka ०° से १८०° तक के मान
+ * @param {number} [scale=10] अङ्क दसवें अंश में
+ */
+export function phalaFromTable180(kendraDeg, anka, scale = 10) {
+  if (typeof kendraDeg !== 'number' || !Number.isFinite(kendraDeg)) {
+    throw new Error(`अमान्य केन्द्र: ${kendraDeg}`);
+  }
+  if (!Array.isArray(anka) || anka.length < 3) throw new Error('सारणी में कम से कम तीन मान चाहिए');
+  for (const v of anka) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`सारणी में अमान्य अङ्क: ${v}`);
+  }
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const inFirstHalf = k <= 180;
+  const pos = inFirstHalf ? k : 360 - k;        // ०–१८०° में लाओ
+  const step = 180 / (anka.length - 1);
+  const idx = Math.min(Math.floor(pos / step), anka.length - 2);
+  const frac = (pos - idx * step) / step;
+  const a0 = anka[idx], a1 = anka[idx + 1];
+  return {
+    phala: (a0 + (a1 - a0) * frac) / scale,
+    pos, idx, frac, step, ankaUsed: [a0, a1],
+    sign: inFirstHalf ? 1 : -1,
+  };
+}
+
+// पुस्तक की शीघ्र-सारणियाँ (1925 पृ.50 का कोष्ठक), जैसी पढ़ी गईं
+export const SHIGHRA_ANKA = {
+  shani: [0, 15, 28, 39, 48, 54, 57, 53, 45, 33, 18, 0],   // "यह शनिके शीघ्रांक हैं"
+};
