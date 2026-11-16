@@ -24,9 +24,9 @@ const MARS_MANDA_ANKA = [0, 29, 57, 85, 109, 124, 130];
  * @param {number} o.ahargana अहर्गण
  * @param {number} o.chakra चक्र (डिफ़ॉल्ट 4017.85 — Director का निर्णय)
  * @param {number} o.madhyamaRaviDeg मध्यम सूर्य (पुस्तक की विधि से या बहन-मॉड्यूल से)
- * @param {number} [o.mangalaApogee=313] मन्दोच्च (पृ.52 की सारणी से मिलाया गया)
+ * @param {number} [o.mangalaApogee=120] मन्दोच्च — पुस्तक (मुद्रित पृ.40): "भौमके मन्दोच्च ४ राशिको" = १२०°
  */
-export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mangalaApogee = 313 }) {
+export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mangalaApogee = 120 }) {
   const born = taraAharganaja('mangala', ahargana);
   const madhyama = madhyamaFromParts({ aharganaBornDeg: born.deg, planet: 'mangala', chakra });
   const mean = madhyama.reducedDeg;
@@ -37,7 +37,8 @@ export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mang
   const withHalf = normalizeDegrees(mean + sh1 / 2);
 
   // २) उससे मन्दफल साधकर **पूरा मन्दफल** अहर्गणोत्पन्न मध्यम में
-  const mk = normalizeDegrees(withHalf - mangalaApogee);
+  // केन्द्र = मन्दोच्च − ग्रह (पुस्तक के उदाहरण से पुष्ट: ४ राशि से घटाकर धन फल आता है)
+  const mk = normalizeDegrees(mangalaApogee - withHalf);
   const mt = phalaFromAnkaTable(mk, MARS_MANDA_ANKA);
   const mandaPhala = mt.phala * mt.sign;
   const mandaSanskrta = normalizeDegrees(mean + mandaPhala);

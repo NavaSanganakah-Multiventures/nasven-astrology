@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mangalaChain } from '../src/madhyamadhikara/mangala-chain.mjs';
 import { taraAharganaja } from '../src/madhyamadhikara/tara-aharganaja.mjs';
+import { phalaFromAnkaTable } from '../src/madhyamadhikara/anka-table.mjs';
 
 const run = (o = {}) => mangalaChain({ ahargana: 1521, madhyamaRaviDeg: 200, ...o });
 
@@ -39,7 +40,7 @@ test('पहले **आधा** शीघ्रफल मध्यम में
   const r = run();
   assert.ok(Math.abs(r.withHalfShighra - ((r.madhyamaDeg + r.shighra1 / 2) % 360 + 360) % 360) < 1e-9);
   // मन्द-केन्द्र 'आधे शीघ्र सहित' स्थिति से बनता है, केवल मध्यम से नहीं
-  assert.ok(Math.abs(r.mandaKendra - ((r.withHalfShighra - 313) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.mandaKendra - ((120 - r.withHalfShighra) % 360 + 360) % 360) < 1e-9);
 });
 
 test('शीघ्र-केन्द्र मध्यम रवि − मध्यम मंगल (मन्दसंस्कृत से नहीं)', () => {
@@ -52,4 +53,23 @@ test('मध्यम रवि बदले तो मन्द भी बद�
   assert.equal(a.madhyamaDeg, b.madhyamaDeg);        // मध्यम नहीं बदलता
   assert.notEqual(a.shighra1, b.shighra1);           // पहला शीघ्र बदलता
   assert.notEqual(a.mandaPhala, b.mandaPhala);       // और इसीलिए मन्द भी
+});
+
+// --- पुस्तक के अपने हल किए उदाहरण से मिलान (मुद्रित पृ.40) ---
+// पुस्तक: मन्दोच्च "४ राशिको" = १२०°; आधे शीघ्र सहित भौम = १० रा. १६ अं. ४४ क. ४० वि.
+// और उससे मन्दफल = ३ अं. १३ क. ३२ वि.
+test('पृ.40 का उदाहरण: मन्दोच्च १२०°, आधे शीघ्र सहित १०रा१६अं४४क४०वि → मन्दफल ३अं१३क३२वि', () => {
+  const withHalf = 10 * 30 + 16 + 44 / 60 + 40 / 3600;     // ३१६.७४४°
+  const kendra = ((120 - withHalf) % 360 + 360) % 360;      // केन्द्र = मन्दोच्च − ग्रह
+  assert.ok(Math.abs(kendra - 163.256) < 0.01, String(kendra));
+  const r = phalaFromAnkaTable(kendra, [0, 29, 57, 85, 109, 124, 130]);
+  const phala = r.phala * r.sign;
+  const book = 3 + 13 / 60 + 32 / 3600;                     // ३.२२६°
+  assert.ok(Math.abs(phala - book) < 0.01, `हमारा ${phala.toFixed(3)} vs पुस्तक ${book.toFixed(3)}`);
+  assert.ok(phala > 0, 'पुस्तक का फल धन है');
+});
+
+test('मन्दोच्च १२०° पुस्तक का मान है (४ राशि), और केन्द्र मन्दोच्च − ग्रह से बनता है', () => {
+  const r = run();
+  assert.ok(Math.abs(r.mandaKendra - ((120 - r.withHalfShighra) % 360 + 360) % 360) < 1e-9);
 });
