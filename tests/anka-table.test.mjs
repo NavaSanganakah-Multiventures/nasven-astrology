@@ -1,7 +1,7 @@
 // अङ्क-सारणी विधि — ग्रहलाघव 1925 पृ.51–52
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phalaFromAnkaTable } from '../src/madhyamadhikara/anka-table.mjs';
+import { phalaFromAnkaTable, phalaFromTable } from '../src/madhyamadhikara/anka-table.mjs';
 
 const MARS_MANDA = [0, 29, 57, 85, 109, 124, 130];   // पृ.52 — "यह भौमके मन्दांक हैं"
 
@@ -51,4 +51,37 @@ test('अमान्य केन्द्र (NaN / अपरिमित) प
 test('सारणी में ऋणात्मक या असंख्य मान पर स्पष्ट त्रुटि', () => {
   assert.throws(() => phalaFromAnkaTable(10, [0, -5, 57, 85, 109, 124, 130]), /अमान्य अङ्क/);
   assert.throws(() => phalaFromAnkaTable(10, [0, NaN, 57, 85, 109, 124, 130]), /अमान्य अङ्क/);
+});
+
+// --- सामान्य सारणी (चरण चुनने योग्य) — शीघ्र की सारणियाँ १०° के चरण पर होती हैं ---
+test('१०° चरण की सारणी (०°–९०° के १० मान) ठीक चलती है', () => {
+  const t10 = [0, 58, 117, 174, 228, 279, 325, 365, 393, 400];
+  assert.equal(t10.length, 10);
+  assert.ok(Math.abs(phalaFromTable(0, t10, 10).phala) < 1e-9);
+  assert.ok(Math.abs(phalaFromTable(90, t10, 10).phala - 40.0) < 1e-9);      // ४००/१०
+  assert.ok(Math.abs(phalaFromTable(5, t10, 10).phala - 2.9) < 1e-9);        // ० व ५८ का मध्य
+});
+
+test('चरण के अनुसार मानों की संख्या जाँची जाती है (१५° पर सात, १०° पर दस)', () => {
+  const t10 = [0, 58, 117, 174, 228, 279, 325, 365, 393, 400];
+  assert.throws(() => phalaFromTable(30, t10, 15), /सात मान|7 मान/);
+  assert.throws(() => phalaFromTable(30, [0, 29, 57, 85, 109, 124, 130], 10), /मान चाहिए/);
+});
+
+test('सामान्य सारणी भी चिह्न का नियम मानती है (मेषादि धन, तुलादि ऋण)', () => {
+  const t10 = [0, 58, 117, 174, 228, 279, 325, 365, 393, 400];
+  assert.equal(phalaFromTable(45, t10, 10).sign, 1);
+  assert.equal(phalaFromTable(225, t10, 10).sign, -1);
+});
+
+test('जो चरण ९०° को पूरा नहीं बाँटता, वह स्पष्ट रूप से अस्वीकार होता है (७° जैसा)', () => {
+  // ९० ÷ ७ = १२.८६ — यह चरण सारणी के अंतिम मान को अर्थहीन बना देता है
+  assert.throws(() => phalaFromTable(30, new Array(14).fill(10), 7), /पूरा नहीं बाँटता/);
+});
+
+test('मान्य चरण (१५°, १०°, ५°) सही संख्या माँगते हैं', () => {
+  assert.equal(90 / 15 + 1, 7);
+  assert.equal(90 / 10 + 1, 10);
+  assert.equal(90 / 5 + 1, 19);
+  assert.ok(Math.abs(phalaFromTable(45, new Array(19).fill(100), 5).phala - 10) < 1e-9);   // १००/१०
 });

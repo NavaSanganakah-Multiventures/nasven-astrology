@@ -48,4 +48,46 @@ export function phalaFromAnkaTable(kendraDeg, anka) {
   return { phala, bhuja, idx, frac, ankaUsed: [a0, a1], sign: k <= 180 ? 1 : -1 };
 }
 
+/**
+ * सामान्य अङ्क-सारणी — चरण (step) चुनने योग्य।
+ *
+ * मन्द की सारणियाँ १५° के चरण पर सात मानों की हैं; शीघ्र की सारणियाँ (पृ.47–50) १०° के चरण पर
+ * उन्नीस मानों की (०°–१८०°) पढ़ी गई हैं। इसलिए चरण अलग-अलग हो सकता है।
+ *
+ * @param {number} kendraDeg केन्द्र (०–३६०)
+ * @param {number[]} anka ०° से ९०° तक, `step` के अंतराल पर
+ * @param {number} stepDeg चरण (डिग्री में)
+ * @param {number} [scale=10] अङ्क किस भाजक में अंश बनते हैं (पुस्तक: दस)
+ */
+export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
+  if (typeof kendraDeg !== 'number' || !Number.isFinite(kendraDeg)) {
+    throw new Error(`अमान्य केन्द्र: ${kendraDeg}`);
+  }
+  if (!Number.isFinite(stepDeg) || stepDeg <= 0) throw new Error(`अमान्य चरण: ${stepDeg}`);
+  if (!Array.isArray(anka) || anka.length < 2) throw new Error('सारणी में कम से कम दो मान चाहिए');
+  for (const v of anka) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`सारणी में अमान्य अङ्क: ${v}`);
+  }
+  // चरण ९०° को पूरा-पूरा बाँटता हो — वरना सारणी के अंतिम मान का अर्थ ही नहीं बचता
+  const steps = 90 / stepDeg;
+  if (!Number.isInteger(steps)) {
+    throw new Error(`चरण ${stepDeg}° ९०° को पूरा नहीं बाँटता (९० ÷ ${stepDeg} = ${steps.toFixed(3)}) — चरण ९० का पूर्ण विभाजक होना चाहिए (जैसे ६, १०, १५, ३०, ४५; और १, २, ३, ५, ९, १८, ९० भी)`);
+  }
+  const needed = steps + 1;   // ०° से ९०° तक के मान
+  if (anka.length !== needed) {
+    throw new Error(`इस चरण (${stepDeg}°) के लिए ${needed} मान चाहिए, मिले ${anka.length}`);
+  }
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const reduced = k > 180 ? 360 - k : k;
+  const bhuja = reduced > 90 ? 180 - reduced : reduced;
+  const idx = Math.min(Math.floor(bhuja / stepDeg), anka.length - 2);
+  const frac = (bhuja - idx * stepDeg) / stepDeg;
+  const a0 = anka[idx], a1 = anka[idx + 1];
+  return {
+    phala: (a0 + (a1 - a0) * frac) / scale,
+    bhuja, idx, frac, ankaUsed: [a0, a1],
+    sign: k <= 180 ? 1 : -1,
+  };
+}
+
 export const STATUS = 'IMPLEMENTED';
