@@ -29,10 +29,13 @@ test('राहु — चक्र ० पर क्षेपक जुड़�
   }
 });
 
-test('राहु — ध्रुव×चक्र का असर ठीक चक्र-गुना है', () => {
+test('राहु — क्षेपक स्थिर योग है, चक्र के साथ नहीं बढ़ता (दोष सुधारा)', () => {
   const a = madhyamaRahu({ ahargana: 1000, chakra: 0 });
-  const b = madhyamaRahu({ ahargana: 1000, chakra: 2 });
-  assert.ok(Math.abs((b.totalDeg - a.totalDeg) - 2 * kshepakaDegrees('rahu')) < 1e-9);
+  const b = madhyamaRahu({ ahargana: 1000, chakra: 46 });
+  // चक्र बदलने से परिणाम नहीं बदलना चाहिए — क्षेपक स्थिर है
+  assert.ok(Math.abs(a.totalDeg - b.totalDeg) < 1e-9, `${a.totalDeg} vs ${b.totalDeg}`);
+  // और परिणाम सदा ०–३६० में
+  assert.ok(a.totalDeg >= 0 && a.totalDeg < 360);
 });
 
 test('सुरक्षा — अमान्य अहर्गण पर स्पष्ट त्रुटि', () => {
