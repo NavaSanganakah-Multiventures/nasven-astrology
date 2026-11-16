@@ -53,6 +53,7 @@ export function aharganaFromShaka(shaka, { gataTithi = 14, kshayaDivas = 24 } = 
 
 /** वार — पुस्तक का नियम: अहर्गण × ८ + ४०, ÷ ७; शेष ० = सोम */
 export function varaFromAhargana(ahargana) {
+  assertNonNegative('ahargana', ahargana);
   const total = ahargana * 8 + 40;
   const rem = ((total % 7) + 7) % 7;
   const names = ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'];

@@ -25,3 +25,11 @@ test('सुरक्षा — अमान्य इनपुट', () => {
   assert.throws(() => ghatiPalToDays(-1), /ghati/);
   assert.throws(() => deshantaraKala(NaN), /अमान्य रेखांश/);
 });
+
+test('देशान्तर-सुधार चाप में जुड़ता है, गति से गुणा नहीं (CRITICAL सुधार)', () => {
+  // २ कला का अंतर = २/६० अंश, गति कुछ भी हो
+  const a = ishtaPosition({ udayaDeg: 100, gatiDeg: 0.5, ghati: 0, lonDeg: UJJAIN_LON_DEG - 2 });
+  const b = ishtaPosition({ udayaDeg: 100, gatiDeg: 3, ghati: 0, lonDeg: UJJAIN_LON_DEG - 2 });
+  assert.ok(Math.abs(a.deshMove - 2 / 60) < 1e-9, String(a.deshMove));
+  assert.ok(Math.abs(a.deshMove - b.deshMove) < 1e-12, 'गति बदलने से देशान्तर-सुधार नहीं बदलना चाहिए');
+});

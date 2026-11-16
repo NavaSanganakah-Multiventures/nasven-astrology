@@ -53,7 +53,9 @@ export function ishtaPosition({ udayaDeg, gatiDeg, ghati, pal = 0, lonDeg = UJJA
   const t = ghatiPalToDays(ghati, pal);
   const ishtaMove = gatiDeg * t.days;
   const desh = deshantaraKala(lonDeg);
-  const deshMove = (desh.kala / 60) * (gatiDeg / (1 + 0));   // कला → अंश, गति के अनुपात में
+  // देशान्तर-संस्कार **कला (चाप-मिनट) में** ही है (पृ.24: योजन ÷ ६ = कला) — इसलिए उसे सीधे अंश में
+  // जोड़ते हैं। पहले इसे गति से गुणा कर दिया गया था, जो गलत था (गति उस समय के लिए लगती है, चाप के लिए नहीं)।
+  const deshMove = desh.kala / 60;                            // कला → अंश
   const deg = ((udayaDeg + ishtaMove + deshMove) % 360 + 360) % 360;
   return { udayaDeg, gatiDeg, minutes: t.minutes, days: t.days, ishtaMove, deshKala: desh.kala, deg };
 }

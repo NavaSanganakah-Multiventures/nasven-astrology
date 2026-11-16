@@ -26,6 +26,8 @@ const DHRUVA_KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru',
 
 export function taraMandaSphuta(planet, { ahargana, chakra, source }) {
   const src = assertSource(source);
+  if (typeof ahargana !== 'number' || !Number.isFinite(ahargana)) throw new Error(`ahargana अमान्य: ${ahargana}`);
+  if (typeof chakra !== 'number' || !Number.isFinite(chakra)) throw new Error(`chakra अमान्य: ${chakra}`);
   const born = taraJanya(planet, ahargana);
   const key = DHRUVA_KEY[planet];
   if (!key) throw new Error(`इस ग्रह का ध्रुव/क्षेपक नहीं जुड़ा: ${planet}`);

@@ -20,7 +20,7 @@ export function assertSource(source = DEFAULT_SOURCE) {
   return source;
 }
 
-export const isBook = (s) => assertSource(s) === SOURCE.BOOK;
+export const isBook = (s) => s === undefined || s === SOURCE.BOOK;   // अज्ञात पर false, throw नहीं
 
 /**
  * कौन-सा मान कहाँ से आता है — एक जगह दर्ज (docs/18-constants-audit.md का सार)।
