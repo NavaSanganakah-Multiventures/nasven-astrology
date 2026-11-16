@@ -30,9 +30,16 @@ test('मन्दसंस्कृत = मध्यम + मन्दफल',
   assert.ok(Math.abs(r.mandaSanskrta - ((r.madhyamaDeg + r.mandaPhala) % 360 + 360) % 360) < 1e-9);
 });
 
-test('स्पष्ट = मन्दसंस्कृत + शीघ्रफल', () => {
+test('स्पष्ट = मन्दसंस्कृत + **शेष आधा** शीघ्रफल (पृ.39 श्लोक १० का क्रम)', () => {
   const r = run();
-  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighraPhala) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighra2 / 2) % 360 + 360) % 360) < 1e-9);
+});
+
+test('पहले **आधा** शीघ्रफल मध्यम में लगता है, और मन्द उसी से सधता है', () => {
+  const r = run();
+  assert.ok(Math.abs(r.withHalfShighra - ((r.madhyamaDeg + r.shighra1 / 2) % 360 + 360) % 360) < 1e-9);
+  // मन्द-केन्द्र 'आधे शीघ्र सहित' स्थिति से बनता है, केवल मध्यम से नहीं
+  assert.ok(Math.abs(r.mandaKendra - ((r.withHalfShighra - 313) % 360 + 360) % 360) < 1e-9);
 });
 
 test('शीघ्र-केन्द्र मध्यम रवि − मध्यम मंगल (मन्दसंस्कृत से नहीं)', () => {
@@ -40,9 +47,9 @@ test('शीघ्र-केन्द्र मध्यम रवि − मध
   assert.ok(Math.abs(r.shighraKendra - ((200 - r.madhyamaDeg) % 360 + 360) % 360) < 1e-9);
 });
 
-test('मध्यम रवि बदले तो केवल शीघ्र बदले, मन्द नहीं', () => {
+test('मध्यम रवि बदले तो मन्द भी बदलता है — क्योंकि आधा शीघ्र पहले लगता है (पुस्तक का क्रम)', () => {
   const a = run({ madhyamaRaviDeg: 200 }), b = run({ madhyamaRaviDeg: 210 });
-  assert.equal(a.madhyamaDeg, b.madhyamaDeg);
-  assert.equal(a.mandaPhala, b.mandaPhala);
-  assert.notEqual(a.shighraPhala, b.shighraPhala);
+  assert.equal(a.madhyamaDeg, b.madhyamaDeg);        // मध्यम नहीं बदलता
+  assert.notEqual(a.shighra1, b.shighra1);           // पहला शीघ्र बदलता
+  assert.notEqual(a.mandaPhala, b.mandaPhala);       // और इसीलिए मन्द भी
 });

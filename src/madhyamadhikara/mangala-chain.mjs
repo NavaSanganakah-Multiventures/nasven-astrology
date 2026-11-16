@@ -2,9 +2,12 @@
 //
 //   १. अहर्गणोत्पन्न मंगल   — पृ.29: A = अहर्गण×१०; A÷१९ (अंश) − A÷७३ (कला)
 //   २. मध्यम मंगल           — ध्रुव×चक्र घटाकर, क्षेपक जोड़कर (पृ.23–24 की सारणियाँ)
-//   ३. मन्दफल               — पृ.52 की मन्दांक सारणी (०, २९, ५७, ८५, १०९, १२४, १३०), अपग ३१३°
-//   ४. शीघ्रफल              — पृ.50 की सारणी; केन्द्र = मध्यम रवि − **मध्यम** मंगल (पृ.51 की टीका)
-//   ५. स्पष्ट मंगल          — मन्द-संस्कृत + शीघ्रफल
+//   ३. **आधा शीघ्रफल पहले** — पृ.39 (मुद्रित), श्लोक १०: "प्राङ्मध्यमे चलफलस्य दलं विदध्यात्…
+//      तस्माच्च मान्दं फलं साधयेत्… द्राक्केन्द्रकेऽपि च विलोममतः शीघ्रं सर्वं च तत्र विदध्यात्"
+//      टीका: "पहले शीघ्रफलका आधा करके… अहर्गणोत्पन्न मध्यम ग्रहमें धन/ऋण कर देय। तब जो आवे उससे
+//      मन्दफल साधे… उस सम्पूर्ण मन्दफलको अहर्गणोत्पन्न मध्यम ग्रहमें… ऋण/धन कर देय। और उस मन्दफलको
+//      द्राक्केन्द्र में विपरीत रीतिसे… फिर शीघ्र… स्पष्ट"
+//      यानी क्रम है: आधा शीघ्र → मन्द → बाकी आधा शीघ्र। (एक ही बार में सब लगाना पुस्तक का क्रम नहीं।)
 import { taraAharganaja } from './tara-aharganaja.mjs';
 import { madhyamaFromParts } from './dhruva.mjs';
 import { phalaFromAnkaTable } from './anka-table.mjs';
@@ -26,20 +29,31 @@ const MARS_MANDA_ANKA = [0, 29, 57, 85, 109, 124, 130];
 export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mangalaApogee = 313 }) {
   const born = taraAharganaja('mangala', ahargana);
   const madhyama = madhyamaFromParts({ aharganaBornDeg: born.deg, planet: 'mangala', chakra });
-  // मन्दफल **इसी कड़ी के मध्यम** से — अलग मॉड्यूल से नहीं (वरना दो मध्यम मिल जाते)
-  const mk = normalizeDegrees(madhyama.reducedDeg - mangalaApogee);
+  const mean = madhyama.reducedDeg;
+
+  // १) पहले **आधा शीघ्रफल** मध्यम में (पृ.39, श्लोक १०)
+  const kendra1 = taraShighraKendra(madhyamaRaviDeg, mean);
+  const sh1 = taraShighraPhala('mangala', kendra1).phala;
+  const withHalf = normalizeDegrees(mean + sh1 / 2);
+
+  // २) उससे मन्दफल साधकर **पूरा मन्दफल** अहर्गणोत्पन्न मध्यम में
+  const mk = normalizeDegrees(withHalf - mangalaApogee);
   const mt = phalaFromAnkaTable(mk, MARS_MANDA_ANKA);
   const mandaPhala = mt.phala * mt.sign;
-  const mandaSanskrta = normalizeDegrees(madhyama.reducedDeg + mandaPhala);
-  const kendra = taraShighraKendra(madhyamaRaviDeg, madhyama.reducedDeg);
-  const shighra = taraShighraPhala('mangala', kendra);
-  const sphuta = normalizeDegrees(mandaSanskrta + shighra.phala);
+  const mandaSanskrta = normalizeDegrees(mean + mandaPhala);
+
+  // ३) मन्दफल का द्राक्केन्द्र में **विपरीत** प्रयोग → शेष आधा शीघ्र
+  const kendra2 = taraShighraKendra(madhyamaRaviDeg, normalizeDegrees(withHalf - mandaPhala));
+  const sh2 = taraShighraPhala('mangala', kendra2).phala;
+  const sphuta = normalizeDegrees(mandaSanskrta + sh2 / 2);
+  const kendra = kendra1, shighra = { phala: sh2 };
   return {
     bornDeg: born.deg, bornDms: born.dms,
     madhyamaDeg: madhyama.reducedDeg, madhyamaDms: madhyama.dms,
     dhruvaChakraDeg: madhyama.dhruvaChakraDeg, kshepakaDeg: madhyama.kshepakaDeg,
     mandaKendra: mk, mandaPhala, mandaSanskrta,
     shighraKendra: kendra, shighraPhala: shighra.phala,
+    shighra1: sh1, kendra2, shighra2: sh2, withHalfShighra: withHalf,
     sphuta, sphutaDms: degreesToDms(sphuta), sphutaRashi: rashiOf(sphuta),
   };
 }
