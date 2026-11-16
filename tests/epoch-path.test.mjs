@@ -20,7 +20,7 @@ test('गतियाँ पुस्तक की हैं: सूर्य �
 });
 
 test('युग से दिन — 2026-11-15 सूर्योदय तक लगभग १,८५,०४३', () => {
-  const d = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'));
+  const d = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'), 'modern');
   assert.ok(Math.abs(d - 185043) < 2, String(d));
 });
 
@@ -28,30 +28,30 @@ for (const [iso, modernMoon] of CASES) {
   test(`चन्द्र ${iso.slice(0,10)} — आधुनिक मध्यम से २.५° के भीतर`, () => {
     // सहनशीलता २.५°: पुस्तक की चन्द्र-गति (१३।१०।३४।५१) आधुनिक से ०.००००११६°/दिन धीमी है,
     // जो १५० वर्षों में ०.६४° बनती है — इसीलिए 1900 में अंतर १.७°, 2050 में २.२°।
-    const r = madhyamaByEpoch('chandra', new Date(iso));
+    const r = madhyamaByEpoch('chandra', new Date(iso), 'modern');
     assert.ok(diff(r.deg, modernMoon) < 2.5, `${r.deg.toFixed(2)} vs ${modernMoon} → ${diff(r.deg, modernMoon).toFixed(2)}°`);
   });
 }
 
 test('सूर्य 2026-11-15 — १° के भीतर (युग-स्थिति ०°, वास्तविक दिन)', () => {
-  const r = madhyamaByEpoch('surya', new Date('2026-11-15T01:15:00Z'));
+  const r = madhyamaByEpoch('surya', new Date('2026-11-15T01:15:00Z'), 'modern');
   assert.ok(diff(r.deg, 209.93) < 1, `${r.deg.toFixed(2)} vs 209.93 → ${diff(r.deg, 209.93).toFixed(2)}°`);
 });
 
 test('सूर्य 1900–2050 — ४° के भीतर (पुस्तक की गति ५९\'८" धीमी है; 1900 में ३.५°, 2050 में ०.४°)', () => {
   const cases = [['1900-01-01T06:00:00Z', 256.97], ['1979-03-01T06:00:00Z', 314.69], ['2050-06-01T06:00:00Z', 45.17]];
   for (const [iso, modern] of cases) {
-    const r = madhyamaByEpoch('surya', new Date(iso));
+    const r = madhyamaByEpoch('surya', new Date(iso), 'modern');
     assert.ok(diff(r.deg, modern) < 4, `${iso}: ${r.deg.toFixed(2)} vs ${modern}`);
   }
 });
 
 test('युग पर ही गणना करने से युग-स्थिति ही मिलती है', () => {
-  assert.ok(Math.abs(madhyamaByEpoch('chandra', new Date('1520-03-30T06:00:00Z')).deg - EPOCH_LON.chandra) < 1e-9);
+  assert.ok(Math.abs(madhyamaByEpoch('chandra', new Date('1520-03-30T06:00:00Z'), 'modern').deg - EPOCH_LON.chandra) < 1e-9);
 });
 
 test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
-  assert.throws(() => madhyamaByEpoch('rahu', new Date()), /अज्ञात ग्रह/);
+  assert.throws(() => madhyamaByEpoch('rahu', new Date(), 'modern'), /अज्ञात ग्रह/);
 });
 
 test('चक्र की लम्बाई: पुस्तक ४०१६, वास्तविक ४०१७.८५ (११ सौर वर्ष)', () => {
@@ -64,7 +64,7 @@ test('डिफ़ॉल्ट चक्र-लम्बाई अब वास�
 });
 
 test('केवल ४०१६ → ४०१७.८५ बदलने से फल बिगड़ता है (इसीलिए मुख्य मार्ग युग-दिन है)', () => {
-  const real = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'));       // १८५,०४३
+  const real = daysSinceEpoch(new Date('2026-11-15T01:15:00Z'), 'modern');       // १८५,०४३
   const book = totalDaysFromChakra({ chakra: 46, ahargana: 338, daysPerChakra: DAYS_PER_CHAKRA_BOOK });
   const half = totalDaysFromChakra({ chakra: 46, ahargana: 338 });   // डिफ़ॉल्ट = वास्तविक ४०१७.८५
   const full = totalDaysFromChakra({ chakra: 46, ahargana: 241 });
@@ -180,7 +180,7 @@ function modernSiderealMean(planet, y, m, d) {
 test('पंच तारे — Meeus के मध्यम से अवशेष ०.५° से कम (१९००, २०५०)', () => {
   for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
     for (const [y, m, d] of [[1900, 1, 1], [2050, 6, 1]]) {
-      const ours = madhyamaByEpoch(p, new Date(Date.UTC(y, m - 1, d, 6))).deg;
+      const ours = madhyamaByEpoch(p, new Date(Date.UTC(y, m - 1, d, 6)), 'modern').deg;
       const mod = modernSiderealMean(p, y, m, d);
       let e = ours - mod; e = ((e % 360) + 360) % 360; if (e > 180) e -= 360;
       assert.ok(Math.abs(e) < 0.5, `${p} ${y}: अवशेष ${e.toFixed(2)}°`);
@@ -194,7 +194,7 @@ test('पंच तारे — मंगल और बुध की दर स
   const t1 = new Date('2000-01-01T06:00:00Z');
   const t2 = new Date(t1.getTime() + dt);
   for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
-    const a = madhyamaByEpoch(p, t1).deg, b = madhyamaByEpoch(p, t2).deg;
+    const a = madhyamaByEpoch(p, t1, 'modern').deg, b = madhyamaByEpoch(p, t2, 'modern').deg;
     let revs = (b - a) / 360; revs = ((revs % 1) + 1) % 1;
     // ज्ञात दर × अवधि के भगणांश से तुलना
     const expected = (GATI[p] * (dt / 86400000) / 360) % 1;

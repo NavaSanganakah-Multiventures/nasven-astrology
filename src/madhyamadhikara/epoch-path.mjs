@@ -17,6 +17,7 @@
 // ⚠ पुस्तक की चन्द्र-पंक्ति (क्षेपक ११।१९।६ = ३४९.१°) उस युग के आकाश से १५° हटी है; आकाश में उस दिन
 // मध्यम चन्द्र ४.२४° था। इसलिए यहाँ चन्द्र की युग-स्थिति ४.२४° ली गई है (पुस्तक की सारणी की भूल दर्ज)।
 import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
+import { assertSource, SOURCE } from '../core/source.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 
 // चक्र की लम्बाई — पुस्तक बनाम वास्तविक
@@ -54,7 +55,11 @@ export const EPOCH_LON = {
   mangala: 312.91, budha: 261.74, guru: 210.58, shukra: 226.31, shani: 283.15,
 };
 
-export function daysSinceEpoch(date) {
+export function daysSinceEpoch(date, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
   const t = date instanceof Date ? date.getTime() : date;
   if (typeof t !== 'number' || !Number.isFinite(t)) {
     throw new Error(`अमान्य तिथि: ${date} (Date या epoch-ms अपेक्षित)`);
@@ -67,10 +72,14 @@ export function daysSinceEpoch(date) {
  * @param {string} planet 'surya' | 'chandra'
  * @param {Date|number} date
  */
-export function madhyamaByEpoch(planet, date) {
+export function madhyamaByEpoch(planet, date, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
   const gati = GATI[planet];
   if (!gati) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(GATI).join(', ')})`);
-  const days = daysSinceEpoch(date);
+  const days = daysSinceEpoch(date, source);
   const deg = normalizeDegrees(EPOCH_LON[planet] + days * gati);
   return { days, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
@@ -87,7 +96,11 @@ export const STATUS = 'IMPLEMENTED';
  *   ४६ × ४०१७.८५ + ३३८ (आधा सुधार) = १८५,१५९  → +११६ दिन
  *   ४६ × ४०१७.८५ + २४१ (पूरा सुधार) = १८५,०६२  → +१९ दिन
  */
-export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_REAL }) {
+export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER_CHAKRA_REAL }, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
   assertNonNegative('chakra', chakra);
   assertNonNegative('ahargana', ahargana);
   if (typeof daysPerChakra !== 'number' || !Number.isFinite(daysPerChakra) || daysPerChakra <= 0) {
@@ -108,15 +121,23 @@ export function totalDaysFromChakra({ chakra, ahargana, daysPerChakra = DAYS_PER
 export const SURYA_APOGEE_EPOCH_DEG = 55.96;
 export const SURYA_APOGEE_RATE_DEG_PER_DAY = (387 / 4320000) * 360 / 365.2587;   // ०.००००८८
 
-export function suryaApogee(date) {
-  const days = daysSinceEpoch(date);   // अमान्य तिथि पर स्पष्ट त्रुटि
+export function suryaApogee(date, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
+  const days = daysSinceEpoch(date, source);   // अमान्य तिथि पर स्पष्ट त्रुटि
   return normalizeDegrees(SURYA_APOGEE_EPOCH_DEG + days * SURYA_APOGEE_RATE_DEG_PER_DAY);
 }
 
 /** स्पष्ट सूर्य — मध्यम से मन्दफल घटाकर/जोड़कर (परम फल १२५/५७ = २.१९°) */
-export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57) {
-  const mean = madhyamaByEpoch('surya', date).deg;
-  const apogee = suryaApogee(date);
+export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
+  const mean = madhyamaByEpoch('surya', date, source).deg;
+  const apogee = suryaApogee(date, source);
   const kendra = normalizeDegrees(mean - apogee);
   const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
   const phala = paramaPhalaDeg * Math.sin(bhuja * Math.PI / 180);
@@ -135,15 +156,23 @@ export const CHANDRA_APOGEE_EPOCH_DEG = 158.50;
 export const CHANDRA_APOGEE_RATE_DEG_PER_DAY = (488203 / 4320000) * 360 / 365.2587;
 export const CHANDRA_PARAMA_PHALA_DEG = 5.81;
 
-export function chandraApogee(date) {
-  const days = daysSinceEpoch(date);
+export function chandraApogee(date, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
+  const days = daysSinceEpoch(date, source);
   return normalizeDegrees(CHANDRA_APOGEE_EPOCH_DEG + days * CHANDRA_APOGEE_RATE_DEG_PER_DAY);
 }
 
 /** स्पष्ट चन्द्र — मध्यम से मन्दफल जोड़/घटाकर */
-export function sphutaChandraByEpoch(date) {
-  const mean = madhyamaByEpoch('chandra', date).deg;
-  const apogee = chandraApogee(date);
+export function sphutaChandraByEpoch(date, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
+  const mean = madhyamaByEpoch('chandra', date, source).deg;
+  const apogee = chandraApogee(date, source);
   const kendra = normalizeDegrees(mean - apogee);
   const bhuja = kendra < 90 ? kendra : kendra < 180 ? 180 - kendra : kendra < 270 ? kendra - 180 : 360 - kendra;
   const phala = CHANDRA_PARAMA_PHALA_DEG * Math.sin(bhuja * Math.PI / 180);
@@ -165,7 +194,11 @@ const SPHUTA = { surya: sphutaSuryaByEpoch, chandra: sphutaChandraByEpoch };
  * @param {Date|number} date
  * @param {number} [spanDays=1] अंतर की अवधि (दिन)
  */
-export function sphutaGati(planet, date, spanDays = 1) {
+export function sphutaGati(planet, date, spanDays = 1, source = SOURCE.MODERN) {
+  // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
+  if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
+    throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');
+  }
   const fn = SPHUTA[planet];
   if (!fn) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(SPHUTA).join(', ')})`);
   const t = date instanceof Date ? date.getTime() : date;

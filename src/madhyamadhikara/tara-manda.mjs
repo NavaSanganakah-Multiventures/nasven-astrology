@@ -41,7 +41,7 @@ const TARA_MANDA = {
 export function taraMandaSphuta(planet, date) {
   const p = TARA_MANDA[planet];
   if (!p) throw new Error(`इस ग्रह का मन्द अभी नहीं जुड़ा: ${planet} (जुड़े: ${Object.keys(TARA_MANDA).join(', ')})`);
-  const days = daysSinceEpoch(date);
+  const days = daysSinceEpoch(date, 'modern');
   const mean = normalizeDegrees(EPOCH_LON[planet] + days * GATI[planet]);
   const kendra = normalizeDegrees(mean - p.apogee);
   // पुस्तक की विधि: अङ्क-सारणी + १५° अंतर्वेशन; चिह्न मेषादि धन / तुलादि ऋण
