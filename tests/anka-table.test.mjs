@@ -87,8 +87,22 @@ test('मान्य चरण (१५°, १०°, ५°) सही संख�
 });
 
 // --- ०°–१८०° वाली शीघ्र-सारणियाँ (पुस्तक पृ.50) ---
-test('शनि की शीघ्र-सारणी जैसी छपी है: ०, १५, २८, ३९, ४८, ५४, ५७, ५३, ४५, ३३, १८, ०', () => {
-  assert.deepEqual(SHIGHRA_ANKA.shani, [0, 15, 28, 39, 48, 54, 57, 53, 45, 33, 18, 0]);
+test('पाँचों शीघ्र-सारणियाँ पृ.50 के कोष्ठक से — १३ खाने, ०°–१८०°', () => {
+  for (const [p, t] of Object.entries(SHIGHRA_ANKA)) {
+    assert.equal(t.length, 13, p);
+    assert.equal(t[0], 0, `${p}: पहला ०`);
+    assert.equal(t[12], 0, `${p}: अंतिम ०`);
+    assert.ok(Math.max(...t) > 0, p);
+  }
+});
+
+test('सारणियों के शिखर पुस्तक जैसे: मङ्गल ४०.०°, बुध २१.२°, गुरु १०.८°, शुक्र ४८.३°, शनि ५.७°', () => {
+  const peak = p => Math.max(...SHIGHRA_ANKA[p]) / 10;
+  assert.equal(peak('mangala'), 40.0);
+  assert.equal(peak('budha'), 21.2);
+  assert.equal(peak('guru'), 10.8);
+  assert.equal(peak('shukra'), 48.3);
+  assert.equal(peak('shani'), 5.7);
 });
 
 test('१८०° सारणी: केन्द्र ०° पर ०, बीच (९०°) पर अधिकतम, १८०° पर फिर ०', () => {
@@ -96,8 +110,8 @@ test('१८०° सारणी: केन्द्र ०° पर ०, ब�
   assert.ok(Math.abs(phalaFromTable180(0, t).phala) < 1e-9);
   assert.ok(Math.abs(phalaFromTable180(180, t).phala) < 1e-9);   // -० आ सकता है, इसलिए परिमाण से जाँच
   // १२ मानों की सारणी → चरण १८०/११ = १६.३६°; छठा खाना (९८.१८°) पर ५७ अङ्क = ५.७°
-  const mid = phalaFromTable180((180 * 6) / 11, t);
-  assert.ok(Math.abs(mid.phala - 5.7) < 0.01, String(mid.phala));
+  const mid = phalaFromTable180(90, t);          // १३ खाने → चरण १५°, ९०° = छठा खाना
+  assert.ok(Math.abs(mid.phala - 5.7) < 1e-9, String(mid.phala));
 });
 
 test('१८०° सारणी: १८०° के पार केन्द्र उलटकर वही फल देता है, पर चिह्न ऋण', () => {

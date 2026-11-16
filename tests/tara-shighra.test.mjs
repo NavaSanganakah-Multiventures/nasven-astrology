@@ -1,0 +1,35 @@
+// ताराओं का शीघ्रफल — पुस्तक की सारणी व विधि (आकाश से तुलना नहीं, किताब के आधार पर)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { taraShighraPhala, SHIGHRA_TABLES } from '../src/madhyamadhikara/tara-shighra.mjs';
+import { SHIGHRA_ANKA } from '../src/madhyamadhikara/anka-table.mjs';
+
+test('पाँचों तारे जुड़े हैं', () => {
+  assert.deepEqual(SHIGHRA_TABLES.sort(), ['budha', 'guru', 'mangala', 'shani', 'shukra']);
+});
+
+test('केन्द्र ०° और १८०° पर शीघ्रफल ० (सारणी के सिरे)', () => {
+  for (const p of SHIGHRA_TABLES) {
+    assert.ok(Math.abs(taraShighraPhala(p, 0).phala) < 1e-9, p);
+    assert.ok(Math.abs(taraShighraPhala(p, 180).phala) < 1e-9, p);
+  }
+});
+
+test('सारणी का शिखर (किसी भी केन्द्र पर) पुस्तक जैसा मिलता है', () => {
+  // शिखर ९०° पर नहीं है — बुध का शिखर १०५°–१२०° के बीच है, इसलिए पूरे ०°–१८०° पर खोजते हैं
+  const peak = p => Math.max(...SHIGHRA_ANKA[p]) / 10;
+  for (const p of SHIGHRA_TABLES) {
+    let best = 0;
+    for (let k = 0; k <= 180; k += 1) best = Math.max(best, taraShighraPhala(p, k).phalaMagnitude);
+    assert.ok(Math.abs(best - peak(p)) < 1e-6, `${p}: ${best.toFixed(2)} vs ${peak(p)}`);
+  }
+});
+
+test('चिह्न: मेषादि (०–१८०°) धन, तुलादि (१८०–३६०°) ऋण', () => {
+  assert.ok(taraShighraPhala('mangala', 45).phala > 0);
+  assert.ok(taraShighraPhala('mangala', 315).phala < 0);
+});
+
+test('सुरक्षा — अज्ञात ग्रह पर स्पष्ट त्रुटि', () => {
+  assert.throws(() => taraShighraPhala('rahu', 45), /अज्ञात ग्रह/);
+});
