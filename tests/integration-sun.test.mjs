@@ -27,9 +27,9 @@ test('मध्यम सूर्य — आधुनिक मध्यम स
   assert.ok(Math.abs(r.deg - ENGINE_MEAN_SUN) < 0.1, `${r.deg.toFixed(3)} vs ${ENGINE_MEAN_SUN}`);
 });
 
-test('स्पष्ट सूर्य (मन्दफल सहित) — आधुनिक स्पष्ट से १.५° के भीतर', () => {
+test('स्पष्ट सूर्य (मन्दफल सहित) — पुस्तक के ७८° मन्दोच्च के साथ, आधुनिक से ३° के भीतर', () => {
   const mean = madhyamaByEpoch('surya', SUNRISE, 'modern').deg;
   const sph = sphutaRavi(mean).totalDeg % 360;
   let d = Math.abs(sph - ENGINE_TRUE_SUN); if (d > 180) d = 360 - d;
-  assert.ok(d < 1.5, `अंतर ${d.toFixed(3)}°`);
+  assert.ok(d < 3, `अंतर ${d.toFixed(3)}°`);
 });

@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mandaKendra, bhujamsha, mandaPhala, sphutaRavi, MANDOCCA_RAVI_DEG } from '../src/sphutadhikara/manda.mjs';
 
-test('पृ.53 — सूर्य का मन्दोच्च २१८° है', () => {
-  assert.equal(MANDOCCA_RAVI_DEG, 218);
+test('पृ.53 — सूर्य का मन्दोच्च ७८° है', () => {
+  assert.equal(MANDOCCA_RAVI_DEG, 78);
 });
 
 test('पृ.53 — मन्दकेन्द्र = मध्यम − मन्दोच्च (0–360 में)', () => {
-  assert.equal(mandaKendra(300).kendra, 82);          // ३०० − २१८
-  assert.equal(mandaKendra(100).kendra, 242);         // १०० − २१८ = −११८ → २४२
-  assert.equal(mandaKendra(218).kendra, 0);
+  assert.equal(mandaKendra(300).kendra, 222);         // ३०० − ७८
+  assert.equal(mandaKendra(100).kendra, 22);          // १०० − ७८
+  assert.equal(mandaKendra(78).kendra, 0);
 });
 
 test('पृ.53 — भुजांश ०–९० में, और मेषादि धन / तुलादि ऋण', () => {
@@ -43,10 +43,10 @@ test('मन्दफल शून्य पर शून्य, और बढ�
 });
 
 test('स्पष्ट रवि = मध्यम + चिह्न-सहित मन्दफल', () => {
-  const r = sphutaRavi(300);          // केन्द्र ८२ → भुज ८२, धन
-  assert.ok(r.totalDeg > 300);
-  const q = sphutaRavi(100);          // केन्द्र २४२ → भुज ६२, ऋण
-  assert.ok(q.totalDeg < 100);
+  const r = sphutaRavi(100);          // केन्द्र २२ → भुज २२, मेषादि → धन
+  assert.ok(r.totalDeg > 100, String(r.totalDeg));
+  const q = sphutaRavi(300);          // केन्द्र २२२ → भुज ४२, तुलादि → ऋण
+  assert.ok(q.totalDeg < 300, String(q.totalDeg));
 });
 
 test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
