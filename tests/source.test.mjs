@@ -17,5 +17,5 @@ test('दोनों स्रोत स्वीकार, अज्ञात 
 test('हर स्थिरांक का स्रोत दर्ज है, और पुस्तक-मान न होने पर requireBook त्रुटि देता है', () => {
   for (const name of Object.keys(CONSTANT_SOURCES)) assert.ok(sourceOf(name));
   assert.throws(() => requireBook('ayanamsha'), /पुस्तक-मान उपलब्ध नहीं/);
-  assert.ok(requireBook('kshepaka').includes('पृ.20'));
+  assert.ok(requireBook('kshepaka').includes('पृ.22'), requireBook('kshepaka'));
 });
