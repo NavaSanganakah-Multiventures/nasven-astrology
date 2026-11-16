@@ -79,3 +79,41 @@ export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg
   return { totalDeg: total, reducedDeg: reduced, dms: degreesToDms(reduced), rashi: rashiOf(reduced),
            dhruvaChakraDeg: dc.reducedDeg, kshepakaDeg: ks };
 }
+
+// ---------------------------------------------------------------------------
+// बुध व शुक्र के ध्रुव पर **संस्कार** — Director से पुष्ट (2026-11-16)
+//
+// Director: "बुध व शुक्र सूर्य और पृथ्वी के मध्य होते हैं, इसलिए इनका सीधा केन्द्र दिया हुआ है…
+//   बुध क्षेत्र-ध्रुव ०४।०३।२७ में **+०।४ कला-विकला** का संस्कार किया गया है,
+//   शुक्र क्षेत्र-ध्रुव ०१।१४।०२ में **−२।० कला-विकला** का संस्कार किया गया है।"
+//
+// और क्रम (Director की पुष्टि): संस्कार **पहले** — यानी दिए हुए ध्रुव में ही जुड़ता है, चक्र से गुणा
+// करने से **पहले**। इसलिए:  (ध्रुव + संस्कार) × चक्र
+// ---------------------------------------------------------------------------
+export const DHRUVA_SANSKARA = {
+  budhaKendra:  { kala: 0,  vikala: 4 },    // +० कला ४ विकला
+  shukraKendra: { kala: -2, vikala: 0 },    // −२ कला ० विकला
+};
+
+/**
+ * संस्कार सहित ध्रुव — बुध व शुक्र पर लागू, बाकी पर जैसा है वैसा।
+ * @param {string} planet
+ */
+export function dhruvaSanskarita(planet) {
+  const base = dhruva(planet);
+  const sk = DHRUVA_SANSKARA[planet];
+  if (!sk) return { ...base, sanskara: null };
+  const deg = dmsToDegrees(base.rashi, base.amsha, base.kala, base.vikala)
+            + sk.kala / 60 + sk.vikala / 3600;
+  const d = degreesToDms(deg);
+  return { rashi: d.rashi, amsha: d.amsha, kala: d.kala, vikala: d.vikala, sanskara: sk };
+}
+
+/**
+ * संस्कार सहित ध्रुव × चक्र — संस्कार **पहले**, गुणा बाद में (Director की पुष्टि)।
+ */
+export function dhruvaSanskaritaTimesChakra(planet, chakra) {
+  const d = dhruvaSanskarita(planet);
+  const deg = dmsToDegrees(d.rashi, d.amsha, d.kala, d.vikala) * chakra;
+  return { dhruva: d, productDeg: deg, reducedDeg: normalizeDegrees(deg) };
+}

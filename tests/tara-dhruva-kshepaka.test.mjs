@@ -1,7 +1,7 @@
 // पाँच ताराओं के ध्रुव व क्षेपक — Director से पुष्ट अंकों के साथ मिलान
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dhruva } from '../src/madhyamadhikara/dhruva.mjs';
+import { dhruva, dhruvaSanskarita, dhruvaSanskaritaTimesChakra, DHRUVA_SANSKARA } from '../src/madhyamadhikara/dhruva.mjs';
 import { kshepakaFrom } from '../src/madhyamadhikara/kshepaka.mjs';
 
 const KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
@@ -25,4 +25,32 @@ test('बुध व शुक्र के क्षेपक दो सार�
   // Director के अंक आधुनिक १८४७ सारणी से मिलते हैं
   assert.equal(modernBudha.rashi, 8);
   assert.equal(shlokaBudha.rashi, 4);
+});
+
+// --- संस्कार पहले, चक्र से गुणा बाद में (Director की पुष्टि) ---
+test('बुध ध्रुव ४।३।२७ में +० कला ४ विकला → ४।३।२७।४', () => {
+  assert.deepEqual(DHRUVA_SANSKARA.budhaKendra, { kala: 0, vikala: 4 });
+  const d = dhruvaSanskarita('budhaKendra');
+  assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [4, 3, 27, 4]);
+});
+
+test('शुक्र ध्रुव १।१४।२ में −२ कला → १।१४।०', () => {
+  assert.deepEqual(DHRUVA_SANSKARA.shukraKendra, { kala: -2, vikala: 0 });
+  const d = dhruvaSanskarita('shukraKendra');
+  assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [1, 14, 0, 0]);
+});
+
+test('संस्कार गुणा से पहले लगता है — (ध्रुव + संस्कार) × चक्र, ध्रुव × चक्र + संस्कार नहीं', () => {
+  const withSanskarFirst = dhruvaSanskaritaTimesChakra('shukraKendra', 8);
+  const base = dhruva('shukraKendra');
+  const baseDeg = (base.rashi * 30 + base.amsha + base.kala / 60 + base.vikala / 3600) * 8;
+  // अंतर = संस्कार × चक्र = (−२ कला) × ८ = −१६ कला
+  const diff = withSanskarFirst.productDeg - baseDeg;
+  assert.ok(Math.abs(diff - (-2 / 60) * 8) < 1e-9, String(diff * 60));
+});
+
+test('बाकी ग्रहों पर कोई संस्कार नहीं', () => {
+  const d = dhruvaSanskarita('guru');
+  assert.equal(d.sanskara, null);
+  assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [0, 26, 18, 0]);
 });
