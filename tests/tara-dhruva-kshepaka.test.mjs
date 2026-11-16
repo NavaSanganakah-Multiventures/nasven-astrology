@@ -1,7 +1,7 @@
 // पाँच ताराओं के ध्रुव व क्षेपक — Director से पुष्ट अंकों के साथ मिलान
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dhruva, dhruvaSanskarita, dhruvaSanskaritaTimesChakra, DHRUVA_SANSKARA, chakraFromAhargana, DAYS_PER_CHAKRA } from '../src/madhyamadhikara/dhruva.mjs';
+import { dhruva, dhruvaSanskarita, dhruvaSanskaritaTimesChakra, DHRUVA_SANSKARA, chakraFromAhargana, chakraFromShaka, DAYS_PER_CHAKRA, SHAKA_EPOCH } from '../src/madhyamadhikara/dhruva.mjs';
 import { kshepakaFrom } from '../src/madhyamadhikara/kshepaka.mjs';
 
 const KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
@@ -68,13 +68,24 @@ test('चक्र = floor(अहर्गण ÷ ४०१७.८५) — स्
   assert.equal(chakraFromAhargana(36161), 9);
 });
 
-test('⚠ पुस्तक के गुरु-उदाहरण का चक्र ८ इस नियम से नहीं बनता (खुला प्रश्न)', () => {
-  // पुस्तक: अहर्गण १५२१ पर चक्र ८ का प्रयोग
-  // नियम:   १५२१ ÷ ४०१७.८५ = ०.३८ → चक्र ०
-  // चक्र ८ के लिए अहर्गण ३२१४३–३६१६० चाहिए।
-  assert.equal(chakraFromAhargana(1521), 0);
-  assert.equal(chakraFromAhargana(32143), 8);
-  // यानी उदाहरण का "१५२१" शायद अहर्गण नहीं, या चक्र किसी और अहर्गण से आया — Director से पूछना बाकी
+test('✅ पुस्तक के गुरु-उदाहरण का चक्र ८ अब बनता है — शक १५२१ से (Director का नियम)', () => {
+  // Director: चक्र = ceil((शक − १४४२) ÷ ११)
+  // शक १५२१ → ७९ ÷ ११ = ७.१८ → ceil = ८ ✓ — पुस्तक के उदाहरण का चक्र
+  assert.equal(SHAKA_EPOCH, 1442);
+  assert.equal(chakraFromShaka(1521), 8);
+  // और यह अहर्गण-नियम से भी मेल खाता है: शक १५२१ का अहर्गण ≈ ३२,००० → चक्र ८
+  assert.equal(chakraFromAhargana(32458), 8);
+});
+
+test('चक्र की सीमाएँ — शक १४४२ पर ०, १४५३ पर १, १५३० पर ८', () => {
+  assert.equal(chakraFromShaka(1442), 0);
+  assert.equal(chakraFromShaka(1453), 1);
+  assert.equal(chakraFromShaka(1530), 8);
+});
+
+test('सुरक्षा — युग से पहले का शक अस्वीकार', () => {
+  assert.throws(() => chakraFromShaka(1440), /युग/);
+  assert.throws(() => chakraFromShaka(NaN), /अमान्य शक/);
 });
 
 test('सुरक्षा — अमान्य अहर्गण पर त्रुटि', () => {
