@@ -1,7 +1,7 @@
 // अङ्क-सारणी विधि — ग्रहलाघव 1925 पृ.51–52
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phalaFromAnkaTable, phalaFromTable } from '../src/madhyamadhikara/anka-table.mjs';
+import { phalaFromAnkaTable, phalaFromTable, phalaFromTable180, SHIGHRA_ANKA } from '../src/madhyamadhikara/anka-table.mjs';
 
 const MARS_MANDA = [0, 29, 57, 85, 109, 124, 130];   // पृ.52 — "यह भौमके मन्दांक हैं"
 
@@ -84,4 +84,40 @@ test('मान्य चरण (१५°, १०°, ५°) सही संख�
   assert.equal(90 / 10 + 1, 10);
   assert.equal(90 / 5 + 1, 19);
   assert.ok(Math.abs(phalaFromTable(45, new Array(19).fill(100), 5).phala - 10) < 1e-9);   // १००/१०
+});
+
+// --- ०°–१८०° वाली शीघ्र-सारणियाँ (पुस्तक पृ.50) ---
+test('पाँचों शीघ्र-सारणियाँ पृ.50 के कोष्ठक से — १३ खाने, ०°–१८०°', () => {
+  for (const [p, t] of Object.entries(SHIGHRA_ANKA)) {
+    assert.equal(t.length, 13, p);
+    assert.equal(t[0], 0, `${p}: पहला ०`);
+    assert.equal(t[12], 0, `${p}: अंतिम ०`);
+    assert.ok(Math.max(...t) > 0, p);
+  }
+});
+
+test('सारणियों के शिखर पुस्तक जैसे: मङ्गल ४०.०°, बुध २१.२°, गुरु १०.८°, शुक्र ४८.३°, शनि ५.७°', () => {
+  const peak = p => Math.max(...SHIGHRA_ANKA[p]) / 10;
+  assert.equal(peak('mangala'), 40.0);
+  assert.equal(peak('budha'), 21.2);
+  assert.equal(peak('guru'), 10.8);
+  assert.equal(peak('shukra'), 48.3);
+  assert.equal(peak('shani'), 5.7);
+});
+
+test('१८०° सारणी: केन्द्र ०° पर ०, बीच (९०°) पर अधिकतम, १८०° पर फिर ०', () => {
+  const t = SHIGHRA_ANKA.shani;
+  assert.ok(Math.abs(phalaFromTable180(0, t).phala) < 1e-9);
+  assert.ok(Math.abs(phalaFromTable180(180, t).phala) < 1e-9);   // -० आ सकता है, इसलिए परिमाण से जाँच
+  // १२ मानों की सारणी → चरण १८०/११ = १६.३६°; छठा खाना (९८.१८°) पर ५७ अङ्क = ५.७°
+  const mid = phalaFromTable180(90, t);          // १३ खाने → चरण १५°, ९०° = छठा खाना
+  assert.ok(Math.abs(mid.phala - 5.7) < 1e-9, String(mid.phala));
+});
+
+test('१८०° सारणी: १८०° के पार केन्द्र उलटकर वही फल देता है, पर चिह्न ऋण', () => {
+  const t = SHIGHRA_ANKA.shani;
+  const a = phalaFromTable180(45, t), b = phalaFromTable180(315, t);
+  assert.ok(Math.abs(a.phala - b.phala) < 1e-9);
+  assert.equal(a.sign, 1);
+  assert.equal(b.sign, -1);
 });
