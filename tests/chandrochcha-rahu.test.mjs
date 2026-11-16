@@ -29,13 +29,18 @@ test('राहु — चक्र ० पर क्षेपक जुड़�
   }
 });
 
-test('राहु — क्षेपक स्थिर योग है, चक्र के साथ नहीं बढ़ता (दोष सुधारा)', () => {
-  const a = madhyamaRahu({ ahargana: 1000, chakra: 0 });
-  const b = madhyamaRahu({ ahargana: 1000, chakra: 46 });
-  // चक्र बदलने से परिणाम नहीं बदलना चाहिए — क्षेपक स्थिर है
-  assert.ok(Math.abs(a.totalDeg - b.totalDeg) < 1e-9, `${a.totalDeg} vs ${b.totalDeg}`);
-  // और परिणाम सदा ०–३६० में
-  assert.ok(a.totalDeg >= 0 && a.totalDeg < 360);
+test('राहु — नियम: (क्षेपक − ध्रुव×चक्र) में से yuti घटाओ (वक्री)', () => {
+  const r = madhyamaRahu({ ahargana: 303, chakra: 46 });
+  // ध्रुव ७।२।५० = २१२.८३३३ × ४६ → ७०.३३३३
+  assert.ok(Math.abs(r.dhruvaChakraDeg - 70.3333333) < 1e-6, String(r.dhruvaChakraDeg));
+  // क्षेपक २७.६३३३ − ७०.३३३३ = ३१७.३०
+  assert.ok(Math.abs(r.kshepakaMinusDhruva - 317.3) < 1e-6, String(r.kshepakaMinusDhruva));
+  // Director का वास्तविक राहु १०रा १अं १४क ≈ ३०१.२३ — हमारा ३०१.२४ (आधा कला के भीतर)
+  assert.ok(Math.abs(r.totalDeg - 301.234) < 0.02, String(r.totalDeg));
+  // केतु = राहु + १८०
+  assert.ok(Math.abs(((r.totalDeg + 180) % 360) - r.ketuDeg) < 1e-9);
+  // परिणाम सदा ०–३६० में
+  assert.ok(r.totalDeg >= 0 && r.totalDeg < 360);
 });
 
 test('सुरक्षा — अमान्य अहर्गण पर स्पष्ट त्रुटि', () => {
