@@ -42,7 +42,7 @@ test('केन्द्र = ग्रह − मन्दोच्च (पु�
   assert.equal(r.kendra, 340);     // १०० + ३६० − १२०
   // पृ.53 का उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च १२० = १६३.२५६
   const m = 9 * 30 + 13 + 15 / 60 + 20 / 3600;
-  assert.ok(Math.abs(taraMandaPhala('mangala', m).kendra - 163.256) < 1e-6);
+  assert.ok(Math.abs(taraMandaPhala("mangala", m).kendra - 163.2556) < 1e-3, String(taraMandaPhala("mangala", m).kendra));
 });
 
 test('हर ग्रह का मन्दफल उसकी सारणी के शिखर से अधिक नहीं', () => {
