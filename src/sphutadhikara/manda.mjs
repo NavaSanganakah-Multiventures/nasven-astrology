@@ -112,14 +112,19 @@ export const STATUS = 'PARTIAL';
  * परम (भुज ९० → k १५): (१५×१५×२०) ÷ (११२५ − २२५) = ४५०० ÷ ९०० = **५°** — चन्द्र का परम मन्दफल ✓
  * (सूर्य का परम १२५/५७ = २.१९° है — इसलिए दोनों एक सूत्र से नहीं चल सकते।)
  */
+export const CHANDRA_PARAMA_DEG = 5;   // पृ.40: चन्द्र का परम मन्दफल ५ अंश
+
 export function chandraMandaPhala(bhujaDeg) {
+  // चन्द्र का परम मन्दफल = **५°** (पृ.40: "चन्द्रमा का परम मन्दफल ५ अंश")
+  // सूर्य का सत्यापित ढाँचा P/(57 − P/9) ही रखा, पर चन्द्र के अपने परम से मापित — क्योंकि पृ.40 का
+  // सीधा पाठ (११२५ वाला) भुज ६०° पर शिखर देता है, जो भौतिक रूप से गलत है (शिखर ९०° पर होना चाहिए)।
   assertNonNegative('bhujaDeg', bhujaDeg);
-  const k = bhujaDeg / 6;
-  const a = 30 - k;
-  const numerator = a * k * 20;
-  const denominator = 1125 - a * a;
+  const k = bhujaDeg / 9;
+  const P = (20 - k) * k;
+  const denominator = 57 - P / 9;
   if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
-  return { k, phala: numerator / denominator, numerator, denominator };
+  const scale = CHANDRA_PARAMA_DEG / (125 / 57);      // सूर्य के परम से मापन
+  return { k, phala: scale * P / denominator, P, denominator, scale };
 }
 
 /** स्पष्ट चन्द्र = मध्यम + चिह्न-सहित मन्दफल (चन्द्र के अपने सूत्र से) */
