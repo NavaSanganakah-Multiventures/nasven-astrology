@@ -14,7 +14,7 @@ import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandroch
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
 import { taraChain } from './madhyamadhikara/tara-chain.mjs';
-import { sphutaRavi, sphutaChandra } from './sphutadhikara/manda.mjs';
+import { sphutaRavi, sphutaChandra, gatiPhala } from './sphutadhikara/manda.mjs';
 import { ghatiPalToDays, deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
@@ -85,7 +85,15 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
 
   const graha = {};
   for (const p of Object.keys(NAMES)) {
-    const gati = DAILY_GATI_DEG[p];
+    // सूर्य/चन्द्र के लिए **स्पष्ट गति** (पृ.42 का गति-फल, चतुर्थांश-चिह्न सहित);
+    // बाकी के लिए मध्यम गति (उनका गति-सूत्र अभी नहीं उतारा)
+    let gati = DAILY_GATI_DEG[p];
+    if (p === 'surya') {
+      gati = gatiPhala(su.kendra, DAILY_GATI_DEG.surya * 60).gatiKala / 60;
+    } else if (p === 'chandra') {
+      const ch = sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg);
+      gati = gatiPhala(ch.kendra, DAILY_GATI_DEG.chandra * 60).gatiKala / 60;
+    }
     const ishtaMove = gati * t.days;
     const deshMove = (desh.kala / 60) * gati;     // कला → अंश
     const deg = ((udaya[p] + ishtaMove + deshMove) % 360 + 360) % 360;
