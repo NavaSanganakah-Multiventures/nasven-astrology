@@ -42,7 +42,8 @@ export function taraMandaPhala(planet, spashtaDeg) {
   if (typeof spashtaDeg !== 'number' || !Number.isFinite(spashtaDeg)) {
     throw new Error(`अमान्य स्थिति: ${spashtaDeg}`);
   }
-  const kendra = normalizeDegrees(ochcha - spashtaDeg);   // मन्दोच्च − ग्रह (पुस्तक)
+  // **केन्द्र = ग्रह − मन्दोच्च** (पृ.38 पाठ, पृ.53 का हल किया उदाहरण: ९/१३/१५/२० − ४ राशि = ५/१३/१५/२०)
+  const kendra = normalizeDegrees(spashtaDeg - ochcha);
   const r = phalaFromAnkaTable(kendra, anka);
   const phala = r.phala * r.sign;
   return { kendra, bhuja: r.bhuja, phala, phalaMagnitude: Math.abs(phala), ochcha };
