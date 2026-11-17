@@ -27,7 +27,8 @@ test('इष्टकाल ० और उज्जैन अक्षांश 
   const a = saptaGraha({ ahargana: 303, chakra: 46, ghati: 0, pal: 0 });
   const b = saptaGraha({ ahargana: 303, chakra: 46, ghati: 13, pal: 44 });
   assert.ok(b.graha.chandra.deg !== a.graha.chandra.deg);
-  assert.ok(b.graha.chandra.ishtaMove > 2.9 && b.graha.chandra.ishtaMove < 3.1);
+  // चन्द्र अब **स्पष्ट गति** से चलता है (मध्यम ३.०२° नहीं) — सीमा चौड़ी रखी
+  assert.ok(b.graha.chandra.ishtaMove > 2.5 && b.graha.chandra.ishtaMove < 3.5, String(b.graha.chandra.ishtaMove));
 });
 
 test('दैनिक गतियाँ पुस्तक (पृ.18) के अनुसार', () => {
