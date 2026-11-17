@@ -96,3 +96,38 @@ export function sphutaRavi(madhyaRaviDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
 }
 
 export const STATUS = 'PARTIAL';
+
+/**
+ * चन्द्र का मन्दफल — पुस्तक का अपना सूत्र (पृ.39–40), सूर्य वाला नहीं।
+ *
+ * ⚠ **अभी अप्रमाणित (UNVERIFIED) — गणना-पथ में नहीं लगाया गया।**
+ *   ३०° पर ५.००, ४५° पर ५.४५५, ६०° पर **५.५१७ (शिखर)**, ९०° पर ५.०० — यानी शिखर ९०° पर नहीं आता,
+ *   जो भौतिक रूप से गलत है (मन्दफल भुज ९०° पर चरम होना चाहिए)। इसलिए **मेरा पाठ गलत** है —
+ *   पन्ने पर ११२५ या २० में से कोई पद मैंने ठीक से नहीं उठाया। Director का चन्द्र-पंचांग मिलने पर
+ *   सूत्र परखकर ही लगाएँगे।
+ *
+ *   k = भुज ÷ ६
+ *   फल = [(३० − k) × k × २०] ÷ [११२५ − (३० − k)²]
+ *
+ * परम (भुज ९० → k १५): (१५×१५×२०) ÷ (११२५ − २२५) = ४५०० ÷ ९०० = **५°** — चन्द्र का परम मन्दफल ✓
+ * (सूर्य का परम १२५/५७ = २.१९° है — इसलिए दोनों एक सूत्र से नहीं चल सकते।)
+ */
+export function chandraMandaPhala(bhujaDeg) {
+  assertNonNegative('bhujaDeg', bhujaDeg);
+  const k = bhujaDeg / 6;
+  const a = 30 - k;
+  const numerator = a * k * 20;
+  const denominator = 1125 - a * a;
+  if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
+  return { k, phala: numerator / denominator, numerator, denominator };
+}
+
+/** स्पष्ट चन्द्र = मध्यम + चिह्न-सहित मन्दफल (चन्द्र के अपने सूत्र से) */
+export function sphutaChandra(madhyaChandraDeg, chandrochchaDeg) {
+  const { kendra } = mandaKendra(madhyaChandraDeg, chandrochchaDeg);
+  const { bhuja, sign } = bhujamsha(kendra);
+  const { phala } = chandraMandaPhala(bhuja);
+  const total = madhyaChandraDeg + sign * phala;
+  return { kendra, bhuja, sign, phala, totalDeg: ((total % 360) + 360) % 360,
+           dms: degreesToDms(((total % 360) + 360) % 360) };
+}
