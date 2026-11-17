@@ -45,7 +45,9 @@ export function taraMandaPhala(planet, spashtaDeg) {
   // **केन्द्र = ग्रह − मन्दोच्च** (पृ.38 पाठ, पृ.53 का हल किया उदाहरण: ९/१३/१५/२० − ४ राशि = ५/१३/१५/२०)
   const kendra = normalizeDegrees(spashtaDeg - ochcha);
   const r = phalaFromAnkaTable(kendra, anka);
-  const phala = r.phala * r.sign;
+  // चिह्न-परिपाठी: केन्द्र (ग्रह − मन्दोच्च) पहली छह राशि में → **ऋण**, आखिरी छह में → धन
+  // (सूर्य के पंचांग-मिलान से पुष्ट; देखें manda.mjs का वही नियम)
+  const phala = r.phala * -r.sign;
   return { kendra, bhuja: r.bhuja, phala, phalaMagnitude: Math.abs(phala), ochcha };
 }
 

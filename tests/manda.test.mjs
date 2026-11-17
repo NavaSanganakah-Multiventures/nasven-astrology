@@ -16,16 +16,16 @@ test('मन्दकेन्द्र = ग्रह − मन्दोच्
   assert.ok(Math.abs(mandaKendra(mean, 120).kendra - (5 * 30 + 13 + 15 / 60 + 20 / 3600)) < 1e-9);
 });
 
-test('पृ.53 — भुजांश ०–९० में, और मेषादि धन / तुलादि ऋण', () => {
+test('भुजांश ०–९० में, और चिह्न: पहली छह राशि में ऋण / आखिरी छह में धन (पंचांग-पुष्ट)', () => {
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
   near(bhujamsha(42.8378).bhuja, 42.8378);
-  assert.equal(bhujamsha(42.8378).sign, +1);
+  assert.equal(bhujamsha(42.8378).sign, -1);
   near(bhujamsha(137.1622).bhuja, 42.8378);
-  assert.equal(bhujamsha(137.1622).sign, +1);
+  assert.equal(bhujamsha(137.1622).sign, -1);
   near(bhujamsha(222.8378).bhuja, 42.8378);
-  assert.equal(bhujamsha(222.8378).sign, -1);
+  assert.equal(bhujamsha(222.8378).sign, +1);
   near(bhujamsha(317.1622).bhuja, 42.8378);
-  assert.equal(bhujamsha(317.1622).sign, -1);
+  assert.equal(bhujamsha(317.1622).sign, +1);
 });
 
 test('पृ.54 — भुजांश ९० पर मन्दफल लगभग परम १२५/५७ (≈२.१९३°)', () => {
@@ -46,12 +46,12 @@ test('मन्दफल शून्य पर शून्य, और बढ�
 });
 
 test('स्पष्ट रवि = मध्यम + चिह्न-सहित मन्दफल', () => {
-  // ग्रह मन्दोच्च से आगे (३००) → केन्द्र २२२ → भुज ४२, तुलादि → ऋण
+  // ग्रह ३०० → केन्द्र २२२ (आखिरी छह) → धन
   const r = sphutaRavi(300);
-  assert.ok(r.totalDeg < 300, String(r.totalDeg));
-  // ग्रह मन्दोच्च से आगे पर १८० से कम (१००) → केन्द्र २२ → भुज २२, मेषादि → धन
+  assert.ok(r.totalDeg > 300, String(r.totalDeg));
+  // ग्रह १०० → केन्द्र २२ (पहली छह) → ऋण
   const q = sphutaRavi(100);
-  assert.ok(q.totalDeg > 100, String(q.totalDeg));
+  assert.ok(q.totalDeg < 100, String(q.totalDeg));
 });
 
 test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
@@ -62,9 +62,9 @@ test('दिशा-रक्षक — केन्द्र सदा ग्र
   assert.equal(mandaKendra(300).kendra, 222);
   assert.equal(mandaKendra(50).kendra, 332);          // ५० + ३६० − ७८
   assert.equal(mandaKendra(78).kendra, 0);
-  assert.equal(bhujamsha(28).sign, +1);
-  assert.equal(bhujamsha(138).sign, +1);
-  assert.equal(bhujamsha(222).sign, -1);
+  assert.equal(bhujamsha(28).sign, -1);
+  assert.equal(bhujamsha(138).sign, -1);
+  assert.equal(bhujamsha(222).sign, +1);
 });
 
 test('धनात्मक विधि — ग्रह छोटा हो तो ग्रह में ३६० जोड़कर घटाओ (ऋण अंकगणित नहीं)', () => {
