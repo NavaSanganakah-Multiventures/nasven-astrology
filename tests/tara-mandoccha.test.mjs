@@ -29,12 +29,13 @@ test('मन्दांक सारणियाँ पृ.38 के कोष�
   assert.deepEqual(TARA_MANDA_ANKA.shani, [0, 19, 40, 60, 77, 89, 93]);
 });
 
-test('पृ.40 का पूरा उदाहरण: ९रा१३अं१५क२०वि से मन्दफल ३अं१३क३२वि (धन)', () => {
-  const spashta = 9 * 30 + 13 + 15 / 60 + 20 / 3600;      // ३१६.७४४°
+test('पृ.53 का उदाहरण: मध्यम ९रा१३अं१५क२०वि से मन्दफल का परिमाण ३अं१३क३२वि', () => {
+  const spashta = 9 * 30 + 13 + 15 / 60 + 20 / 3600;      // २८३.२५६°
   const r = taraMandaPhala('mangala', spashta);
   const book = 3 + 13 / 60 + 32 / 3600;                    // ३.२२६°
-  assert.ok(Math.abs(r.phala - book) < 0.005, `हमारा ${r.phala.toFixed(4)} vs पुस्तक ${book.toFixed(4)}`);
-  assert.ok(r.phala > 0, 'पुस्तक का फल धन है');
+  assert.ok(Math.abs(Math.abs(r.phala) - book) < 0.005, `हमारा ${r.phala.toFixed(4)} vs पुस्तक ${book.toFixed(4)}`);
+  // केन्द्र १६३.२५६ (पहली छह राशि) → फल ऋण (पंचांग-पुष्ट परिपाठी)
+  assert.ok(r.phala < 0);
 });
 
 test('केन्द्र = ग्रह − मन्दोच्च (पुस्तक: "शीघ्रफल दल स्पष्ट ग्रहमें घटा देय… वही मन्दकेन्द्र")', () => {
