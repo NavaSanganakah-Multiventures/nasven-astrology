@@ -7,10 +7,13 @@ test('पृ.53 — सूर्य का मन्दोच्च ७८° ह
   assert.equal(MANDOCCA_RAVI_DEG, 78);
 });
 
-test('मन्दकेन्द्र = मन्दोच्च − ग्रह (पुस्तक की परिपाठी, तारों जैसी)', () => {
-  assert.equal(mandaKendra(300).kendra, 138);         // ७८ − ३०० = −२२२ → १३८
-  assert.equal(mandaKendra(100).kendra, 338);         // ७८ − १०० = −२२ → ३३८
+test('मन्दकेन्द्र = ग्रह − मन्दोच्च (पृ.38 का पाठ, पृ.53 का उदाहरण)', () => {
+  assert.equal(mandaKendra(300).kendra, 222);         // ३०० − ७८
+  assert.equal(mandaKendra(100).kendra, 22);          // १०० − ७८
   assert.equal(mandaKendra(78).kendra, 0);
+  // पृ.53 का मंगल-उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च ४ राशि = ५/१३/१५/२०
+  const mean = 9 * 30 + 13 + 15 / 60 + 20 / 3600;
+  assert.ok(Math.abs(mandaKendra(mean, 120).kendra - (5 * 30 + 13 + 15 / 60 + 20 / 3600)) < 1e-9);
 });
 
 test('पृ.53 — भुजांश ०–९० में, और मेषादि धन / तुलादि ऋण', () => {
@@ -43,35 +46,30 @@ test('मन्दफल शून्य पर शून्य, और बढ�
 });
 
 test('स्पष्ट रवि = मध्यम + चिह्न-सहित मन्दफल', () => {
-  // ग्रह मन्दोच्च से आगे (३०० > ७८) → केन्द्र १३८ → भुज ४२, मेषादि → धन
+  // ग्रह मन्दोच्च से आगे (३००) → केन्द्र २२२ → भुज ४२, तुलादि → ऋण
   const r = sphutaRavi(300);
-  assert.ok(r.totalDeg > 300, String(r.totalDeg));
-  // ग्रह मन्दोच्च से पीछे (१००) → केन्द्र ३३८ → भुज २२, तुलादि → ऋण
+  assert.ok(r.totalDeg < 300, String(r.totalDeg));
+  // ग्रह मन्दोच्च से आगे पर १८० से कम (१००) → केन्द्र २२ → भुज २२, मेषादि → धन
   const q = sphutaRavi(100);
-  assert.ok(q.totalDeg < 100, String(q.totalDeg));
+  assert.ok(q.totalDeg > 100, String(q.totalDeg));
 });
 
 test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
   assert.fail('TODO');
 });
 
-test('दिशा-रक्षक — केन्द्र सदा मन्दोच्च − ग्रह (उलटा कभी नहीं)', () => {
-  // ग्रह ३००, मन्दोच्च ७८ → ७८ − ३०० = −२२२ → १३८ (उलटी दिशा में २२२ होता, जो गलत है)
-  assert.equal(mandaKendra(300).kendra, 138);
-  // ग्रह मन्दोच्च से पीछे (५०) → ७८ − ५० = २८
-  assert.equal(mandaKendra(50).kendra, 28);
-  // मन्दोच्च पर ही → ०
+test('दिशा-रक्षक — केन्द्र सदा ग्रह − मन्दोच्च (पृ.38)', () => {
+  assert.equal(mandaKendra(300).kendra, 222);
+  assert.equal(mandaKendra(50).kendra, 332);          // ५० + ३६० − ७८
   assert.equal(mandaKendra(78).kendra, 0);
-  // चिह्न: केन्द्र ०–१८० में धन, १८०–३६० में ऋण
   assert.equal(bhujamsha(28).sign, +1);
   assert.equal(bhujamsha(138).sign, +1);
   assert.equal(bhujamsha(222).sign, -1);
 });
 
-test('धनात्मक विधि — ग्रह बड़ा हो तो मन्दोच्च में ३६० जोड़कर घटाओ (ऋण अंकगणित नहीं)', () => {
-  // Director: "360 डिग्री 78 में जोड़ देंगे… गणित की क्रिया माइनस में नहीं जाती"
-  assert.equal(mandaKendra(300, 78).kendra, (78 + 360) - 300);   // १३८
-  assert.equal(mandaKendra(50, 78).kendra, 78 - 50);              // २८
+test('धनात्मक विधि — ग्रह छोटा हो तो ग्रह में ३६० जोड़कर घटाओ (ऋण अंकगणित नहीं)', () => {
+  assert.equal(mandaKendra(300, 78).kendra, 300 - 78);            // २२२
+  assert.equal(mandaKendra(50, 78).kendra, (50 + 360) - 78);      // ३३२
   assert.equal(mandaKendra(78, 78).kendra, 0);
   // हर स्थिति में ०–३६० में, और कभी ऋणात्मक नहीं
   for (let m = 0; m < 360; m += 7) {

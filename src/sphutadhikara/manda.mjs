@@ -43,13 +43,14 @@ export const MANDOCCA_RAVI_DEG = 78;
 export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
   assertNonNegative('madhyaDeg', madhyaDeg);
   assertNonNegative('mandoccaDeg', mandoccaDeg);
-  // Director की विधि (2026-11-16): **ऋण अंकगणित में मत जाओ।** यदि ग्रह मन्दोच्च से बड़ा है तो
-  // मन्दोच्च में ३६० जोड़कर घटाओ — परिणाम वही, पर गणित सदा धनात्मक रहता है और समझने में आसान।
-  //   मन्दोच्च ७८, ग्रह ३००  →  (७८ + ३६०) − ३०० = १३८
-  //   मन्दोच्च ७८, ग्रह ५०   →  ७८ − ५० = २८
-  const kendra = madhyaDeg > mandoccaDeg
-    ? (mandoccaDeg + 360) - madhyaDeg
-    : mandoccaDeg - madhyaDeg;
+  // **केन्द्र = ग्रह − मन्दोच्च** (पृ.38 का छपा पाठ, और पृ.53 का हल किया उदाहरण)।
+  //   पृ.38: "…किसी ग्रह का मन्दोच्च ग्रहण करके … स्पष्ट ग्रह में से घटा देय, तब जो शेष रहे वह
+  //           उसी ग्रह का मन्दकेन्द्र होता है" — यानी ग्रह में से मन्दोच्च घटाओ।
+  //   पृ.53 का मंगल-उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च ४ राशि = **५/१३/१५/२०** ✓
+  // ऋण अंकगणित से बचने के लिए ग्रह छोटा हो तो ग्रह में ३६० जोड़कर घटाते हैं (परिणाम वही)।
+  const kendra = madhyaDeg >= mandoccaDeg
+    ? madhyaDeg - mandoccaDeg
+    : (madhyaDeg + 360) - mandoccaDeg;
   return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
 }
 
