@@ -14,7 +14,7 @@ import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandroch
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
 import { taraChain } from './madhyamadhikara/tara-chain.mjs';
-import { sphutaRavi, mandaKendra, bhujamsha, mandaPhala } from './sphutadhikara/manda.mjs';
+import { sphutaRavi, sphutaChandra } from './sphutadhikara/manda.mjs';
 import { ghatiPalToDays, deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
@@ -63,10 +63,8 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   const moMean = madhyamaFromParts({ aharganaBornDeg: mc.totalDeg % 360, planet: 'chandra', chakra, source: src });
   const cu = madhyamaChandraUchcha(ahargana);
   const cuMean = madhyamaFromParts({ aharganaBornDeg: cu.totalDeg % 360, planet: 'chandraUchcha', chakra, source: src });
-  const mk = mandaKendra(moMean.reducedDeg, cuMean.reducedDeg);
-  const mb = bhujamsha(mk.kendra);
-  const mp = mandaPhala(mb.bhuja);
-  const moonSph = ((moMean.reducedDeg + mb.sign * mp.phala) % 360 + 360) % 360;
+  // चन्द्र का अपना मन्दफल (परम ५°) — सूर्य वाला आयाम नहीं
+  const moonSph = sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg).totalDeg;
 
   const rahuMean = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
   const udaya = { surya: su.totalDeg, chandra: moonSph,
