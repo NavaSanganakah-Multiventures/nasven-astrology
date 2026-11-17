@@ -131,3 +131,47 @@ export function sphutaChandra(madhyaChandraDeg, chandrochchaDeg) {
   return { kendra, bhuja, sign, phala, totalDeg: ((total % 360) + 360) % 360,
            dms: degreesToDms(((total % 360) + 360) % 360) };
 }
+
+/**
+ * गति-फल — दैनिक स्पष्ट गति का सुधार (पृ.42), **चतुर्थांश से चिह्न सहित**।
+ *
+ *   कोटि = ९० − भुज ;  फल (कला) = [(११ − कोटि/२०) × (कोटि/२०)] ÷ १३
+ *   चिह्न: केन्द्र ०–१८० (अपोजी की ओर) → **ऋण** (धीमा); १८०–३६० (पर्यन्त की ओर) → **धन** (तेज़)
+ *
+ * जाँच: केन्द्र ० → ५६.८८ (सबसे धीमा) · ९० → ५९.१३ (मध्यम) · १८० → ६१.३८ (सबसे तेज़) · २७० → ५९.१३
+ * (Director ने पकड़ा था कि १८०° पर सबसे तेज़ होनी चाहिए — पहले चिह्न छूट गया था।)
+ */
+export function gatiPhala(kendraDeg, meanGatiKala) {
+  assertNonNegative('kendraDeg', kendraDeg);
+  if (typeof meanGatiKala !== 'number' || !Number.isFinite(meanGatiKala)) {
+    throw new Error(`अमान्य मध्यम गति: ${meanGatiKala}`);
+  }
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const bhuja = k <= 90 ? k : k <= 180 ? 180 - k : k <= 270 ? k - 180 : 360 - k;
+  const koti = 90 - bhuja;
+  const magnitude = ((11 - koti / 20) * (koti / 20)) / 13;   // कला में
+  const sign = k < 180 ? -1 : +1;
+  return { bhuja, koti, magnitude, sign, gatiKala: meanGatiKala + sign * magnitude };
+}
+
+/**
+ * चर संस्कार — लंकोदयकालिक स्पष्ट सूर्य को **स्वदेशोदयकालिक** बनाना (पृ.45)।
+ *
+ *   चर-फल (विकला) = (सूर्य का अंश) × चरखंड (विकला) ÷ ३०
+ *   चिह्न: मन्द जैसा ही — केन्द्र ०–१८० → ऋण, १८०–३६० → धन
+ *
+ * पुस्तक का उदाहरण (पृ.45): २३°५४'१०" × ४६ ÷ ३० = **३६ विकला** ✓
+ * और: स्पष्ट सूर्य १।५।४४।१० → १।५।४२।३७ (१'३३" = ९३ विकला **घटाया**) ✓
+ */
+export function charaSamskara(sphutaSuryaDeg, charaKhandaVikala, kendraDeg) {
+  for (const [nm, v] of Object.entries({ sphutaSuryaDeg, charaKhandaVikala, kendraDeg })) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${nm} अमान्य: ${v}`);
+  }
+  const amsha = ((sphutaSuryaDeg % 360) + 360) % 360 % 30;      // राशि के भीतर अंश
+  const magnitude = (amsha * charaKhandaVikala) / 30;            // विकला
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const sign = k < 180 ? -1 : +1;
+  const phalaDeg = sign * magnitude / 3600;
+  return { amsha, magnitudeVikala: magnitude, sign,
+           deg: ((sphutaSuryaDeg + phalaDeg) % 360 + 360) % 360, phalaDeg };
+}
