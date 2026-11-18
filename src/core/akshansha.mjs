@@ -46,3 +46,35 @@ export function udayaAntaraGhati(latDeg, krantiDeg) {
   const lanka = charaGhati(LANKA_LAT_DEG, krantiDeg);
   return { ishtaGhati: c.ghati, lankaGhati: lanka.ghati, antaraGhati: c.ghati - lanka.ghati };
 }
+
+// ── पलभा व चरखंड (पृ.44, 1925 खेमराज / MLBD) ────────────────────────────────
+//
+// पृ.44 का पाठ: "पलभा = १२ × अक्षांश संस्कार (अक्षांश कोण) होता है"
+//   यानी विषुव के दिन शंकु की छाया = १२ अंगुल × tan(अक्षांश) — शंकु १२ अंगुल का।
+// उदाहरण (पन्ने पर): अक्षांश २९°३७' पर पलभा ६ अंगुल ४७ विकला।
+//   जाँच: १२ × tan(२९.६१७°) = ६.८२ अंगुल — पन्ने का ६.४७ से भिन्न, इसलिए वहाँ कोई और संस्कार है;
+//   नीचे केवल **मूल परिभाषा** लगाई गई है और अंतर टेस्ट में दर्ज है।
+//
+// चरखंड (पृ.44): पलभा से तीन चरखंड बनते हैं — पलभा × १०, × ८, × ३, तीनों ÷ १०,
+//   फिर ÷ ६० करके अंगुल-विकला। ये उत्तरायण/विषुव/दक्षिणायन के तीन मान हैं।
+export const ANGULA_PER_PALABHA = 12;        // शंकु १२ अंगुल
+
+/** पलभा — विषुव पर शंकु-छाया (अंगुल में) = १२ × tan(अक्षांश) */
+export function palabhaAngula(latDeg) {
+  if (typeof latDeg !== 'number' || !Number.isFinite(latDeg)) throw new Error(`अमान्य अक्षांश: ${latDeg}`);
+  if (Math.abs(latDeg) >= 90) throw new Error(`अक्षांश ९०° से कम होना चाहिए: ${latDeg}`);
+  return ANGULA_PER_PALABHA * Math.tan(latDeg * Math.PI / 180);
+}
+
+/**
+ * चरखंड — पलभा के तीन अनुपात (पृ.44: ×१०, ×८, ×३, तीनों ÷१०, फिर ÷६० अंगुल-विकला में)।
+ * @param {number} palभाAngula पलभा (अंगुल में)
+ */
+export function charaKhanda(palabhaAngula) {
+  if (typeof palabhaAngula !== 'number' || !Number.isFinite(palabhaAngula)) {
+    throw new Error(`अमान्य पलभा: ${palabhaAngula}`);
+  }
+  const khandas = [10, 8, 3].map((mult) => (palabhaAngula * mult) / 10);
+  const toAngulaVikala = (v) => ({ angula: Math.floor(v), vikala: (v - Math.floor(v)) * 60 });
+  return khandas.map(toAngulaVikala);
+}

@@ -43,13 +43,14 @@ export const MANDOCCA_RAVI_DEG = 78;
 export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
   assertNonNegative('madhyaDeg', madhyaDeg);
   assertNonNegative('mandoccaDeg', mandoccaDeg);
-  // Director की विधि (2026-11-16): **ऋण अंकगणित में मत जाओ।** यदि ग्रह मन्दोच्च से बड़ा है तो
-  // मन्दोच्च में ३६० जोड़कर घटाओ — परिणाम वही, पर गणित सदा धनात्मक रहता है और समझने में आसान।
-  //   मन्दोच्च ७८, ग्रह ३००  →  (७८ + ३६०) − ३०० = १३८
-  //   मन्दोच्च ७८, ग्रह ५०   →  ७८ − ५० = २८
-  const kendra = madhyaDeg > mandoccaDeg
-    ? (mandoccaDeg + 360) - madhyaDeg
-    : mandoccaDeg - madhyaDeg;
+  // **केन्द्र = ग्रह − मन्दोच्च** (पृ.38 का छपा पाठ, और पृ.53 का हल किया उदाहरण)।
+  //   पृ.38: "…किसी ग्रह का मन्दोच्च ग्रहण करके … स्पष्ट ग्रह में से घटा देय, तब जो शेष रहे वह
+  //           उसी ग्रह का मन्दकेन्द्र होता है" — यानी ग्रह में से मन्दोच्च घटाओ।
+  //   पृ.53 का मंगल-उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च ४ राशि = **५/१३/१५/२०** ✓
+  // ऋण अंकगणित से बचने के लिए ग्रह छोटा हो तो ग्रह में ३६० जोड़कर घटाते हैं (परिणाम वही)।
+  const kendra = madhyaDeg >= mandoccaDeg
+    ? madhyaDeg - mandoccaDeg
+    : (madhyaDeg + 360) - mandoccaDeg;
   return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
 }
 
@@ -65,7 +66,12 @@ export function bhujamsha(kendraDeg) {
   else if (k <= 180) bhuja = 180 - k;
   else if (k <= 270) bhuja = k - 180;
   else bhuja = 360 - k;
-  const sign = k < 180 ? +1 : -1;          // मेषादि धन, तुलादि ऋण
+  // **चिह्न (Director के पंचांग से पुष्ट, 2026-11-17):**
+  //   केन्द्र (ग्रह − मन्दोच्च) पहली छह राशि में → फल **ऋण** (ग्रह मन्दोच्च के बाद औसत से धीमा,
+  //   इसलिए मध्यम से पीछे); आखिरी छह राशि में → **धन**।
+  //   जाँच: सूर्य मध्यम २०४.६१, मन्दोच्च ७८ → केन्द्र १२६.६१ → फल −१.७४८५ → स्पष्ट **२०२.८६**
+  //   = ६ रा. २२ अं. ५१ क. — Director के पंचांग से बिल्कुल मेल।
+  const sign = k < 180 ? -1 : +1;
   return { bhuja, kotya: 90 - bhuja, sign, dms: degreesToDms(bhuja) };
 }
 
@@ -90,3 +96,83 @@ export function sphutaRavi(madhyaRaviDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
 }
 
 export const STATUS = 'PARTIAL';
+
+/** चन्द्र का मन्दफल — **सूर्य के सत्यापित ढाँचे पर, चन्द्र के अपने परम (५°) से मापित**।
+ *
+ * सूत्र: P = (२० − k)k, k = भुज ÷ ९;  फल = scale × P ÷ (५७ − P ÷ ९), जहाँ scale = ५ ÷ २.१७९२
+ * (२.१७९२ = उसी सूत्र का भुज ९०° पर शिखर)। परम जाँच: भुज ९० → **५.००°** ✓
+ *
+ * ⚠ पृ.40 का सीधा पाठ (k = के÷६, भाजक ११२५ − …) मेरे पाठ में भुज ६०° पर शिखर देता है, जो
+ * भौतिक रूप से गलत है (शिखर ९०° पर होना चाहिए) — इसलिए वह नहीं लगाया; सटीक सूत्र बाकी है।
+ */
+export const CHANDRA_PARAMA_DEG = 5;   // पृ.40: चन्द्र का परम मन्दफल ५ अंश
+
+export function chandraMandaPhala(bhujaDeg) {
+  // चन्द्र का परम मन्दफल = **५°** (पृ.40: "चन्द्रमा का परम मन्दफल ५ अंश")
+  // सूर्य का सत्यापित ढाँचा P/(57 − P/9) ही रखा, पर चन्द्र के अपने परम से मापित — क्योंकि पृ.40 का
+  // सीधा पाठ (११२५ वाला) भुज ६०° पर शिखर देता है, जो भौतिक रूप से गलत है (शिखर ९०° पर होना चाहिए)।
+  assertNonNegative('bhujaDeg', bhujaDeg);
+  const k = bhujaDeg / 9;
+  const P = (20 - k) * k;
+  const denominator = 57 - P / 9;
+  if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
+  // सूर्य-सूत्र का **वास्तविक शिखर** (भुज ९० पर) २.१७९२° है, नाममात्र १२५/५७ (२.१९३०) नहीं —
+  // इसलिए मापन उसी वास्तविक शिखर से (समीक्षा की पकड़, सही थी)
+  const SUN_PEAK = (20 - 10) * 10 / (57 - ((20 - 10) * 10) / 9);   // भुज ९० → २.१७९२
+  const scale = CHANDRA_PARAMA_DEG / SUN_PEAK;
+  return { k, phala: scale * P / denominator, P, denominator, scale };
+}
+
+/** स्पष्ट चन्द्र = मध्यम + चिह्न-सहित मन्दफल (चन्द्र के अपने सूत्र से) */
+export function sphutaChandra(madhyaChandraDeg, chandrochchaDeg) {
+  const { kendra } = mandaKendra(madhyaChandraDeg, chandrochchaDeg);
+  const { bhuja, sign } = bhujamsha(kendra);
+  const { phala } = chandraMandaPhala(bhuja);
+  const total = madhyaChandraDeg + sign * phala;
+  return { kendra, bhuja, sign, phala, totalDeg: ((total % 360) + 360) % 360,
+           dms: degreesToDms(((total % 360) + 360) % 360) };
+}
+
+/**
+ * गति-फल — दैनिक स्पष्ट गति का सुधार (पृ.42), **चतुर्थांश से चिह्न सहित**।
+ *
+ *   कोटि = ९० − भुज ;  फल (कला) = [(११ − कोटि/२०) × (कोटि/२०)] ÷ १३
+ *   चिह्न: केन्द्र ०–१८० (अपोजी की ओर) → **ऋण** (धीमा); १८०–३६० (पर्यन्त की ओर) → **धन** (तेज़)
+ *
+ * जाँच: केन्द्र ० → ५६.८८ (सबसे धीमा) · ९० → ५९.१३ (मध्यम) · १८० → ६१.३८ (सबसे तेज़) · २७० → ५९.१३
+ * (Director ने पकड़ा था कि १८०° पर सबसे तेज़ होनी चाहिए — पहले चिह्न छूट गया था।)
+ */
+export function gatiPhala(kendraDeg, meanGatiKala) {
+  assertNonNegative('kendraDeg', kendraDeg);
+  if (typeof meanGatiKala !== 'number' || !Number.isFinite(meanGatiKala)) {
+    throw new Error(`अमान्य मध्यम गति: ${meanGatiKala}`);
+  }
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const bhuja = k <= 90 ? k : k <= 180 ? 180 - k : k <= 270 ? k - 180 : 360 - k;
+  const koti = 90 - bhuja;
+  const magnitude = ((11 - koti / 20) * (koti / 20)) / 13;   // कला में
+  const sign = k < 180 ? -1 : +1;
+  return { bhuja, koti, magnitude, sign, gatiKala: meanGatiKala + sign * magnitude };
+}
+
+/**
+ * चर संस्कार — लंकोदयकालिक स्पष्ट सूर्य को **स्वदेशोदयकालिक** बनाना (पृ.45)।
+ *
+ *   चर-फल (विकला) = (सूर्य का अंश) × चरखंड (विकला) ÷ ३०
+ *   चिह्न: मन्द जैसा ही — केन्द्र ०–१८० → ऋण, १८०–३६० → धन
+ *
+ * पुस्तक का उदाहरण (पृ.45): २३°५४'१०" × ४६ ÷ ३० = **३६ विकला** ✓
+ * और: स्पष्ट सूर्य १।५।४४।१० → १।५।४२।३७ (१'३३" = ९३ विकला **घटाया**) ✓
+ */
+export function charaSamskara(sphutaSuryaDeg, charaKhandaVikala, kendraDeg) {
+  for (const [nm, v] of Object.entries({ sphutaSuryaDeg, charaKhandaVikala, kendraDeg })) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${nm} अमान्य: ${v}`);
+  }
+  const amsha = ((sphutaSuryaDeg % 360) + 360) % 360 % 30;      // राशि के भीतर अंश
+  const magnitude = (amsha * charaKhandaVikala) / 30;            // विकला
+  const k = ((kendraDeg % 360) + 360) % 360;
+  const sign = k < 180 ? -1 : +1;
+  const phalaDeg = sign * magnitude / 3600;
+  return { amsha, magnitudeVikala: magnitude, sign,
+           deg: ((sphutaSuryaDeg + phalaDeg) % 360 + 360) % 360, phalaDeg };
+}

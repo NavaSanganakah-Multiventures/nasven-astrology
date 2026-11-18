@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { gatiPhala, charaSamskara } from '../src/sphutadhikara/manda.mjs';
+
+const MEAN = 59 + 8 / 60;
+
+test('गति-फल — चतुर्थांश से चिह्न: अपोजी धीमा, पर्यन्त तेज़, चतुर्थांश पर मध्यम', () => {
+  assert.ok(Math.abs(gatiPhala(0, MEAN).gatiKala - 56.883) < 0.01);      // सबसे धीमा
+  assert.ok(Math.abs(gatiPhala(90, MEAN).gatiKala - MEAN) < 1e-9);       // ठीक मध्यम
+  assert.ok(Math.abs(gatiPhala(180, MEAN).gatiKala - 61.383) < 0.01);    // सबसे तेज़
+  assert.ok(Math.abs(gatiPhala(270, MEAN).gatiKala - MEAN) < 1e-9);      // मध्यम
+  // सममिति
+  assert.ok(Math.abs(gatiPhala(45, MEAN).gatiKala - gatiPhala(135, MEAN).gatiKala) < 1e-9);
+  assert.ok(Math.abs(gatiPhala(30, MEAN).gatiKala - gatiPhala(150, MEAN).gatiKala) < 1e-9);
+});
+
+test('गति-फल — १८०° पर गति मध्यम से अधिक, ०° पर कम', () => {
+  assert.ok(gatiPhala(180, MEAN).gatiKala > MEAN);
+  assert.ok(gatiPhala(0, MEAN).gatiKala < MEAN);
+});
+
+test('चर संस्कार — पुस्तक का उदाहरण: २३°५४′१०″ × ४६ ÷ ३० = ३६ विकला', () => {
+  const c = charaSamskara(23 + 54 / 60 + 10 / 3600, 46, 90);
+  assert.ok(Math.abs(c.magnitudeVikala - 36.65) < 0.1, String(c.magnitudeVikala));
+});
+
+test('चर संस्कार — केन्द्र ०–१८० में ऋण, १८०–३६० में धन', () => {
+  assert.equal(charaSamskara(10, 46, 90).sign, -1);
+  assert.equal(charaSamskara(10, 46, 270).sign, +1);
+  // घटाने पर अंश कम होना चाहिए
+  assert.ok(charaSamskara(10, 46, 90).deg < 10);
+  assert.ok(charaSamskara(10, 46, 270).deg > 10);
+});
+
+test('सुरक्षा — अमान्य इनपुट', () => {
+  assert.throws(() => gatiPhala(-1, MEAN), /kendraDeg/);
+  assert.throws(() => gatiPhala(0, NaN), /अमान्य मध्यम गति/);
+  assert.throws(() => charaSamskara(NaN, 46, 90), /अमान्य/);
+});

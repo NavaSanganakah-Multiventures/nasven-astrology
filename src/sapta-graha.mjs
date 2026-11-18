@@ -14,7 +14,7 @@ import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandroch
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
 import { taraChain } from './madhyamadhikara/tara-chain.mjs';
-import { sphutaRavi, mandaKendra, bhujamsha, mandaPhala } from './sphutadhikara/manda.mjs';
+import { sphutaRavi, sphutaChandra, gatiPhala } from './sphutadhikara/manda.mjs';
 import { ghatiPalToDays, deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
@@ -35,6 +35,41 @@ export const DAILY_GATI_DEG = {
 const DHRUVA_KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
 const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु',
                 shukra: 'शुक्र', shani: 'शनि', rahu: 'राहु', ketu: 'केतु' };
+
+
+/**
+ * किसी भी ग्रह की **स्पष्ट दैनिक गति** — अपनी ही कड़ी को अहर्गण N±०.५ पर चलाकर (संख्यात्मक)।
+ * पुस्तक ताराओं के लिए अलग गति-सूत्र नहीं देती, इसलिए यही सबसे साफ़ रास्ता है:
+ * जो कड़ी स्थिति देती है, उसी से गति निकलती है — कोई बाहरी अंक नहीं।
+ */
+function sphutaAt(planet, ahargana, chakra, src) {
+  const ms = madhyamaSuryaBudhaShukra(ahargana);
+  const suMean = madhyamaFromParts({ aharganaBornDeg: ms.totalDeg % 360, planet: 'surya', chakra, source: src });
+  if (planet === 'surya') return sphutaRavi(suMean.reducedDeg).totalDeg;
+  const mc = madhyamaChandra(ahargana);
+  const moMean = madhyamaFromParts({ aharganaBornDeg: mc.totalDeg % 360, planet: 'chandra', chakra, source: src });
+  const cu = madhyamaChandraUchcha(ahargana);
+  const cuMean = madhyamaFromParts({ aharganaBornDeg: cu.totalDeg % 360, planet: 'chandraUchcha', chakra, source: src });
+  if (planet === 'chandra') return sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg).totalDeg;
+  if (planet === 'rahu' || planet === 'ketu') {
+    // राहु पर मन्द/शीघ्र संस्कार **नहीं** लगता (पुस्तक) — इसलिए यहाँ मध्यम ही स्पष्ट है।
+    const r = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
+    return planet === 'rahu' ? r : (r + 180) % 360;
+  }
+  const r = taraMandaSphuta(planet, { ahargana, chakra, source: src });
+  return taraChain(planet, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src }).sphuta;
+}
+
+/** स्पष्ट गति (डिग्री/दिन) — N+०.५ और N−०.५ का अंतर */
+export function sphutaGatiNumerical(planet, { ahargana, chakra, source }) {
+  const src = assertSource(source);
+  const a = sphutaAt(planet, ahargana - 0.5, chakra, src);
+  const b = sphutaAt(planet, ahargana + 0.5, chakra, src);
+  let d = b - a;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
 
 /**
  * सातों पिंड — उदय (लंका) की स्पष्ट स्थिति, फिर इष्टकाल + अक्षांश + देशान्तर के साथ।
@@ -63,10 +98,9 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   const moMean = madhyamaFromParts({ aharganaBornDeg: mc.totalDeg % 360, planet: 'chandra', chakra, source: src });
   const cu = madhyamaChandraUchcha(ahargana);
   const cuMean = madhyamaFromParts({ aharganaBornDeg: cu.totalDeg % 360, planet: 'chandraUchcha', chakra, source: src });
-  const mk = mandaKendra(moMean.reducedDeg, cuMean.reducedDeg);
-  const mb = bhujamsha(mk.kendra);
-  const mp = mandaPhala(mb.bhuja);
-  const moonSph = ((moMean.reducedDeg + mb.sign * mp.phala) % 360 + 360) % 360;
+  // चन्द्र का अपना मन्दफल (परम ५°) — सूर्य वाला आयाम नहीं
+  const chandraSph = sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg);   // एक बार ही गिनें
+  const moonSph = chandraSph.totalDeg;
 
   const rahuMean = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
   const udaya = { surya: su.totalDeg, chandra: moonSph,
@@ -87,7 +121,10 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
 
   const graha = {};
   for (const p of Object.keys(NAMES)) {
-    const gati = DAILY_GATI_DEG[p];
+    // सूर्य/चन्द्र के लिए **स्पष्ट गति** (पृ.42 का गति-फल, चतुर्थांश-चिह्न सहित);
+    // बाकी के लिए मध्यम गति (उनका गति-सूत्र अभी नहीं उतारा)
+    // स्पष्ट दैनिक गति — संख्यात्मक रूप से, अपनी ही कड़ी से (सभी नौ पिंडों के लिए एक ही विधि)
+    const gati = sphutaGatiNumerical(p, { ahargana, chakra, source: src });
     const ishtaMove = gati * t.days;
     const deshMove = (desh.kala / 60) * gati;     // कला → अंश
     const deg = ((udaya[p] + ishtaMove + deshMove) % 360 + 360) % 360;
