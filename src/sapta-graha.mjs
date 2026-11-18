@@ -52,6 +52,7 @@ function sphutaAt(planet, ahargana, chakra, src) {
   const cuMean = madhyamaFromParts({ aharganaBornDeg: cu.totalDeg % 360, planet: 'chandraUchcha', chakra, source: src });
   if (planet === 'chandra') return sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg).totalDeg;
   if (planet === 'rahu' || planet === 'ketu') {
+    // राहु पर मन्द/शीघ्र संस्कार **नहीं** लगता (पुस्तक) — इसलिए यहाँ मध्यम ही स्पष्ट है।
     const r = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
     return planet === 'rahu' ? r : (r + 180) % 360;
   }
@@ -98,7 +99,8 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   const cu = madhyamaChandraUchcha(ahargana);
   const cuMean = madhyamaFromParts({ aharganaBornDeg: cu.totalDeg % 360, planet: 'chandraUchcha', chakra, source: src });
   // चन्द्र का अपना मन्दफल (परम ५°) — सूर्य वाला आयाम नहीं
-  const moonSph = sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg).totalDeg;
+  const chandraSph = sphutaChandra(moMean.reducedDeg, cuMean.reducedDeg);   // एक बार ही गिनें
+  const moonSph = chandraSph.totalDeg;
 
   const rahuMean = madhyamaRahu({ ahargana, chakra, source: src }).totalDeg;
   const udaya = { surya: su.totalDeg, chandra: moonSph,
