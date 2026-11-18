@@ -158,7 +158,7 @@ export function gatiPhala(kendraDeg, meanGatiKala) {
 /**
  * चर संस्कार — लंकोदयकालिक स्पष्ट सूर्य को **स्वदेशोदयकालिक** बनाना (पृ.45)।
  *
- *   चर-फल (विकला) = (सूर्य का अंश) × चरखंड (विकला) ÷ ३०
+ *   चर-फल (विकला) = **भुज (अंश)** × चरखंड (विकला) ÷ ३०
  *   चिह्न: मन्द जैसा ही — केन्द्र ०–१८० → ऋण, १८०–३६० → धन
  *
  * पुस्तक का उदाहरण (पृ.45): २३°५४'१०" × ४६ ÷ ३० = **३६ विकला** ✓
@@ -168,11 +168,12 @@ export function charaSamskara(sphutaSuryaDeg, charaKhandaVikala, kendraDeg) {
   for (const [nm, v] of Object.entries({ sphutaSuryaDeg, charaKhandaVikala, kendraDeg })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${nm} अमान्य: ${v}`);
   }
-  const amsha = ((sphutaSuryaDeg % 360) + 360) % 360 % 30;      // राशि के भीतर अंश
-  const magnitude = (amsha * charaKhandaVikala) / 30;            // विकला
   const k = ((kendraDeg % 360) + 360) % 360;
+  // **भुज** (०–९०) — राशि-भीतर अंश नहीं (पृ.45 का उदाहरण: भुज ०/१९/२४/३२ × ६८ ÷ ३० = ४३/५९)
+  const bhuja = k <= 90 ? k : k <= 180 ? 180 - k : k <= 270 ? k - 180 : 360 - k;
+  const magnitude = (bhuja * charaKhandaVikala) / 30;            // विकला
   const sign = k < 180 ? -1 : +1;
   const phalaDeg = sign * magnitude / 3600;
-  return { amsha, magnitudeVikala: magnitude, sign,
+  return { bhuja, magnitudeVikala: magnitude, sign,
            deg: ((sphutaSuryaDeg + phalaDeg) % 360 + 360) % 360, phalaDeg };
 }
