@@ -107,6 +107,26 @@ export const STATUS = 'PARTIAL';
  */
 export const CHANDRA_PARAMA_DEG = 5;   // पृ.40: चन्द्र का परम मन्दफल ५ अंश
 
+/**
+ * चन्द्र का मन्दफल — **पृ.39 का सूत्र, जैसा छपा है**:
+ *
+ *   फल = [(१८० − भुज)/६ × भुज/६ × ४८०] ÷ [४०५०० − ((१८० − भुज)/६)²]
+ *
+ * जाँच: भुज ० → ० ✓ · भुज ९० → **२.६८१६°** · पूरे ०–९० में एकदिश (monotonic) ✓
+ *
+ * ⚠ **अंतर दर्ज:** यह शिखर **२.६८°** देता है, जबकि पृ.40 पर चन्द्र का परम **५ अंश** कहा गया है।
+ *   दोनों में लगभग दुगुना अंतर है — या तो ४८० की जगह ~८९५ होना चाहिए, या पृ.40 का ५° किसी और
+ *   संस्कार के बाद का है। Director से पूछना है; तब तक नीचे का पुराना (मापित) रूप ही चलन में है।
+ */
+export function chandraMandaPhala_P39(bhujaDeg) {
+  assertNonNegative('bhujaDeg', bhujaDeg);
+  const a = (180 - bhujaDeg) / 6;
+  const k = bhujaDeg / 6;
+  const denominator = 40500 - a * a;
+  if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
+  return { a, k, phala: (a * k * 480) / denominator, denominator };
+}
+
 export function chandraMandaPhala(bhujaDeg) {
   // चन्द्र का परम मन्दफल = **५°** (पृ.40: "चन्द्रमा का परम मन्दफल ५ अंश")
   // सूर्य का सत्यापित ढाँचा P/(57 − P/9) ही रखा, पर चन्द्र के अपने परम से मापित — क्योंकि पृ.40 का
