@@ -19,9 +19,11 @@ test('गति-फल — १८०° पर गति मध्यम से �
   assert.ok(gatiPhala(0, MEAN).gatiKala < MEAN);
 });
 
-test('चर संस्कार — पुस्तक का उदाहरण: २३°५४′१०″ × ४६ ÷ ३० = ३६ विकला', () => {
-  const c = charaSamskara(23 + 54 / 60 + 10 / 3600, 46, 90);
-  assert.ok(Math.abs(c.magnitudeVikala - 36.65) < 0.1, String(c.magnitudeVikala));
+test('चर संस्कार — पृ.45 का उदाहरण: भुज ०/१९/२४/३२ × ६८ ÷ ३० = ४३/५९ विकला', () => {
+  const bhuja = 19 + 24 / 60 + 32 / 3600;
+  const c = charaSamskara(0, 68, bhuja);       // केन्द्र = भुज
+  assert.ok(Math.abs(c.magnitudeVikala - 43.99) < 0.1, String(c.magnitudeVikala));
+  assert.equal(c.bhuja.toFixed(4), bhuja.toFixed(4));
 });
 
 test('चर संस्कार — केन्द्र ०–१८० में ऋण, १८०–३६० में धन', () => {
