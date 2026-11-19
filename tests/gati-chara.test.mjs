@@ -9,9 +9,10 @@ test('गति-फल — चतुर्थांश से चिह्न: �
   assert.ok(Math.abs(gatiPhala(90, MEAN).gatiKala - MEAN) < 1e-9);       // ठीक मध्यम
   assert.ok(Math.abs(gatiPhala(180, MEAN).gatiKala - 61.383) < 0.01);    // सबसे तेज़
   assert.ok(Math.abs(gatiPhala(270, MEAN).gatiKala - MEAN) < 1e-9);      // मध्यम
-  // सममिति
-  assert.ok(Math.abs(gatiPhala(45, MEAN).gatiKala - gatiPhala(135, MEAN).gatiKala) < 1e-9);
-  assert.ok(Math.abs(gatiPhala(30, MEAN).gatiKala - gatiPhala(150, MEAN).gatiKala) < 1e-9);
+  // सममिति: ०° और १८०° सममित; ४५° और १३५° **मध्यम के दोनों ओर बराबर** (चिह्न उलटे)
+  assert.ok(Math.abs(gatiPhala(0, MEAN).magnitude - gatiPhala(180, MEAN).magnitude) < 1e-9);
+  assert.ok(Math.abs(gatiPhala(45, MEAN).magnitude - gatiPhala(135, MEAN).magnitude) < 1e-9);
+  assert.ok(Math.abs((gatiPhala(45, MEAN).gatiKala - MEAN) + (gatiPhala(135, MEAN).gatiKala - MEAN)) < 1e-9);
 });
 
 test('गति-फल — अपोजी पर धीमी, पर्यन्त पर तेज़, चतुर्थांश पर मध्यम (अवकलज-चिह्न)', () => {
