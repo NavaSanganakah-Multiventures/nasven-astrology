@@ -169,7 +169,11 @@ export function gatiPhala(kendraDeg, meanGatiKala) {
   const bhuja = k <= 90 ? k : k <= 180 ? 180 - k : k <= 270 ? k - 180 : 360 - k;
   const koti = 90 - bhuja;
   const magnitude = ((11 - koti / 20) * (koti / 20)) / 13;   // कला में
-  const sign = k < 180 ? -1 : +1;
+  // ⚠ **गति का चिह्न स्थिति से उलटा है** — गति स्थिति-सुधार का अवकलज (derivative) है:
+  //   अपोजी (केन्द्र ०) पर गति **सबसे धीमी** → ऋण; पर्यन्त (केन्द्र १८०) पर **सबसे तेज़** → धन;
+  //   चतुर्थांश (९०/२७०) पर गति = मध्यम, सुधार शून्य।
+  //   इसलिए: केन्द्र ९०–२७० → धन, बाकी → ऋण (cos-आकार)।
+  const sign = (k > 90 && k < 270) ? +1 : -1;
   return { bhuja, koti, magnitude, sign, gatiKala: meanGatiKala + sign * magnitude };
 }
 
