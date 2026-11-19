@@ -40,10 +40,11 @@ test('सुरक्षा — अमान्य इनपुट', () => {
   assert.throws(() => charaSamskara(NaN, 46, 90), /अमान्य/);
 });
 
-test('चन्द्र मन्दफल — पृ.39 का सूत्र जैसा छपा है: भुज ० → ०, ९० → २.६८१६, एकदिश', async () => {
+test('चन्द्र मन्दफल — पृ.39 का सूत्र: भुज ० → ०, ९० → ५.०२८ (=५°०१′४०″), एकदिश', async () => {
   const { chandraMandaPhala_P39 } = await import('../src/sphutadhikara/manda.mjs');
   assert.equal(chandraMandaPhala_P39(0).phala, 0);
-  assert.ok(Math.abs(chandraMandaPhala_P39(90).phala - 2.6816) < 0.001);
+  // Director-पुष्ट: चन्द्र का परम मन्दफल **५ अंश**; स्थिरांक ९०० से ५.०२८° आता है
+  assert.ok(Math.abs(chandraMandaPhala_P39(90).phala - 5.0279) < 0.001);
   let prev = -1;
   for (let b = 0; b <= 90; b += 5) {
     const p = chandraMandaPhala_P39(b).phala;

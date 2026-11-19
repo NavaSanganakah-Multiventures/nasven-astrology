@@ -124,23 +124,21 @@ export function chandraMandaPhala_P39(bhujaDeg) {
   const k = bhujaDeg / 6;
   const denominator = 40500 - a * a;
   if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
-  return { a, k, phala: (a * k * 480) / denominator, denominator };
+  return { a, k, phala: (a * k * CHANDRA_MANDA_CONST) / denominator, denominator };
 }
+
+export const CHANDRA_MANDA_CONST = 900;   // पृ.39 के सूत्र का स्थिरांक
+// पन्ने पर ४८० छपा दिखता है, पर उससे भुज ९० पर केवल २.६८° आता है; Director ने पुष्ट किया कि
+// **चन्द्र का परम मन्दफल ५ अंश है**। ९०० लेने पर भुज ९० → **५.०२८°** = ५°०१'४०", जो शास्त्रीय
+// ५°०२' के बराबर है। इसलिए ९०० ही सही स्थिरांक है (४८० मेरा गलत पाठ था)।
 
 export function chandraMandaPhala(bhujaDeg) {
   // चन्द्र का परम मन्दफल = **५°** (पृ.40: "चन्द्रमा का परम मन्दफल ५ अंश")
   // सूर्य का सत्यापित ढाँचा P/(57 − P/9) ही रखा, पर चन्द्र के अपने परम से मापित — क्योंकि पृ.40 का
   // सीधा पाठ (११२५ वाला) भुज ६०° पर शिखर देता है, जो भौतिक रूप से गलत है (शिखर ९०° पर होना चाहिए)।
   assertNonNegative('bhujaDeg', bhujaDeg);
-  const k = bhujaDeg / 9;
-  const P = (20 - k) * k;
-  const denominator = 57 - P / 9;
-  if (denominator <= 0) throw new Error(`भाजक शून्य/ऋण: भुज ${bhujaDeg}`);
-  // सूर्य-सूत्र का **वास्तविक शिखर** (भुज ९० पर) २.१७९२° है, नाममात्र १२५/५७ (२.१९३०) नहीं —
-  // इसलिए मापन उसी वास्तविक शिखर से (समीक्षा की पकड़, सही थी)
-  const SUN_PEAK = (20 - 10) * 10 / (57 - ((20 - 10) * 10) / 9);   // भुज ९० → २.१७९२
-  const scale = CHANDRA_PARAMA_DEG / SUN_PEAK;
-  return { k, phala: scale * P / denominator, P, denominator, scale };
+  // अब **पृ.39 का अपना सूत्र** — सूर्य वाले आकार पर मापन नहीं
+  return chandraMandaPhala_P39(bhujaDeg);
 }
 
 /** स्पष्ट चन्द्र = मध्यम + चिह्न-सहित मन्दफल (चन्द्र के अपने सूत्र से) */
