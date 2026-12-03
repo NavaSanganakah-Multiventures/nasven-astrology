@@ -58,10 +58,10 @@
 
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
-| 3-01 | `shighrochcha` | शीघ्रोच्च | पञ्चतारा (बुध, शुक्र, मंगल, गुरु, शनि) के शीघ्रोच्च | 83 | page-read | PLANNED |
-| 3-02 | `shighraPhala` | शीघ्रफल | शीघ्रकेन्द्र से शीघ्रफल (पुस्तक की सारणी-विधि) | 83 | page-read | PLANNED |
-| 3-03 | `mandaPhalaTara` | मन्दफल (तारा) | पञ्चतारा का मन्दफल | 83 | page-read | PLANNED |
-| 3-04 | `dwitiyaShighraPhala` | द्वितीय शीघ्रफल | मन्दफल-संस्कृत ग्रह पर पुनः शीघ्रफल (द्वितीय संस्कार) | 83 | page-read | PLANNED |
+| 3-01 | `shighrochcha` / `shighraKendra` | शीघ्रोच्च | पञ्चतारा के शीघ्रोच्च व शीघ्रकेन्द्र (बाह्यों का रवि, बुध-शुक्र का ग्रह; केन्द्र विलोम) | 91–92 | page-read | IMPLEMENTED |
+| 3-02 | `shighraPhala` | शीघ्रफल | शीघ्रकेन्द्र से शीघ्रफल (सारणी १३ अङ्क, १५° चरण, दसवें अंश) | 88–92 | page-read | IMPLEMENTED |
+| 3-03 | `mandaPhalaTara` | मन्दफल (तारा) | पञ्चतारा का मन्दफल (मन्दांक ७ अङ्क) | 92 | page-read | IMPLEMENTED |
+| 3-04 | `dwitiyaShighraPhala` | द्वितीय शीघ्रफल | आधा शीघ्र → पूरा मन्द → शेष आधा शीघ्र (श्लोक १०) | 94 | page-read | PARTIAL |
 | 3-05 | `sphutaBudha` | स्पष्ट बुध | बुध का मन्दस्पष्ट → शीघ्रस्पष्ट | 83 | page-read | PLANNED |
 | 3-06 | `sphutaShukra` | स्पष्ट शुक्र | शुक्र का स्पष्ट मान | 83 | page-read | PLANNED |
 | 3-07 | `sphutaMangalaGuruShani` | स्पष्ट मंगल/गुरु/शनि | तीनों ताराओं का मन्द+शीघ्र संस्कार | 83 | chapter-scope | PLANNED |
