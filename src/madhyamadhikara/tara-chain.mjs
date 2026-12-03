@@ -1,17 +1,20 @@
 // किसी भी तारे की पूरी कड़ी — मध्यम से स्पष्ट तक, सब पुस्तक के क्रम से
 //
-//   १. आधा शीघ्रफल मध्यम में            (पृ.39, श्लोक १०)
-//   २. उससे मन्दकेन्द्र → पूरा मन्दफल     (पृ.38: "शीघ्रफल दल स्पष्ट ग्रहमें घटा देय… वही मन्दकेन्द्र")
+//   १. आधा शीघ्रफल मध्यम में            (पृ.91 श्लोक ६ व पृ.94 श्लोक १०)
+//   २. उससे मन्दकेन्द्र → पूरा मन्दफल     (पृ.92)
 //   ३. पूरा मन्दफल मध्यम में
-//   ४. मन्दफल का द्राक्केन्द्र में विपरीत प्रयोग → शेष आधा शीघ्र → स्पष्ट
+//   ४. दृक्केन्द्र में विपरीत मन्द → शेष आधा शीघ्र → स्पष्ट
+//
+// ⚠ **अब यह कड़ी एक ही जगह लिखी है** — `src/panchatara/shighra.mjs` (अधिकार 3) में। पहले यहाँ
+// अपनी नकल थी और उसमें बुध-शुक्र का शीघ्रकेन्द्र उलटा नहीं लिया जाता था, जिससे `sapta-graha.mjs`
+// से बुध/शुक्र का स्पष्ट गलत दिशा में जाता। समीक्षा (kilo-code-bot) ने यही पकड़ा था; अब यहाँ से
+// सीधे अधिकार-3 की कड़ी बुलाई जाती है, इसलिए दोनों की दिशा एक ही है।
 //
 // ध्यान: यहाँ **इनपुट मध्यम** है (अहर्गण से निकला), तारीख़ नहीं — Director का निर्देश:
 // "अंग्रेज़ी तारीख़ छोड़ दो, अभी केवल निर्मल तरीके से (पुस्तक के इनपुट से) काम करेंगे।"
-import { normalizeDegrees } from '../core/validate.mjs';
-import { degreesToDms, rashiOf } from '../core/units.mjs';
-import { TARA_MANDOCHCHA, TARA_MANDA_ANKA, taraMandaPhala } from './tara-mandoccha.mjs';
-import { taraShighraKendra, taraShighraPhala } from './tara-shighra.mjs';
+import { TARA_MANDOCHCHA } from './tara-mandoccha.mjs';
 import { assertSource } from '../core/source.mjs';
+import { dwitiyaShighraPhala } from '../panchatara/shighra.mjs';
 
 /**
  * किसी तारे की पूरी कड़ी।
@@ -26,27 +29,14 @@ export function taraChain(planet, { madhyamaGraha, madhyamaRavi, source }) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v}`);
   }
   if (TARA_MANDOCHCHA[planet] === undefined) throw new Error(`अज्ञात ग्रह: ${planet}`);
-  const mean = normalizeDegrees(madhyamaGraha);
 
-  // १) आधा शीघ्र मध्यम में
-  const kendra1 = taraShighraKendra(madhyamaRavi, mean);
-  const sh1 = taraShighraPhala(planet, kendra1).phala;
-  const withHalf = normalizeDegrees(mean + sh1 / 2);
-
-  // २–३) मन्दफल (पूरा) मध्यम में
-  const manda = taraMandaPhala(planet, withHalf);
-  const mandaSanskrta = normalizeDegrees(mean + manda.phala);
-
-  // ४) विपरीत मन्द के साथ शेष आधा शीघ्र
-  const kendra2 = taraShighraKendra(madhyamaRavi, normalizeDegrees(withHalf - manda.phala));
-  const sh2 = taraShighraPhala(planet, kendra2).phala;
-  const sphuta = normalizeDegrees(mandaSanskrta + sh2 / 2);
-
+  // असली गणना अधिकार-3 की एक ही जगह से — यहाँ कोई दूसरी नकल नहीं
+  const r = dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha });
   return {
-    planet, source: src, mean, madhyamaRavi: normalizeDegrees(madhyamaRavi),
-    kendra1, shighra1: sh1, shighra1Half: sh1 / 2, withHalf,
-    mandaKendra: manda.kendra, mandaPhala: manda.phala, mandaSanskrta,
-    kendra2, shighra2: sh2, shighra2Half: sh2 / 2,
-    sphuta, dms: degreesToDms(sphuta), rashi: rashiOf(sphuta),
+    planet, source: src, mean: r.mean, madhyamaRavi: r.madhyamaRavi,
+    kendra1: r.kendra1, shighra1: r.shighra1, shighra1Half: r.shighra1 / 2, withHalf: r.withHalf,
+    mandaKendra: r.mandaKendra, mandaPhala: r.mandaPhala, mandaSanskrta: r.mandaSanskrta,
+    kendra2: r.kendra2, shighra2: r.shighra2, shighra2Half: r.shighra2 / 2,
+    sphuta: r.sphuta, dms: r.dms, rashi: r.rashi,
   };
 }

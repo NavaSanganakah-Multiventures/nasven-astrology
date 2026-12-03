@@ -90,16 +90,21 @@ test('पृ.94 श्लोक १०: कड़ी — आधा शीघ्�
   assert.ok(Math.abs(r.sphuta - (r.mandaSanskrta + r.shighra2 / 2)) < 1e-9);
 });
 
-test('कड़ी बाह्य तारों पर पुरानी taraChain से मिलती है (एक ही नियम, दो जगह लिखा)', () => {
-  for (const p of BAHYA_TARA) {
-    const a = sphutaTara(p, { madhyamaRavi: 204.61, madhyamaGraha: 120.5 }).sphuta;
-    const b = taraChain(p, { madhyamaRavi: 204.61, madhyamaGraha: 120.5 }).sphuta;
-    assert.ok(Math.abs(a - b) < 1e-9, `${p}: ${a} vs ${b}`);
+test('ऊपर की कड़ी (taraChain) भी यही दिशा देती है — बुध का केन्द्र भी विलोम', () => {
+  // पहले taraChain अपनी अलग नकल चलाती थी और बुध-शुक्र का केन्द्र उलटा नहीं लेती थी;
+  // अब वह सीधे इसी फ़ाइल की कड़ी बुलाती है — यह टेस्ट उस जुड़ाव को पकड़ता है।
+  const o = { madhyamaRavi: 100, madhyamaGraha: 40 };
+  assert.equal(taraChain('budha', o).kendra1, 300);
+  assert.equal(taraChain('shukra', o).kendra1, 300);
+  assert.equal(taraChain('mangala', o).kendra1, 60);
+  for (const p of TARA_PLANETS) {
+    const a = sphutaTara(p, o).sphuta;
+    assert.ok(Math.abs(a - taraChain(p, o).sphuta) < 1e-9, p);
   }
 });
 
 test('अज्ञात ग्रह और अमान्य अंक पर स्पष्ट त्रुटि', () => {
   assert.throws(() => shighraPhala('rahu', 45), /अज्ञात/);
-  assert.throws(() => shighraPhala('guru', NaN), /अमान्य/);
-  assert.throws(() => shighraKendra('guru', { madhyamaRavi: 10 }), /अमान्य/);
+  assert.throws(() => shighraPhala('guru', NaN), /परिमित/);
+  assert.throws(() => shighraKendra('guru', { madhyamaRavi: 10 }), /परिमित/);
 });

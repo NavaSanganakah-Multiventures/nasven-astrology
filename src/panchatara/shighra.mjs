@@ -24,7 +24,7 @@
 // (श्लोक १० की कड़ी लगी है, पर पुस्तक का हल किया हुआ पूरा उदाहरण अभी नहीं मिला)।
 import { phalaFromTable180, SHIGHRA_ANKA } from '../madhyamadhikara/anka-table.mjs';
 import { taraMandaPhala, TARA_MANDOCHCHA, TARA_MANDA_ANKA } from '../madhyamadhikara/tara-mandoccha.mjs';
-import { normalizeDegrees } from '../core/validate.mjs';
+import { normalizeDegrees, assertFinite } from '../core/validate.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 
 /** पाँच तारे — पुस्तक का क्रम (मङ्गल, बुध, गुरु, शुक्र, शनि) */
@@ -49,11 +49,12 @@ function assertPlanet(planet, name = 'planet') {
   if (!TARA_PLANETS.includes(planet)) {
     throw new Error(`${name} अज्ञात: ${planet} (मान्य: ${TARA_PLANETS.join(', ')})`);
   }
-}
-
-function assertAngle(name, v) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) {
-    throw new Error(`${name} अमान्य: ${v} (परिमित संख्या अपेक्षित)`);
+  // हर तारा ठीक एक वर्ग में हो — वरना नया ग्रह जोड़ने पर वह चुपचाप अन्तःस्थ मान लिया जाएगा
+  const inBahya = BAHYA_TARA.includes(planet);
+  const inAntasstha = ANTASSTHA_TARA.includes(planet);
+  if (inBahya === inAntasstha) {
+    throw new Error(`${name} ${planet} ठीक एक वर्ग (बाह्य/अन्तःस्थ) में होना चाहिए — `
+      + `BAHYA_TARA व ANTASSTHA_TARA में जोड़ें`);
   }
 }
 
@@ -64,8 +65,8 @@ function assertAngle(name, v) {
  */
 export function shighrochcha(planet, { madhyamaRavi, madhyamaGraha }) {
   assertPlanet(planet);
-  assertAngle('madhyamaRavi', madhyamaRavi);
-  assertAngle('madhyamaGraha', madhyamaGraha);
+  assertFinite('madhyamaRavi', madhyamaRavi);
+  assertFinite('madhyamaGraha', madhyamaGraha);
   const bahya = BAHYA_TARA.includes(planet);
   const uchcha = normalizeDegrees(bahya ? madhyamaRavi : madhyamaGraha);
   return { planet, uchcha, kind: bahya ? 'ravi' : 'graha',
@@ -91,7 +92,7 @@ export function shighraKendra(planet, { madhyamaRavi, madhyamaGraha }) {
  */
 export function shighraPhala(planet, kendraDeg) {
   assertPlanet(planet);
-  assertAngle('kendraDeg', kendraDeg);
+  assertFinite('kendraDeg', kendraDeg);
   const anka = SHIGHRA_ANKA[planet];
   if (!anka) throw new Error(`इस ग्रह की शीघ्राङ्क-सारणी नहीं जुड़ी: ${planet}`);
   const r = phalaFromTable180(kendraDeg, anka);
@@ -107,7 +108,7 @@ export function shighraPhala(planet, kendraDeg) {
  */
 export function mandaPhalaTara(planet, spashtaDeg) {
   assertPlanet(planet);
-  assertAngle('spashtaDeg', spashtaDeg);
+  assertFinite('spashtaDeg', spashtaDeg);
   const m = taraMandaPhala(planet, spashtaDeg);
   return { planet, kendra: m.kendra, bhuja: m.bhuja, phala: m.phala,
            phalaMagnitude: Math.abs(m.phala), ochcha: m.ochcha,
@@ -122,8 +123,8 @@ export function mandaPhalaTara(planet, spashtaDeg) {
  */
 export function dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha }) {
   assertPlanet(planet);
-  assertAngle('madhyamaRavi', madhyamaRavi);
-  assertAngle('madhyamaGraha', madhyamaGraha);
+  assertFinite('madhyamaRavi', madhyamaRavi);
+  assertFinite('madhyamaGraha', madhyamaGraha);
   const mean = normalizeDegrees(madhyamaGraha);
 
   const k1 = shighraKendra(planet, { madhyamaRavi, madhyamaGraha: mean });
