@@ -4,13 +4,13 @@
 सम्पादक केदारदत्त जोशी) पर आधारित अपना गणित-इंजन। लक्ष्य: पुस्तक के क्रम में हर गणना को
 फंक्शन बनाकर, हर फंक्शन को पुस्तक के अपने उदाहरण से सत्यापित करना।
 
-## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 का आरम्भ)
+## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 + अधिकार 4 का आरम्भ)
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 55 | नियम/पन्ना तय, कोड नहीं |
+| IMPLEMENTED | 27 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 9 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| PLANNED | 51 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -29,6 +29,12 @@
 `src/panchatara/shighra.mjs` — `shighrochcha`, `shighraKendra`, `shighraPhala`, `mandaPhalaTara`,
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
+
+**अधिकार 4 (त्रिप्रश्न) का आरम्भ — 1925 स्कैन (मुद्रित पृ.116–123; यहाँ PDF = मुद्रित + १२):**
+`src/triprashna/udaya.mjs` — `LANKA_UDAYA_PAL`, `udayaManam`, `dinamana`, `sayanaFromNirayana`,
+`nirayanaFromSayana`; टेस्ट `tests/triprashna.test.mjs` (पृ.116 का लङ्कोदय, पृ.118 का चरदल-उदाहरण,
+पृ.123 का दिनमान ३३।१०, पृ.121 का सायन/निरयण)। ब्यौरा `docs/29-triprashna-1925.md` में।
+4-01 (अयनांश) व 4-05 (चरदल) PARTIAL — पुस्तक का नियम अभी पढ़ना बाकी।
 
 **अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
