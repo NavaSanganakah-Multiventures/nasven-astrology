@@ -54,7 +54,7 @@ id,adhikara_no,adhikara,function_name,printed_name,purpose,inputs,output,rule_re
 4-06,4,त्रिप्रश्नाधिकार,lagnaSadhana,लग्न-साधन,"इष्टकाल + उदयमान से सायन लग्न, फिर निरयण लग्न","ishta kala, udayaman, ayanamsha",lagna,म. 113,113,200,PLANNED,page-read,
 4-07,4,त्रिप्रश्नाधिकार,chhayaSadhana,छाया-साधन,शङ्कु/छाया से समय व दिशा (त्रिप्रश्न का शेष भाग),"shanku, chhaya","time, direction",म. 113–172,113,200,PLANNED,chapter-scope,
 5-01,5,चन्द्रग्रहणाधिकार,manendra,मानकेन्द्र,ग्रहण के लिए मानकेन्द्र (पुस्तक: १९३६ + …),—,manendra,म. 173,173,260,PLANNED,page-read,
-5-02,5,चन्द्रग्रहणाधिकार,chandraBimba,चन्द्र-बिम्ब,चन्द्रबिम्ब व भूबिम्ब के मान,—,bimba measures,म. 173,173,260,PLANNED,page-read,
+5-02,5,चन्द्रग्रहणाधिकार,chandraBimba,चन्द्र-बिम्ब,"चन्द्रबिम्ब, सूर्यबिम्ब व भूबिम्ब (अंगुल में)",चन्द्रगति व सूर्यगति (कला/दिन),"chandra, surya, bhu bimba",पृ.169,169,181,IMPLEMENTED,page-read,"चन्द्रबिम्ब = चन्द्रगति/७४, सूर्यबिम्ब = २×सूर्यगति/११, भूबिम्ब = (२/४५)चन्द्रगति − (५/३६)सूर्यगति; पृ.169 का उदाहरण ८२४।५, ६१।११ → ११।८, ११।७, २८।१० (tests/chandragrahana.test.mjs)"
 5-03,5,चन्द्रग्रहणाधिकार,sthitiGhatika,स्थिति-घटिका,ग्रहण की स्थिति (घटी-पल),"manendra, bimba",sthiti,म. 173,173,260,PLANNED,page-read,
 5-04,5,चन्द्रग्रहणाधिकार,mardha,मर्द,ग्रहण का मर्द (अन्तर),"bimba, sthiti",mardha,म. 173,173,260,PLANNED,page-read,
 5-05,5,चन्द्रग्रहणाधिकार,sparshaMadhyaMoksha,स्पर्श-मध्य-मोक्ष,"ग्रहण के स्पर्श, मध्य और मोक्ष काल","sthiti, mardha",three times,म. 173,173,260,PLANNED,page-read,
