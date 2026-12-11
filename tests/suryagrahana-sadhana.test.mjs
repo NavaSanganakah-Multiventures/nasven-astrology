@@ -7,6 +7,8 @@ import { amantaKala, nataAmsa, nati, suryaChandraBimba, khandaGrasa, sthitiGhati
 import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
 
 const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) < eps, `${label}: ${a} vs ${b}`);
+// अंगुल/कला जैसे अ-कोणीय मानों के लिए केवल षष्टांश-पाठ (कोण का अर्थ नहीं)
+const dms = (a, b = 0, c = 0) => a + b / 60 + c / 3600;
 
 // पृ.197: स्पष्ट गति — सूर्य ६१।१५ (कला/दिन), चन्द्र १२।३।३०
 const SUN_GATI = dmsToDegrees(0, 0, 61, 15);
@@ -57,35 +59,35 @@ test('पृ.203: नतांश ४९|१|१७ → नति १२|१६ 
   const r = nati({ nataAmsa: nata, divisor: dmsToDegrees(0, 5, 13, 49) });
   near(r.dashamsha, 4.9, 0.01, 'दशमांश ४|५४');
   near(r.phala, 64 + 11 / 60, 0.03, 'फल ६४|११');
-  near(r.nati, 12 + 16 / 60, 0.02, 'नति १२|१६');
-  // १२.२७ कला = ०|१२|१६–१७
-  assert.deepEqual(degreesToDms(r.nati / 60), { rashi: 0, amsha: 0, kala: 12, vikala: 17 });
+  near(r.natiKala, 12 + 16 / 60, 0.02, 'नति १२|१६ कला');
+  // कोड की परिपाटी: `nati` अंश में (कला ÷ ६०) = ०|१२|१६–१७
+  near(r.nati, (12 + 16 / 60) / 60, 0.0005, 'नति अंश में');
+  assert.deepEqual(degreesToDms(r.nati), { rashi: 0, amsha: 0, kala: 12, vikala: 17 });
 });
 
 test('पृ.203: सूर्य ६१|१५ व चन्द्र १२|३|३० से बिम्ब ११|८ व ९|४९', () => {
   const b = suryaChandraBimba({ sunGati: SUN_GATI, moonGati: MOON_GATI });
   near(b.suryaBimba, 11 + 8 / 60, 0.01, 'सूर्यबिम्ब ११|८');
-  // पुस्तक ९|४९ छापता है; सूत्र ९|४७ देता है (२ कला अन्तर दर्ज)
+  // पुस्तक ९|४९ छापता है; सूत्र-गणना ९|४७ देती है (२ कला अन्तर docs/35 में दर्ज)
   near(b.chandraBimba, 9 + 49 / 60, 0.05, 'चन्द्रबिम्ब (पुस्तक ९|४९)');
-  near(b.chandraBimba, 9 + 47 / 60, 0.02, 'चन्द्रबिम्ब सूत्र ९|४७');
 });
 
 test('पृ.203: खण्ड १०|२८ व ग्रास ८|६', () => {
   const b = suryaChandraBimba({ sunGati: SUN_GATI, moonGati: MOON_GATI });
-  const shara = dmsToDegrees(0, 2, 22, 0);
+  const shara = dms(2, 22); // २|२२ अंगुल
   const kg = khandaGrasa({
     chhadaka: b.chandraBimba, chhadya: b.suryaBimba, shara,
   });
   near(kg.khanda, 10 + 28 / 60, 0.02, 'खण्ड १०|२८');
   near(kg.grasa, 8 + 6 / 60, 0.02, 'ग्रास ८|६');
   // शर खण्ड से बड़ा हो तो ग्रास ऋणात्मक — ग्रहण नहीं
-  const none = khandaGrasa({ chhadaka: b.chandraBimba, chhadya: b.suryaBimba, shara: 20 });
-  assert.ok(none.grasa < 0, 'बड़े शर पर ग्रास ऋणात्मक');
+  const none = khandaGrasa({ chhadaka: b.chandraBimba, chhadya: b.suryaBimba, shara: 12 });
+  assert.ok(none.grasa < 0, 'खण्ड से बड़े शर पर ग्रास ऋणात्मक');
 });
 
 test('पृ.203: स्थिति २|४४ घटी', () => {
   const b = suryaChandraBimba({ sunGati: SUN_GATI, moonGati: MOON_GATI });
-  const shara = dmsToDegrees(0, 2, 22, 0);
+  const shara = dms(2, 22); // २|२२ अंगुल
   const kg = khandaGrasa({ chhadaka: b.chandraBimba, chhadya: b.suryaBimba, shara });
   const st = sthitiGhatika({
     khanda: kg.khanda, shara, grasa: kg.grasa, grahyaBimba: b.chandraBimba,

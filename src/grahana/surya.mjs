@@ -79,30 +79,35 @@ export function nataAmsa({ kranti, aksha }) {
 /**
  * नति — पृ.202–203 (PDF 214–215) श्लोक ३–४।
  *
- * "नतांशा दशभक्ताः फलं ..." — नतांश का दशमांश (d); उससे
- *   फल = (१८ − d) × d   (कला में)
- * और फिर फल को भाजक से भाग देने पर नति (कला|विकला) मिलती है।
+ * नतांश का दशमांश (d); फल = (१८ − d) × d; फल ÷ भाजक = पुस्तक का **नति (कला)**।
  * पुस्तक में "१८" अंक स्पष्ट छपा है (पृ.203)।
  *
  * पुस्तक का उदाहरण (पृ.203): नतांश ४९|१|१७ → दशमांश ४|५४;
  * १८ − ४|५४ = १३|६; (१३|६) × (४|५४) = ६४|११–६४|१२ (फल);
  * ६४|११ ÷ ५|१३|४९ = **नति १२|१६** (दक्षिण)।
  *
+ * ⚠ इकाई: सूत्र को अंशों में लगाने पर संख्यात्मक फल १२|१६ आता है, जिसे पुस्तक
+ * **कला** में पढ़ती है। कोड की सामान्य परिपाटी अंश है, इसलिए लौटाया `nati`
+ * अंश में है (कला ÷ ६०); पुस्तक का कला-मान `natiKala` में मिलता है।
+ *
  * भाजक (५|१३|४९) बनने की पूरी विधि अभी सूत्र-रूप में नहीं पढ़ी,
  * इसलिए इसे इनपुट के रूप में लिया गया है; फंक्शन PARTIAL — docs/35।
  *
  * @param {{nataAmsa:number, divisor:number}} args
  *   nataAmsa = नतांश (अंश), divisor = भाजक (अंश)
- * @returns {{nati:number, phala:number, dashamsha:number}} नति कला में, साथ फल व दशमांश
+ * @returns {{nati:number, natiKala:number, phala:number, dashamsha:number}}
+ *   nati अंश में, natiKala कला में, साथ फल व दशमांश
  */
 export function nati({ nataAmsa: nata, divisor }) {
+  assertFinite('नतांश', nata);
   assertNonNegative('नतांश', nata);
   assertFinite('भाजक', divisor);
   if (!(divisor > 0)) throw new Error('भाजक धनात्मक होना चाहिए');
 
-  const dashamsha = nata / 10;              // नतांश का दशमांश
+  const dashamsha = nata / 10;                // नतांश का दशमांश
   const phala = (18 - dashamsha) * dashamsha; // (१८ − d) × d
-  return { nati: phala / divisor, phala, dashamsha };
+  const natiKala = phala / divisor;           // पुस्तक इसे कला में पढ़ती है
+  return { nati: natiKala / 60, natiKala, phala, dashamsha };
 }
 
 /**
@@ -116,7 +121,8 @@ export function nati({ nataAmsa: nata, divisor }) {
  * चन्द्रगति १२|३|३० (= ७२३.५ कला) → चन्द्रबिम्ब ९|४९
  * (सूत्र से ९|४७ — २ कला का अन्तर पुस्तक में है, दर्ज docs/35)।
  *
- * @param {{sunGati:number, moonGati:number}} args गति (अंश/दिन)
+ * @param {{sunGati:number, moonGati:number}} args गति **अंश/दिन** में दें;
+ *   फंक्शन उसे कला/दिन में बदलकर पुस्तक का सूत्र लगाता है
  * @returns {{suryaBimba:number, chandraBimba:number}} अंगुल में
  */
 export function suryaChandraBimba({ sunGati, moonGati }) {
@@ -130,14 +136,17 @@ export function suryaChandraBimba({ sunGati, moonGati }) {
 /**
  * ग्रहण-खण्ड व ग्रास — पृ.203 (PDF 215) श्लोक ४।
  *
+ * **सभी इनपुट अंगुल में हैं** (बिम्ब व शर दोनों एक ही इकाई में):
  * खण्ड = (छादक + छाद्य) ÷ २ ; ग्रास/छन्न = खण्ड − |शर|
  * (सूर्यग्रहण में छादक = चन्द्रबिम्ब, छाद्य = सूर्यबिम्ब)।
  *
  * पुस्तक: सूर्यबिम्ब ११|८, चन्द्रबिम्ब ९|४९, शर २|२२ →
- * खण्ड १०|२८, ग्रास **८|६**। ग्रास ऋणात्मक हो तो ग्रहण नहीं।
+ * खण्ड १०|२८, ग्रास **८|६**। ग्रास ऋणात्मक हो तो ग्रहण नहीं —
+ * यह फंक्शन ऋणात्मक ग्रास लौटाता है (कॉलर जाँच सके); `sthitiGhatika`
+ * ऐसे में त्रुटि देता है।
  *
  * @param {{chhadaka:number, chhadya:number, shara:number}} args अंगुल में
- * @returns {{khanda:number, grasa:number}}
+ * @returns {{khanda:number, grasa:number}} अंगुल में (grasa ऋणात्मक = ग्रहण नहीं)
  */
 export function khandaGrasa({ chhadaka, chhadya, shara }) {
   assertNonNegative('छादक बिम्ब', chhadaka);
