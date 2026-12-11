@@ -126,7 +126,7 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
     // स्पष्ट दैनिक गति — संख्यात्मक रूप से, अपनी ही कड़ी से (सभी नौ पिंडों के लिए एक ही विधि)
     const gati = sphutaGatiNumerical(p, { ahargana, chakra, source: src });
     const ishtaMove = gati * t.days;
-    const deshMove = (desh.kala / 60) * gati;     // कला → अंश
+    const deshMove = desh.kala / 60;            // कला → अंश (सही: पुस्तक के नियम अनुसार, गति से गुणा नहीं)
     const deg = ((udaya[p] + ishtaMove + deshMove) % 360 + 360) % 360;
     graha[p] = { name: NAMES[p], udayaDeg: udaya[p], gatiDeg: gati, ishtaMove, deshMove,
                  deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
