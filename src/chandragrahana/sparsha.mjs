@@ -15,15 +15,7 @@
 // ⚠ भुजांश (१।४८) से "संस्कार ३ पल" निकालने की कड़ी अभी नहीं जोड़ी गई — पृ.175 पर
 // "४८ युग्माहताः ३" छपा है, जो १।४८ को दुगुना करने पर ३।३६ बनता है, ३ नहीं। इसलिए
 // यहाँ संस्कार-पल सीधे इनपुट हैं (उदाहरण का ३ पल) और 5-05 PARTIAL है (docs/34)।
-import { assertNonNegative } from '../core/validate.mjs';
-
-/** दिशा-चिह्न बूलियन ही हो — 0/1 या "true" चुपचाप न चलें */
-function assertBoolean(name, value) {
-  if (typeof value !== 'boolean') {
-    throw new Error(`${name} बूलियन होना चाहिए (मिला: ${value})`);
-  }
-  return value;
-}
+import { assertBoolean, assertNonNegative } from '../core/validate.mjs';
 
 /**
  * स्पर्श व मोक्ष की स्थिति (घटी) — पृ.175 श्लोक ६ से।
