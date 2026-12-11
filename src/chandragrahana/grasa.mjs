@@ -1,5 +1,5 @@
-// चन्द्रग्रहणाधिकार — छन्न/खग्रास (ग्रहलाघव, 1925 खेमराज स्कैन)
-// मुद्रित पृ.170 = PDF 182 (इस अध्याय में PDF = मुद्रित + १२)।
+// चन्द्रग्रहणाधिकार — छन्न/ग्रास व खग्रास (ग्रहलाघव, 1925 खेमराज स्कैन)
+// मुद्रित पृ.170 = PDF 182, पृ.172 = PDF 184 (इस अध्याय में PDF = मुद्रित + १२)।
 //
 // श्लोक ४ (पृ.170):
 //   "छादयत्यर्कमिन्दुर्विषुं भूमिभा
@@ -13,18 +13,24 @@
 //    तच्छन्नम् ... च्छन्नान्मानैक्यखण्डाच्छरो न निगच्छति तदा ग्रहणमपि नास्ति ...
 //    छन्नने यदा ग्राह्येण छाद्यविम्बेन हीनं पदवशिष्टं तदा तु खग्रासः"
 //
+// पृ.172 का हल किया उदाहरण (यही नियम, अंक सहित):
+//   छादक भूभा २८।१०, छाद्य (छायाच्छन्न) इन्दुबिम्ब ११।७
+//   → एक्य ३९।१७, अर्ध मानैक्यखण्ड १९।३८
+//   → "शरेण २।५० रहितं जातो ग्रासः १६।४८"
+//   → "ग्राह्यविम्बेन ११।७ छन्ने १६।४८ रहिते जातः खग्रासः ५।४१"
+//
 // यानी:
 //   १. मानैक्यखण्ड = (छादक-बिम्ब + छाद्य-बिम्ब) ÷ २
-//   २. छन्न = मानैक्यखण्ड − शर   (शर ऋण हो तो जुड़ जाता है)
-//   ३. छन्न ≤ ० → ग्रहण नहीं
-//   ४. छन्न > ग्राह्य-बिम्ब → खग्रास; खच्छन्न = छन्न − ग्राह्य-बिम्ब
-//   ५. वरना आंशिक: ग्रास = छन्न
+//   २. छन्न (= ग्रास) = मानैक्यखण्ड − शर की मात्रा
+//      (शर का चिह्न दिशा बताता है — उत्तर/दक्षिण; ग्रास की मात्रा में |शर| लगता है।
+//       पृ.172 के उदाहरण में शर २।५० है और घटाया गया, जोड़ा नहीं।)
+//   ३. छन्न ≤ ० → ग्रहण नहीं (केन्द्रों का अन्तर दोनों त्रिज्याओं के योग से बड़ा)
+//   ४. छन्न > ग्राह्य-बिम्ब → खग्रास; खच्छन्न (= खग्रास-अंश) = छन्न − ग्राह्य-बिम्ब
 //
-// पृ.173 का हल किया उदाहरण (इसी नियम की पुष्टि):
-//   चन्द्रबिम्ब ११।८, भूबिम्ब २८।१० → मानैक्यखण्ड १९।३८ (हमारा १९।३९),
-//   शर −२।५० → छन्न २२।२८ (हमारा २२।२९) — ग्राह्य (११।८) से बड़ा, इसलिए खग्रास।
+// छादक/छाद्य: चन्द्रग्रहण में भूभा/चन्द्र, सूर्यग्रहण में चन्द्र/सूर्य।
+// ग्राह्य = जिसका ग्रहण है (चन्द्रग्रहण में चन्द्र, सूर्यग्रहण में सूर्य)।
 //
-// ⚠ ग्रहण की स्थिति, मर्द, स्पर्श-मोक्ष की विधि (पृ.173 आगे) अभी नहीं जोड़ी गई।
+// ⚠ स्थिति-घटिका व मर्द पृ.173 पर अलग सूत्र हैं — वे `sthiti.mjs` (5-03/5-04) में।
 import { assertFinite, assertNonNegative } from '../core/validate.mjs';
 
 /**
@@ -39,21 +45,21 @@ export function manaikyaKhanda(chhadakaBimba, chhadyaBimba) {
 }
 
 /**
- * छन्न — मानैक्यखण्ड में से शर घटाकर (पृ.170)।
+ * छन्न (= ग्रास) — मानैक्यखण्ड में से शर की मात्रा घटाकर (पृ.170 श्लोक ४, पृ.172)।
  *
- * शर **चिह्नित** लें: उत्तर शर ऋणात्मक माना गया है, इसलिए पृ.173 के उदाहरण में
- * शर −२।५० जोड़कर छन्न २२।२८ बनता है (१९।३८ + २।५०)।
+ * शर ऋणात्मक भी दे सकते हैं (उत्तर दिशा); मात्रा |शर| ली जाती है, क्योंकि
+ * ग्रहण का परिमाण दिशा पर नहीं, केन्द्र-अन्तर पर निर्भर है।
  *
  * @param {{chhadakaBimba:number, chhadyaBimba:number, shara:number}} args
- * @returns {number} छन्न (अंगुल); शर अधिक हो तो ऋणात्मक = ग्रहण नहीं
+ * @returns {number} छन्न/ग्रास (अंगुल); ऋणात्मक = ग्रहण नहीं
  */
 export function chhanna({ chhadakaBimba, chhadyaBimba, shara }) {
   assertFinite('शर', shara);
-  return manaikyaKhanda(chhadakaBimba, chhadyaBimba) - shara;
+  return manaikyaKhanda(chhadakaBimba, chhadyaBimba) - Math.abs(shara);
 }
 
 /**
- * ग्रहण का ग्रास/खग्रास — पृ.170 श्लोक ४, पृ.173 के उदाहरण से पुष्ट।
+ * ग्रहण का ग्रास/खग्रास — पृ.170 श्लोक ४ व पृ.172 का उदाहरण।
  *
  * @param {{chhadakaBimba:number, chhadyaBimba:number, shara:number, grahyaBimba:number}} args
  * @returns {{exists:boolean, khanda:number, chhanna:number, grasa:number, khagrasa:boolean, khachhanna:number}}
@@ -61,7 +67,7 @@ export function chhanna({ chhadakaBimba, chhadyaBimba, shara }) {
 export function grahanaGrasa({ chhadakaBimba, chhadyaBimba, shara, grahyaBimba }) {
   assertNonNegative('ग्राह्य बिम्ब', grahyaBimba);
   const khanda = manaikyaKhanda(chhadakaBimba, chhadyaBimba);
-  const c = khanda - assertFinite('शर', shara);
+  const c = khanda - Math.abs(assertFinite('शर', shara));
 
   if (c <= 0) {
     return { exists: false, khanda, chhanna: c, grasa: 0, khagrasa: false, khachhanna: 0 };
@@ -71,7 +77,7 @@ export function grahanaGrasa({ chhadakaBimba, chhadyaBimba, shara, grahyaBimba }
     exists: true,
     khanda,
     chhanna: c,
-    grasa: Math.min(c, grahyaBimba),
+    grasa: c,
     khagrasa,
     khachhanna: khagrasa ? c - grahyaBimba : 0,
   };

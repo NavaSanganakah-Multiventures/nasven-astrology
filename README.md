@@ -8,8 +8,8 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 8 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| IMPLEMENTED | 26 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
 | PLANNED | 54 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
@@ -30,10 +30,10 @@
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
 
-**अधिकार 5 (चन्द्रग्रहण) — छन्न व खग्रास (1925 स्कैन, मुद्रित पृ.170–173 = PDF 182–185):**
+**अधिकार 5 (चन्द्रग्रहण) — छन्न, ग्रास व खग्रास (1925 स्कैन, मुद्रित पृ.170–173 = PDF 182–185):**
 `src/chandragrahana/grasa.mjs` — `manaikyaKhanda`, `chhanna`, `grahanaGrasa`; टेस्ट
-`tests/chandragrahana-grasa.test.mjs` (खण्ड १९।३९, शर −२।५० → छन्न २२।२९ → खग्रास)।
-5-06 PARTIAL — स्थिति/मर्द/स्पर्श-मोक्ष की विधि बाकी (`docs/32` में खुले प्रश्न)।
+`tests/chandragrahana-grasa.test.mjs` (भूभा २८।१० + चन्द्र ११।७ → खण्ड १९।३८, शर २।५० घटाकर
+ग्रास १६।४८, खग्रास ५।४१)। 5-06 IMPLEMENTED; स्थिति/मर्द/स्पर्श-मोक्ष की विधि बाकी (`docs/32`)।
 
 **अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
