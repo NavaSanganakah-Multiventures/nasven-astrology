@@ -8,9 +8,9 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| IMPLEMENTED | 27 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
 | PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 55 | नियम/पन्ना तय, कोड नहीं |
+| PLANNED | 53 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -29,6 +29,11 @@
 `src/panchatara/shighra.mjs` — `shighrochcha`, `shighraKendra`, `shighraPhala`, `mandaPhalaTara`,
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
+
+**अधिकार 6 (सूर्यग्रहण) शुरू:** `src/grahana/surya.mjs` — `amantaKala`, `nataAmsa`;
+टेस्ट `tests/suryagrahana-sadhana.test.mjs` (शेष ५|१६ → तिथिघटी ०|२८, पर्वान्त १३|४;
+क्रान्ति २३|३४|३५ + अक्षांश २५|२६|४२ = नतांश ४९|१|१७)। लम्बन व स्थिति अभी PLANNED —
+पढ़ाई व अधूरी कड़ी `docs/35-suryagrahana-lambana-1925.md` में।
 
 **अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
