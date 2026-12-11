@@ -215,8 +215,7 @@ export function lambana({ nataAmsa, vishlesha, paksa }) {
   if (v >= 140) throw new Error('विश्लेष १४० से कम होना चाहिए (शक्र धनात्मक रहे)');
 
   const d = v / 10;                  // दशमांश
-  const shakra = 14 - d;             // शक्र = १४ − d
-  if (!(shakra > 0)) throw new Error('शक्र धनात्मक होना चाहिए');
+  const shakra = 14 - d;             // शक्र = १४ − d (ऊपर की १४०-सीमा से धनात्मक सुनिश्चित)
   const product = shakra * d;        // शक्र × दशमांश
   const dwidwayamsha = Math.abs(nataAmsa) / 22;
   const varga = dwidwayamsha * dwidwayamsha;
