@@ -4,13 +4,13 @@
 सम्पादक केदारदत्त जोशी) पर आधारित अपना गणित-इंजन। लक्ष्य: पुस्तक के क्रम में हर गणना को
 फंक्शन बनाकर, हर फंक्शन को पुस्तक के अपने उदाहरण से सत्यापित करना।
 
-## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 का आरम्भ)
+## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 का आरम्भ + अधिकार 4 का लग्न-भाग)
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
 | IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 55 | नियम/पन्ना तय, कोड नहीं |
+| PARTIAL | 9 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| PLANNED | 53 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -29,6 +29,12 @@
 `src/panchatara/shighra.mjs` — `shighrochcha`, `shighraKendra`, `shighraPhala`, `mandaPhalaTara`,
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
+
+**अधिकार 4 (त्रिप्रश्न) — लग्न-साधन व इष्टकाल (1925 स्कैन, मुद्रित पृ.121 = PDF 133):**
+`src/triprashna/lagna.mjs` — `lagnaFromIshtaKala`, `ishtaKalaFromLagna`; टेस्ट
+`tests/triprashna-lagna.test.mjs` (इष्ट ४० → फल ४।४४।३५; उलटा २७६ + ५० + ३०४ = ६३० पल)।
+पुस्तक की दो अंतिम जोड़-भूलें `docs/31-triprashna-lagna-1925.md` में दर्ज हैं।
+4-03 व 4-06 PARTIAL — भोग्यकाल का सूत्र अभी नहीं पढ़ा।
 
 **अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
