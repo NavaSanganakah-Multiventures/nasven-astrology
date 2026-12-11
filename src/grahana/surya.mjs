@@ -75,3 +75,97 @@ export function nataAmsa({ kranti, aksha }) {
   assertFinite('अक्षांश', aksha);
   return kranti + aksha;
 }
+
+/**
+ * नति — पृ.202–203 (PDF 214–215) श्लोक ३–४।
+ *
+ * "नतांशा दशभक्ताः फलं ..." — नतांश का दशमांश (d); उससे
+ *   फल = (१८ − d) × d   (कला में)
+ * और फिर फल को भाजक से भाग देने पर नति (कला|विकला) मिलती है।
+ * पुस्तक में "१८" अंक स्पष्ट छपा है (पृ.203)।
+ *
+ * पुस्तक का उदाहरण (पृ.203): नतांश ४९|१|१७ → दशमांश ४|५४;
+ * १८ − ४|५४ = १३|६; (१३|६) × (४|५४) = ६४|११–६४|१२ (फल);
+ * ६४|११ ÷ ५|१३|४९ = **नति १२|१६** (दक्षिण)।
+ *
+ * भाजक (५|१३|४९) बनने की पूरी विधि अभी सूत्र-रूप में नहीं पढ़ी,
+ * इसलिए इसे इनपुट के रूप में लिया गया है; फंक्शन PARTIAL — docs/35।
+ *
+ * @param {{nataAmsa:number, divisor:number}} args
+ *   nataAmsa = नतांश (अंश), divisor = भाजक (अंश)
+ * @returns {{nati:number, phala:number, dashamsha:number}} नति कला में, साथ फल व दशमांश
+ */
+export function nati({ nataAmsa: nata, divisor }) {
+  assertNonNegative('नतांश', nata);
+  assertFinite('भाजक', divisor);
+  if (!(divisor > 0)) throw new Error('भाजक धनात्मक होना चाहिए');
+
+  const dashamsha = nata / 10;              // नतांश का दशमांश
+  const phala = (18 - dashamsha) * dashamsha; // (१८ − d) × d
+  return { nati: phala / divisor, phala, dashamsha };
+}
+
+/**
+ * सूर्य/चन्द्र बिम्ब (अंगुल) — पृ.203 (PDF 215) श्लोक ४।
+ *
+ * "गतिर्द्विघ्नी" — सूर्यबिम्ब = २ × सूर्यगति (कला में) ÷ ११;
+ * चन्द्रबिम्ब = चन्द्रगति (कला में) ÷ ७४ (यही पृ.169 के चन्द्रग्रहण अध्याय के
+ * सूत्र हैं, पर यहाँ सूर्यग्रहण के उदाहरण में भी वही अंक आते हैं)।
+ *
+ * पुस्तक: सूर्यगति ६१|१५ (= ६१.२५ कला) → सूर्यबिम्ब ११|८;
+ * चन्द्रगति १२|३|३० (= ७२३.५ कला) → चन्द्रबिम्ब ९|४९
+ * (सूत्र से ९|४७ — २ कला का अन्तर पुस्तक में है, दर्ज docs/35)।
+ *
+ * @param {{sunGati:number, moonGati:number}} args गति (अंश/दिन)
+ * @returns {{suryaBimba:number, chandraBimba:number}} अंगुल में
+ */
+export function suryaChandraBimba({ sunGati, moonGati }) {
+  assertNonNegative('सूर्यगति', sunGati);
+  assertNonNegative('चन्द्रगति', moonGati);
+  const sunKala = sunGati * 60;   // अंश/दिन → कला/दिन
+  const moonKala = moonGati * 60;
+  return { suryaBimba: (2 * sunKala) / 11, chandraBimba: moonKala / 74 };
+}
+
+/**
+ * ग्रहण-खण्ड व ग्रास — पृ.203 (PDF 215) श्लोक ४।
+ *
+ * खण्ड = (छादक + छाद्य) ÷ २ ; ग्रास/छन्न = खण्ड − |शर|
+ * (सूर्यग्रहण में छादक = चन्द्रबिम्ब, छाद्य = सूर्यबिम्ब)।
+ *
+ * पुस्तक: सूर्यबिम्ब ११|८, चन्द्रबिम्ब ९|४९, शर २|२२ →
+ * खण्ड १०|२८, ग्रास **८|६**। ग्रास ऋणात्मक हो तो ग्रहण नहीं।
+ *
+ * @param {{chhadaka:number, chhadya:number, shara:number}} args अंगुल में
+ * @returns {{khanda:number, grasa:number}}
+ */
+export function khandaGrasa({ chhadaka, chhadya, shara }) {
+  assertNonNegative('छादक बिम्ब', chhadaka);
+  assertNonNegative('छाद्य बिम्ब', chhadya);
+  assertFinite('शर', shara);
+  const khanda = (chhadaka + chhadya) / 2;
+  return { khanda, grasa: khanda - Math.abs(shara) };
+}
+
+/**
+ * स्थिति-घटिका — पृ.203 (PDF 215) श्लोक ४।
+ *
+ *   स्थिति = √(१० × (खण्ड + |शर|) × ग्रास) × ५/६ ÷ ग्राह्यबिम्ब
+ *
+ * पुस्तक (सूर्यग्रहण): खण्ड १०|२८, शर २|२२, ग्रास ८|६, ग्राह्य = चन्द्रबिम्ब ९|४९
+ * → मूल ३२|१६, ×५/६ = २६|५४, ÷९|४९ = **२|४४** घटी।
+ *
+ * @param {{khanda:number, shara:number, grasa:number, grahyaBimba:number}} args
+ * @returns {number} स्थिति (घटी में)
+ */
+export function sthitiGhatika({ khanda, shara, grasa, grahyaBimba }) {
+  assertNonNegative('खण्ड', khanda);
+  assertFinite('शर', shara);
+  assertFinite('ग्रास', grasa);
+  if (!(grasa > 0)) throw new Error('ग्रास धनात्मक होना चाहिए (ग्रहण नहीं)');
+  assertFinite('ग्राह्य बिम्ब', grahyaBimba);
+  if (!(grahyaBimba > 0)) throw new Error('ग्राह्य बिम्ब धनात्मक होना चाहिए');
+
+  const root = Math.sqrt(10 * (khanda + Math.abs(shara)) * grasa);
+  return ((root * 5) / 6) / grahyaBimba;
+}
