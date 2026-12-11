@@ -260,3 +260,30 @@ export function sparshaMokshaKala({ madhya, sthiti, lambanaSparsha, lambanaMoksh
   }
   return { sparsha, moksha };
 }
+
+/**
+ * इष्ट-ग्रास — पृ.207–208 (PDF 219–220) श्लोक ७।
+ *
+ * "इष्टं द्विघ्नं छन्नभुणं … रूपार्धोनोपेतम्" — इष्ट (घटी) का दुगुना,
+ * छन्न (अधिकतम ग्रास) से गुणा, स्पर्श-मोक्ष के अन्तर से भाग, फिर
+ * **रूपार्ध (०|३० = आधा रूप) जोड़ो** — इष्ट काल का ग्रास।
+ *
+ * पुस्तक (पृ.207): इष्ट १, द्विघ्न २, छन्न ८|६ → गुणनफल १६|१२;
+ * अन्तर (१६|४४ − ९|३) = ७|४१; भाग २|६; + रूपार्ध ०|३० = **२|३६**।
+ *
+ * ⚠ इकाई/व्युत्पत्ति पूरी नहीं खुली (इष्ट काल है या ग्रास — पन्ने का पाठ
+ * "इष्टे कालोऽस्य ग्रासम्" दोनों ओर खिंचता है); केवल पुस्तक के इसी उदाहरण
+ * से सूत्र लिया गया है, इसलिए इसे PARTIAL रखा गया है — docs/35।
+ *
+ * @param {{ishtaGhati:number, chhanna:number, antara:number}} args
+ *   ishtaGhati = इष्ट काल (घटी), chhanna = अधिकतम ग्रास (अंगुल), antara = स्पर्श-मोक्ष अन्तर (घटी)
+ * @returns {number} इष्ट काल का ग्रास (अंगुल)
+ */
+export function istaGrasa({ ishtaGhati, chhanna, antara }) {
+  assertNonNegative('इष्ट घटी', ishtaGhati);
+  assertNonNegative('छन्न (ग्रास)', chhanna);
+  assertFinite('अन्तर (स्पर्श-मोक्ष)', antara);
+  if (!(antara > 0)) throw new Error('अन्तर धनात्मक होना चाहिए');
+
+  return (ishtaGhati * 2 * chhanna) / antara + 0.5; // ०|३० = आधा रूप
+}
