@@ -99,24 +99,28 @@ test('पृ.205: स्पर्श-लम्बन — नतांश ४६|
   const r = lambana({
     nataAmsa: dmsToDegrees(1, 16, 5, 21), // ४६|५|२१
     vishlesha: dmsToDegrees(0, 19, 1, 21),
+    paksa: 'sparsha',
   });
   near(r.d, 1 + 54 / 60, 0.01, 'दशमांश १|५४');
   near(r.shakra, 12 + 6 / 60, 0.02, 'शक्र १२|६');
   near(r.varga, 4 + 28 / 60, 0.08, 'वर्ग ४|२८');
   near(r.hara, 17 + 42 / 60, 0.15, 'हार १७|४२');
   // पुस्तक १|१७ = ७७ पल; सूक्ष्म गणना ७८.५ पल (पूर्णांकन)
-  near(r.pala, 77, 2, 'लम्बन १|१७ (पल)');
+  near(r.magnitudePala, 77, 2, 'लम्बन परिमाण १|१७ (पल)');
+  assert.ok(r.lambana < 0 && r.pala < 0, 'स्पर्श-लम्बन ऋण');
 });
 
 test('पृ.206: मोक्ष-लम्बन — नतांश ४९|९|१०, विश्लेष १३|४१|५ → हार १८|२८, लम्बन ०|५६', () => {
   const r = lambana({
     nataAmsa: dmsToDegrees(1, 19, 9, 10), // ४९|९|१०
     vishlesha: dmsToDegrees(0, 13, 41, 5),
+    paksa: 'moksha',
   });
   near(r.d, 1 + 22 / 60, 0.01, 'दशमांश १|२२');
   near(r.varga, 4 + 59 / 60, 0.02, 'वर्ग ४|५९');
   near(r.hara, 18 + 28 / 60, 0.05, 'हार १८|२८');
   near(r.pala, 56, 0.5, 'लम्बन ०|५६ (पल)');
+  assert.ok(r.lambana > 0, 'मोक्ष-लम्बन धन');
   // १४ − १|२२ = १२|३८ ही ०|५६ देता है (पुस्तक की छपी १७|१५ से गणना नहीं बनती)
   near(r.shakra, 12 + 38 / 60, 0.01, 'शक्र १२|३८');
 });
@@ -130,6 +134,16 @@ test('पृ.206: मध्य १३|४, स्थिति २|४४, लम
   });
   near(r.sparsha, 9 + 3 / 60, 0.02, 'स्पर्श ९|३');
   near(r.moksha, 16 + 44 / 60, 0.02, 'मोक्ष १६|४४');
+});
+
+test('ऋणात्मक नतांश व ऋणात्मक विश्लेष भी चलते हैं (वर्ग/निरपेक्ष)', () => {
+  const pos = lambana({
+    nataAmsa: dmsToDegrees(1, 19, 9, 10), vishlesha: dmsToDegrees(0, 13, 41, 5), paksa: 'moksha',
+  });
+  const neg = lambana({
+    nataAmsa: -dmsToDegrees(1, 19, 9, 10), vishlesha: -dmsToDegrees(0, 13, 41, 5), paksa: 'moksha',
+  });
+  near(neg.magnitude, pos.magnitude, 1e-12, 'चिह्न से परिमाण नहीं बदलता');
 });
 
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
@@ -147,7 +161,9 @@ test('अमान्य इनपुट पर स्पष्ट त्रु�
   assert.throws(() => suryaChandraBimba({ sunGati: -1, moonGati: 12 }), /सूर्यगति/);
   assert.throws(() => sthitiGhatika({ khanda: 10, shara: 2, grasa: 0, grahyaBimba: 9 }), /ग्रास/);
   assert.throws(() => sthitiGhatika({ khanda: 10, shara: 2, grasa: 8, grahyaBimba: 0 }), /ग्राह्य/);
-  assert.throws(() => lambana({ nataAmsa: -1, vishlesha: 10 }), /नतांश/);
-  assert.throws(() => lambana({ nataAmsa: 40, vishlesha: -1 }), /विश्लेष/);
+  assert.throws(() => lambana({ nataAmsa: 40, vishlesha: 10, paksa: 'गलत' }), /पक्ष/);
+  assert.throws(() => lambana({ nataAmsa: NaN, vishlesha: 10, paksa: 'moksha' }), /नतांश/);
+  assert.throws(() => lambana({ nataAmsa: 40, vishlesha: 140, paksa: 'moksha' }), /विश्लेष/);
   assert.throws(() => sparshaMokshaKala({ madhya: 13, sthiti: -1, lambanaSparsha: 0, lambanaMoksha: 0 }), /स्थिति/);
+  assert.throws(() => sparshaMokshaKala({ madhya: 13, sthiti: 2, lambanaSparsha: 4, lambanaMoksha: 0 }), /स्पर्श/);
 });
