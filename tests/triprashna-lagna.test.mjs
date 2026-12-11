@@ -83,6 +83,36 @@ test('एक ही राशि में: लग्न → इष्टका�
   near(lagna2, lagna, 1e-12, 'भोग्य बदलने से समान-राशि शाखा नहीं बदलती');
 });
 
+test('भोग्यकाल — राशि की सीमाओं पर', () => {
+  // सायन सूर्य ठीक राशि के आरम्भ में → पूरी राशि का उदय शेष
+  near(sunBhogyaKala({ sunNirayana: 0, ayanamsha: 0, udaya: UDAYA }), UDAYA[0], 1e-9, 'मेष ०°');
+  // राशि के अन्त में → लगभग शून्य
+  near(sunBhogyaKala({ sunNirayana: 29.5, ayanamsha: 0, udaya: UDAYA }),
+    0.5 * UDAYA[0] / 30, 1e-9, 'मेष २९।३०');
+  // ठीक ३०° पर अगली राशि का आरम्भ
+  near(sunBhogyaKala({ sunNirayana: 30, ayanamsha: 0, udaya: UDAYA }), UDAYA[1], 1e-9, 'वृष ०°');
+  // ऋणात्मक निरयण सूर्य घूमकर मीन में
+  near(sunBhogyaKala({ sunNirayana: -5, ayanamsha: 0, udaya: UDAYA }),
+    5 * UDAYA[11] / 30, 1e-9, 'मीन २५°');
+  // अयनांश से राशि बदल जाए
+  near(sunBhogyaKala({ sunNirayana: 29.9, ayanamsha: 1, udaya: UDAYA }),
+    29.1 * UDAYA[1] / 30, 1e-9, 'अयनांश से वृष');
+  // भोग्य कभी उस राशि के पूरे उदय से बड़ा नहीं
+  for (const d of [0, 7.5, 15, 22.5, 29.999]) {
+    const b = sunBhogyaKala({ sunNirayana: d, ayanamsha: 0, udaya: UDAYA });
+    assert.ok(b >= 0 && b <= UDAYA[0] + 1e-9, `d=${d} → ${b}`);
+  }
+});
+
+test('शून्य उदयमान पर त्रुटि (शून्य से भाग नहीं)', () => {
+  const bad = UDAYA.slice();
+  bad[1] = 0;
+  assert.throws(() => sunBhogyaKala({ sunNirayana: 0, ayanamsha: 0, udaya: bad }), /शून्य/);
+  assert.throws(() => lagnaFromIshtaKala({
+    sunSayana: 0, ishtaPala: 1, bhogyaPala: 0, udaya: bad,
+  }), /शून्य/);
+});
+
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
   assert.throws(() => lagnaFromIshtaKala({ sunSayana: NaN, ishtaPala: 1, bhogyaPala: 0, udaya: UDAYA }), /परिमित/);
   assert.throws(() => lagnaFromIshtaKala({ sunSayana: SUN, ishtaPala: -1, bhogyaPala: 0, udaya: UDAYA }), /अऋणात्मक/);

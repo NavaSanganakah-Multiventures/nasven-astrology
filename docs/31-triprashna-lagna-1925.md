@@ -89,6 +89,6 @@
 ## सन्दर्भ
 
 - `src/triprashna/lagna.mjs` — `lagnaFromIshtaKala`, `ishtaKalaFromLagna`, `sunBhogyaKala`
-- `tests/triprashna-lagna.test.mjs` — आठ टेस्ट (आगे, भोग्यकाल, पूरा लग्न, भोग्य से बड़ा, उलटा, व्युत्क्रम, समान-राशि, अमान्य इनपुट)
+- `tests/triprashna-lagna.test.mjs` — दस टेस्ट (आगे, भोग्यकाल, पूरा लग्न, भोग्य से बड़ा, उलटा, व्युत्क्रम, समान-राशि, राशि-सीमाएँ, शून्य उदयमान, अमान्य इनपुट)
 - `docs/functions.csv` — 4-03, 4-06 की पंक्तियाँ
 - `docs/29-triprashna-1925.md` — इसी अध्याय का पहला भाग (लङ्कोदय, दिनमान, सायन/निरयण; PR #33)

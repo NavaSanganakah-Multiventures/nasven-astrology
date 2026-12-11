@@ -29,7 +29,10 @@ function validateUdaya(udaya) {
   if (!Array.isArray(udaya) || udaya.length !== 12) {
     throw new Error('उदयमान के बारह मान (मेषादि) चाहिए');
   }
-  udaya.forEach((u, i) => assertNonNegative(`उदयमान[${i}]`, u));
+  udaya.forEach((u, i) => {
+    assertNonNegative(`उदयमान[${i}]`, u);
+    if (u === 0) throw new Error(`उदयमान[${i}] शून्य नहीं हो सकता`);
+  });
 }
 
 const signOf = (deg) => Math.floor(normalizeDegrees(deg) / 30);
@@ -38,6 +41,7 @@ const inSign = (deg) => normalizeDegrees(deg) % 30;
 /**
  * सूर्य का भोग्यकाल (पल) — सायन राशि में बचे अंशों का उदय-समय।
  *
+ * "भोग्य" = भोग करने को शेष (पुस्तक का "रवेर्भोग्यकालः"); इसका उलटा "भुक्त" = बीत चुका।
  * उदय-सारणी सायन राशि-अंशों पर लगती है, इसलिए निरयण सूर्य में अयनांश जोड़कर
  * सायन राशि का शेष भाग निकाला जाता है। पृ.121: सूर्य १।५।४३।१५, अयनांश १८।१०,
  * वृष उदय २५३ → शेष ६।६।४५ → ५१।३३ पल (पुस्तक का पूर्णांक ५०)।
