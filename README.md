@@ -4,13 +4,13 @@
 सम्पादक केदारदत्त जोशी) पर आधारित अपना गणित-इंजन। लक्ष्य: पुस्तक के क्रम में हर गणना को
 फंक्शन बनाकर, हर फंक्शन को पुस्तक के अपने उदाहरण से सत्यापित करना।
 
-## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 का आरम्भ)
+## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 का आरम्भ + अधिकार 5 का ग्रास-भाग)
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
 | IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 55 | नियम/पन्ना तय, कोड नहीं |
+| PARTIAL | 8 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| PLANNED | 54 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -29,6 +29,11 @@
 `src/panchatara/shighra.mjs` — `shighrochcha`, `shighraKendra`, `shighraPhala`, `mandaPhalaTara`,
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
+
+**अधिकार 5 (चन्द्रग्रहण) — छन्न व खग्रास (1925 स्कैन, मुद्रित पृ.170–173 = PDF 182–185):**
+`src/chandragrahana/grasa.mjs` — `manaikyaKhanda`, `chhanna`, `grahanaGrasa`; टेस्ट
+`tests/chandragrahana-grasa.test.mjs` (खण्ड १९।३९, शर −२।५० → छन्न २२।२९ → खग्रास)।
+5-06 PARTIAL — स्थिति/मर्द/स्पर्श-मोक्ष की विधि बाकी (`docs/32` में खुले प्रश्न)।
 
 **अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।

@@ -58,7 +58,7 @@ id,adhikara_no,adhikara,function_name,printed_name,purpose,inputs,output,rule_re
 5-03,5,चन्द्रग्रहणाधिकार,sthitiGhatika,स्थिति-घटिका,ग्रहण की स्थिति (घटी-पल),"manendra, bimba",sthiti,म. 173,173,260,PLANNED,page-read,
 5-04,5,चन्द्रग्रहणाधिकार,mardha,मर्द,ग्रहण का मर्द (अन्तर),"bimba, sthiti",mardha,म. 173,173,260,PLANNED,page-read,
 5-05,5,चन्द्रग्रहणाधिकार,sparshaMadhyaMoksha,स्पर्श-मध्य-मोक्ष,"ग्रहण के स्पर्श, मध्य और मोक्ष काल","sthiti, mardha",three times,म. 173,173,260,PLANNED,page-read,
-5-06,5,चन्द्रग्रहणाधिकार,khagrasa,खग्रास,खग्रास/ग्रास-परिमाण,"bimba, sthiti",grasa,म. 173,173,260,PLANNED,page-read,
+5-06,5,चन्द्रग्रहणाधिकार,khagrasa,खग्रास/ग्रास,"मानैक्यखण्ड − शर = छन्न; छन्न > ग्राह्यबिम्ब हो तो खग्रास, शेष खच्छन्न","chhadaka bimba, chhadya bimba, shara, grahya bimba","grasa, khagrasa, khachhanna",पृ.170–173 श्लोक ४,170-173,182-185,PARTIAL,page-read,"पृ.173 उदाहरण: (२८।१०+११।८)/२ = १९।३९ (छपा १९।३८), शर −२।५० → छन्न २२।२९ (छपा २२।२८); छन्न > ११।८ → खग्रास; स्थिति/मर्द/स्पर्श-मोक्ष बाकी"
 6-01,6,सूर्यग्रहणाधिकार,amantaKala,अमान्त काल,सूर्यग्रहण के लिए अमावस्या का अमान्त काल,"tithi, gati",amanta kala,म. 193,193,280,PLANNED,page-read,
 6-02,6,सूर्यग्रहणाधिकार,dhvantakala,ध्वान्त काल,ध्वान्त (अन्धकार) काल का मान,amanta kala,dhvanta,म. 193,193,280,PLANNED,page-read,
 6-03,6,सूर्यग्रहणाधिकार,nimitta,निमित्त,ग्रहण के निमित्त/विवेध-शर आदि,graha positions,nimitta,म. 193,193,280,PLANNED,page-read,
