@@ -79,7 +79,9 @@ test('सीमा-स्थितियाँ: छन्न ठीक ० औ�
 
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
   assert.throws(() => manaikyaKhanda(NaN, 10), /परिमित/);
-  assert.throws(() => manaikyaKhanda(-1, 10), /अऋणात्मक/);
+  assert.throws(() => manaikyaKhanda(-1, 10), /धनात्मक/);
+  assert.throws(() => manaikyaKhanda(0, 10), /धनात्मक/);
+  assert.throws(() => manaikyaKhanda(10, 0), /धनात्मक/);
   assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: NaN, grahyaBimba: 11 }), /परिमित/);
   assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: 1, grahyaBimba: -2 }), /धनात्मक/);
   assert.throws(() => grahanaGrasa({ chhadakaBimba: 0, chhadyaBimba: 11, shara: 1, grahyaBimba: 11 }), /धनात्मक/);

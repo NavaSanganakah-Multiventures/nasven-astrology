@@ -31,16 +31,19 @@
 // ग्राह्य = जिसका ग्रहण है (चन्द्रग्रहण में चन्द्र, सूर्यग्रहण में सूर्य)।
 //
 // ⚠ स्थिति-घटिका व मर्द पृ.173 पर अलग सूत्र हैं — वे `sthiti.mjs` (5-03/5-04) में।
-import { assertFinite, assertNonNegative } from '../core/validate.mjs';
+import { assertFinite } from '../core/validate.mjs';
 
 /**
  * मानैक्यखण्ड — छादक व छाद्य बिम्बों के योग का आधा (पृ.170 श्लोक ४)।
+ * बिम्ब धनात्मक हों (शून्य-व्यास गोलक अमान्य) — `grahanaGrasa` की ही जाँच।
  * @param {number} chhadakaBimba छादक का बिम्ब (अंगुल)
  * @param {number} chhadyaBimba छाद्य का बिम्ब (अंगुल)
  */
 export function manaikyaKhanda(chhadakaBimba, chhadyaBimba) {
-  assertNonNegative('छादक बिम्ब', chhadakaBimba);
-  assertNonNegative('छाद्य बिम्ब', chhadyaBimba);
+  assertFinite('छादक बिम्ब', chhadakaBimba);
+  assertFinite('छाद्य बिम्ब', chhadyaBimba);
+  if (!(chhadakaBimba > 0)) throw new Error(`छादक बिम्ब धनात्मक होना चाहिए (मिला: ${chhadakaBimba})`);
+  if (!(chhadyaBimba > 0)) throw new Error(`छाद्य बिम्ब धनात्मक होना चाहिए (मिला: ${chhadyaBimba})`);
   return (chhadakaBimba + chhadyaBimba) / 2;
 }
 
