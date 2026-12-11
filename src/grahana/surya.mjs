@@ -178,3 +178,68 @@ export function sthitiGhatika({ khanda, shara, grasa, grahyaBimba }) {
   const root = Math.sqrt(10 * (khanda + Math.abs(shara)) * grasa);
   return ((root * 5) / 6) / grahyaBimba;
 }
+
+/**
+ * लम्बन — पृ.205–206 (PDF 217–218) श्लोक २ व ५ का अन्तिम संस्कार।
+ *
+ * "त्रिभोनोदयार्कविश्लेष" (त्रिभोनलग्न − सूर्य का अन्तर) का दशमांश d;
+ * "शक्राः" (= १४, इन्द्र की भूतसंख्या) में से d घटाकर शक्र;
+ * द्वाविंशांश = नतांश ÷ २२, उसका वर्ग = वर्ग;
+ * हार = १२ + वर्ग + (वर्ग − २) ÷ २;
+ * लम्बन = (शक्र × d) ÷ हार   (घटी में; ×६० = पल)।
+ *
+ * स्पर्श (पृ.205): नतांश ४६|५|२१, विश्लेष १९|१|२१ → d १|५४, शक्र १२|६,
+ *   वर्ग ४|२८, हार १७|४२ → लम्बन **१|१७** (हमारा सूक्ष्म १|१८.५)।
+ * मोक्ष (पृ.206): नतांश ४९|९|१०, विश्लेष १३|४१|५ → d १|२२, शक्र १२|३८,
+ *   वर्ग ४|५९, हार १८|२८ → लम्बन **०|५६** (हमारा ०|५६.१)।
+ *
+ * ⚠ मोक्ष की पंक्ति में पुस्तक "शक्राः १७|१५" छापती है, पर १४ − १|२२ = १२|३८
+ * होता है और केवल इसी से ०|५६ बनता है; १७|१५ को शक्र मानने पर १|१७ आता है।
+ * पन्ने का अंक जस का तस docs/35 में दर्ज है — अनुमान से नहीं बदला।
+ *
+ * @param {{nataAmsa:number, vishlesha:number}} args
+ *   nataAmsa = नतांश (अंश), vishlesha = |त्रिभोनलग्न − सूर्य| (अंश)
+ * @returns {{lambana:number, pala:number, d:number, shakra:number, varga:number, hara:number}}
+ *   lambana = घटी में, pala = पल में
+ */
+export function lambana({ nataAmsa, vishlesha }) {
+  assertNonNegative('नतांश', nataAmsa);
+  assertFinite('विश्लेष', vishlesha);
+  if (!(vishlesha >= 0)) throw new Error('विश्लेष अऋणात्मक होना चाहिए');
+
+  const d = vishlesha / 10;          // दशमांश
+  const shakra = 14 - d;             // शक्र = १४ − d
+  const product = shakra * d;        // शक्र × दशमांश
+  const dwidwayamsha = nataAmsa / 22;
+  const varga = dwidwayamsha * dwidwayamsha;
+  const hara = 12 + varga + (varga - 2) / 2;
+  if (!(hara > 0)) throw new Error('हार धनात्मक होना चाहिए');
+
+  const lamb = product / hara;
+  return { lambana: lamb, pala: lamb * 60, d, shakra, varga, hara };
+}
+
+/**
+ * स्पर्श व मोक्ष काल — पृ.206 (PDF 218) श्लोक ५।
+ *
+ * मध्य (पर्वान्त) से स्थिति घटाकर/जोड़कर, फिर अपने-अपने लम्बन से संस्कार:
+ *   स्पर्श = मध्य − स्थिति + लम्बन(स्पर्श)   [स्पर्श-लम्बन प्रायः ऋण होता है]
+ *   मोक्ष  = मध्य + स्थिति + लम्बन(मोक्ष)    [मोक्ष-लम्बन प्रायः धन होता है]
+ *
+ * पुस्तक: मध्य १३|४, स्थिति २|४४, स्पर्श-लम्बन −१|१७, मोक्ष-लम्बन +०|५६
+ * → स्पर्श **९|३**, मोक्ष **१६|४४**।
+ *
+ * @param {{madhya:number, sthiti:number, lambanaSparsha:number, lambanaMoksha:number}} args
+ *   सभी घटी में (लम्बन का चिह्न सहित; पल में हो तो ÷६० करके दें)
+ * @returns {{sparsha:number, moksha:number}} घटी में
+ */
+export function sparshaMokshaKala({ madhya, sthiti, lambanaSparsha, lambanaMoksha }) {
+  assertFinite('मध्य', madhya);
+  assertNonNegative('स्थिति', sthiti);
+  assertFinite('स्पर्श-लम्बन', lambanaSparsha);
+  assertFinite('मोक्ष-लम्बन', lambanaMoksha);
+  return {
+    sparsha: madhya - sthiti + lambanaSparsha,
+    moksha: madhya + sthiti + lambanaMoksha,
+  };
+}

@@ -3,7 +3,7 @@
 // अपेक्षित अंक पन्ने से पढ़े हैं; पूरी पढ़ाई docs/35-suryagrahana-lambana-1925.md में।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { amantaKala, nataAmsa, nati, suryaChandraBimba, khandaGrasa, sthitiGhatika } from '../src/grahana/surya.mjs';
+import { amantaKala, nataAmsa, nati, suryaChandraBimba, khandaGrasa, sthitiGhatika, lambana, sparshaMokshaKala } from '../src/grahana/surya.mjs';
 import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
 
 const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) < eps, `${label}: ${a} vs ${b}`);
@@ -95,6 +95,43 @@ test('पृ.203: स्थिति २|४४ घटी', () => {
   near(st, 2 + 44 / 60, 0.02, 'स्थिति २|४४ घटी');
 });
 
+test('पृ.205: स्पर्श-लम्बन — नतांश ४६|५|२१, विश्लेष १९|१|२१ → हार १७|४२, लम्बन १|१७', () => {
+  const r = lambana({
+    nataAmsa: dmsToDegrees(1, 16, 5, 21), // ४६|५|२१
+    vishlesha: dmsToDegrees(0, 19, 1, 21),
+  });
+  near(r.d, 1 + 54 / 60, 0.01, 'दशमांश १|५४');
+  near(r.shakra, 12 + 6 / 60, 0.02, 'शक्र १२|६');
+  near(r.varga, 4 + 28 / 60, 0.08, 'वर्ग ४|२८');
+  near(r.hara, 17 + 42 / 60, 0.15, 'हार १७|४२');
+  // पुस्तक १|१७ = ७७ पल; सूक्ष्म गणना ७८.५ पल (पूर्णांकन)
+  near(r.pala, 77, 2, 'लम्बन १|१७ (पल)');
+});
+
+test('पृ.206: मोक्ष-लम्बन — नतांश ४९|९|१०, विश्लेष १३|४१|५ → हार १८|२८, लम्बन ०|५६', () => {
+  const r = lambana({
+    nataAmsa: dmsToDegrees(1, 19, 9, 10), // ४९|९|१०
+    vishlesha: dmsToDegrees(0, 13, 41, 5),
+  });
+  near(r.d, 1 + 22 / 60, 0.01, 'दशमांश १|२२');
+  near(r.varga, 4 + 59 / 60, 0.02, 'वर्ग ४|५९');
+  near(r.hara, 18 + 28 / 60, 0.05, 'हार १८|२८');
+  near(r.pala, 56, 0.5, 'लम्बन ०|५६ (पल)');
+  // १४ − १|२२ = १२|३८ ही ०|५६ देता है (पुस्तक की छपी १७|१५ से गणना नहीं बनती)
+  near(r.shakra, 12 + 38 / 60, 0.01, 'शक्र १२|३८');
+});
+
+test('पृ.206: मध्य १३|४, स्थिति २|४४, लम्बन −१|१७/ +०|५६ → स्पर्श ९|३, मोक्ष १६|४४', () => {
+  const r = sparshaMokshaKala({
+    madhya: 13 + 4 / 60,
+    sthiti: 2 + 44 / 60,
+    lambanaSparsha: -(1 + 17 / 60),
+    lambanaMoksha: 56 / 60,
+  });
+  near(r.sparsha, 9 + 3 / 60, 0.02, 'स्पर्श ९|३');
+  near(r.moksha, 16 + 44 / 60, 0.02, 'मोक्ष १६|४४');
+});
+
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
   assert.throws(() => amantaKala({
     panchangaGhati: 12, remainingDegrees: REMAINING,
@@ -110,4 +147,7 @@ test('अमान्य इनपुट पर स्पष्ट त्रु�
   assert.throws(() => suryaChandraBimba({ sunGati: -1, moonGati: 12 }), /सूर्यगति/);
   assert.throws(() => sthitiGhatika({ khanda: 10, shara: 2, grasa: 0, grahyaBimba: 9 }), /ग्रास/);
   assert.throws(() => sthitiGhatika({ khanda: 10, shara: 2, grasa: 8, grahyaBimba: 0 }), /ग्राह्य/);
+  assert.throws(() => lambana({ nataAmsa: -1, vishlesha: 10 }), /नतांश/);
+  assert.throws(() => lambana({ nataAmsa: 40, vishlesha: -1 }), /विश्लेष/);
+  assert.throws(() => sparshaMokshaKala({ madhya: 13, sthiti: -1, lambanaSparsha: 0, lambanaMoksha: 0 }), /स्थिति/);
 });
