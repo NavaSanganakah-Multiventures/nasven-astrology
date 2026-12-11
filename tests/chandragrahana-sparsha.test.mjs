@@ -50,4 +50,7 @@ test('अमान्य इनपुट पर स्पष्ट त्रु�
   assert.throws(() => sparshaMokshaSthiti({ sthiti: -1, samskaraPalas: 3 }), /अऋणात्मक/);
   assert.throws(() => sparshaMokshaSthiti({ sthiti: 1, samskaraPalas: NaN }), /परिमित/);
   assert.throws(() => mardaKhandas({ mardha: 1, samskaraPalas: -2 }), /अऋणात्मक/);
+  // दिशा 0/1 या "true" नहीं — केवल बूलियन
+  assert.throws(() => sparshaMokshaSthiti({ sthiti: 1, samskaraPalas: 3, adhika: 1 }), /बूलियन/);
+  assert.throws(() => mardaKhandas({ mardha: 1, samskaraPalas: 3, adhika: 'true' }), /बूलियन/);
 });

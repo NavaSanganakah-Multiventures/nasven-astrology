@@ -17,6 +17,14 @@
 // यहाँ संस्कार-पल सीधे इनपुट हैं (उदाहरण का ३ पल) और 5-05 PARTIAL है (docs/34)।
 import { assertNonNegative } from '../core/validate.mjs';
 
+/** दिशा-चिह्न बूलियन ही हो — 0/1 या "true" चुपचाप न चलें */
+function assertBoolean(name, value) {
+  if (typeof value !== 'boolean') {
+    throw new Error(`${name} बूलियन होना चाहिए (मिला: ${value})`);
+  }
+  return value;
+}
+
 /**
  * स्पर्श व मोक्ष की स्थिति (घटी) — पृ.175 श्लोक ६ से।
  *
@@ -27,6 +35,7 @@ import { assertNonNegative } from '../core/validate.mjs';
 export function sparshaMokshaSthiti({ sthiti, samskaraPalas, adhika = true }) {
   assertNonNegative('स्थिति', sthiti);
   assertNonNegative('संस्कार (पल)', samskaraPalas);
+  assertBoolean('adhika', adhika);
   const s = (adhika ? samskaraPalas : -samskaraPalas) / 60; // पल → घटी
   return {
     sparshaSthiti: sthiti + s,
@@ -43,6 +52,7 @@ export function sparshaMokshaSthiti({ sthiti, samskaraPalas, adhika = true }) {
 export function mardaKhandas({ mardha, samskaraPalas, adhika = true }) {
   assertNonNegative('मर्द', mardha);
   assertNonNegative('संस्कार (पल)', samskaraPalas);
+  assertBoolean('adhika', adhika);
   const s = (adhika ? samskaraPalas : -samskaraPalas) / 60; // पल → घटी
   return {
     sammilanaMarda: mardha + s,
