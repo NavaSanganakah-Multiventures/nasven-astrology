@@ -2,30 +2,55 @@
 // अपेक्षित अंक पन्ने से पढ़े हैं (docs/31)। पुस्तक की दो अंतिम जोड़-भूलें वहीं दर्ज हैं।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lagnaFromIshtaKala, ishtaKalaFromLagna } from '../src/triprashna/lagna.mjs';
+import { lagnaFromIshtaKala, ishtaKalaFromLagna, sunBhogyaKala } from '../src/triprashna/lagna.mjs';
 import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
 
 const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) < eps, `${label}: ${a} vs ${b}`);
 
 // पृ.118 के उदाहरण का स्थानीय उदयमान (वही स्थान, इसलिए पृ.121 में भी वही अंक)
 const UDAYA = [221, 253, 304, 342, 345, 335, 335, 345, 342, 304, 253, 221];
-const SUN = dmsToDegrees(1, 5, 43, 15);          // सायन सूर्य १।५।४३।१५
+const SUN = dmsToDegrees(1, 5, 43, 15);          // निरयण सूर्य १।५।४३।१५ (पुस्तक का अंक)
+const AYANAMSHA = dmsToDegrees(0, 18, 10, 0);    // पृ.121 के उदाहरण का अयनांश १८।१०
+const SUN_SAYANA = SUN + AYANAMSHA;              // १।२३।५३।१५
 const BHOGYA = 50;                               // "दृक्प्रकारेण जातो भोग्यकालः ५०"
 
 test('पृ.121 (आगे): इष्ट ४०, सूर्य १।५।४३।१५, वृष उदय २५३ → फल ४।४४।३५, लग्न १।१०।२७।५०', () => {
-  const lagna = lagnaFromIshtaKala({
-    sunSayana: SUN, ishtaPala: 40, bhogyaPala: BHOGYA, udaya: UDAYA,
+  const lagnaSayana = lagnaFromIshtaKala({
+    sunSayana: SUN_SAYANA, ishtaPala: 40, bhogyaPala: BHOGYA, udaya: UDAYA,
   });
-  const phala = lagna - SUN;
+  const phala = lagnaSayana - SUN_SAYANA;
   assert.deepEqual(degreesToDms(phala), { rashi: 0, amsha: 4, kala: 44, vikala: 35 });
-  assert.deepEqual(degreesToDms(lagna), { rashi: 1, amsha: 10, kala: 27, vikala: 50 });
-  // पुस्तक ने १।११।०।२७।५० छापा है — उसकी जोड़ में ३३ कला अधिक (फल ठीक है)। यह अंतर यहीं पकड़ा गया:
-  near(dmsToDegrees(1, 11, 0, 27) - lagna, 0.5437, 0.01, 'छपे लग्न की भूल');
+  // निरयण लग्न = सायन लग्न − अयनांश
+  assert.deepEqual(degreesToDms(lagnaSayana - AYANAMSHA), { rashi: 1, amsha: 10, kala: 27, vikala: 50 });
+  // पुस्तक में "११।०।२७।५०" छपा है — अंक वही, पर विभाजक आगे-पीछे; सही १।१०।२७।५०।
+});
+
+test('पृ.121: भोग्यकाल — सायन शेष ६।६।४५ × २५३/३० = ५१।३३ (पुस्तक का पूर्णांक ५०)', () => {
+  const bhogya = sunBhogyaKala({ sunNirayana: SUN, ayanamsha: AYANAMSHA, udaya: UDAYA });
+  const remaining = 6 + 6 / 60 + 45 / 3600;
+  near(bhogya, (remaining * 253) / 30, 1e-9, 'सायन शेष से भोग्य');
+  near(bhogya, 51 + 33 / 60, 0.01, '५१।३३ पल');
+  near(bhogya - 50, 1.55, 0.02, 'पुस्तक के ५० से अंतर (पूर्णांकन)');
+});
+
+test('पृ.121: निरयण सूर्य + अयनांश + भोग्यकाल → निरयण लग्न १।१०।२७।५०', () => {
+  const bhogya = sunBhogyaKala({ sunNirayana: SUN, ayanamsha: AYANAMSHA, udaya: UDAYA });
+  const lagnaSayana = lagnaFromIshtaKala({
+    sunSayana: SUN_SAYANA, ishtaPala: 40, bhogyaPala: bhogya, udaya: UDAYA,
+  });
+  near(lagnaSayana - AYANAMSHA, dmsToDegrees(1, 10, 27, 50), 0.001, 'निरयण लग्न');
+});
+
+test('पृ.121: भोग्य से बड़ा इष्ट — ६३० पल → सायन लग्न ३।२४।१२।३७', () => {
+  const lagna = lagnaFromIshtaKala({
+    sunSayana: SUN_SAYANA, ishtaPala: 630, bhogyaPala: BHOGYA, udaya: UDAYA,
+  });
+  near(lagna, dmsToDegrees(3, 24, 12, 37), 0.002, 'सायन लग्न');
 });
 
 test('पृ.121 (उलटा): लग्न ३।२४।१२।३७ → २७६ + भोग्य ५० + मिथुन ३०४ = ६३० पल', () => {
   const total = ishtaKalaFromLagna({
-    sunSayana: SUN,
+    sunSayana: SUN_SAYANA,
     lagnaSayana: dmsToDegrees(3, 24, 12, 37),
     bhogyaPala: BHOGYA,
     udaya: UDAYA,
@@ -39,21 +64,21 @@ test('पृ.121 (उलटा): लग्न ३।२४।१२।३७ →
 
 test('उलटा और सीधा एक-दूसरे के व्युत्क्रम हैं (६३० पल ↔ ३।२४।१२।३७)', () => {
   const lagna = lagnaFromIshtaKala({
-    sunSayana: SUN, ishtaPala: 630, bhogyaPala: BHOGYA, udaya: UDAYA,
+    sunSayana: SUN_SAYANA, ishtaPala: 630, bhogyaPala: BHOGYA, udaya: UDAYA,
   });
   near(lagna, dmsToDegrees(3, 24, 12, 37), 0.001, 'पुनः लग्न');
 });
 
 test('एक ही राशि में: लग्न → इष्टकाल वापस ४० पल', () => {
   const lagna = lagnaFromIshtaKala({
-    sunSayana: SUN, ishtaPala: 40, bhogyaPala: BHOGYA, udaya: UDAYA,
+    sunSayana: SUN_SAYANA, ishtaPala: 40, bhogyaPala: BHOGYA, udaya: UDAYA,
   });
   near(ishtaKalaFromLagna({
-    sunSayana: SUN, lagnaSayana: lagna, bhogyaPala: BHOGYA, udaya: UDAYA,
+    sunSayana: SUN_SAYANA, lagnaSayana: lagna, bhogyaPala: BHOGYA, udaya: UDAYA,
   }), 40, 1e-9, 'इष्टकाल');
   // भोग्य ५० या १०० — दोनों में इष्ट ४० छोटा है, इसलिए लग्न वही रहना चाहिए
   const lagna2 = lagnaFromIshtaKala({
-    sunSayana: SUN, ishtaPala: 40, bhogyaPala: 100, udaya: UDAYA,
+    sunSayana: SUN_SAYANA, ishtaPala: 40, bhogyaPala: 100, udaya: UDAYA,
   });
   near(lagna2, lagna, 1e-12, 'भोग्य बदलने से समान-राशि शाखा नहीं बदलती');
 });
