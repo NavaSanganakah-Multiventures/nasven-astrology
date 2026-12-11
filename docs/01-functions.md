@@ -87,7 +87,7 @@
 | 5-02 | `chandraBimba` | चन्द्र-बिम्ब | चन्द्रबिम्ब व भूबिम्ब के मान | 173 | page-read | PLANNED |
 | 5-03 | `sthitiGhatika` | स्थिति-घटिका | ग्रहण की स्थिति (घटी-पल) | 173 | page-read | PLANNED |
 | 5-04 | `mardha` | मर्द | ग्रहण का मर्द (अन्तर) | 173 | page-read | PLANNED |
-| 5-05 | `sparshaMadhyaMoksha` | स्पर्श-मध्य-मोक्ष | ग्रहण के स्पर्श, मध्य और मोक्ष काल | 173 | page-read | PLANNED |
+| 5-05 | `sparshaMokshaSthiti`, `mardaKhandas` | स्पर्श-मोक्ष स्थिति व मर्द-खण्ड | व्यंग्य-संस्कार से स्पर्श/मोक्ष की स्थिति और खग्रास-मर्द के खण्ड | 175–176 | page-read | PARTIAL |
 | 5-06 | `khagrasa` | खग्रास | खग्रास/ग्रास-परिमाण | 173 | page-read | PLANNED |
 
 ## 6. सूर्यग्रहणाधिकार
