@@ -36,7 +36,9 @@ test('पृ.172: ग्रास १६।४८ > चन्द्र ११।
   assert.equal(r.exists, true);
   assert.equal(r.khagrasa, true);
   near(r.grasa, dmsToDegrees(0, 16, 48), 0.02, 'ग्रास');
-  near(r.khachhanna, dmsToDegrees(0, 5, 41), 0.03, 'खच्छन्न/खग्रास-अंश');
+  // खोः छन्न−ग्राह्य = (१९|३८|३०−२|५०) − ११|७ = ५|४१।३० (पुस्तक ५|४१ छापता है)
+  near(r.khachhanna, dmsToDegrees(0, 5, 41.5), 0.02, 'खच्छन्न/खग्रास-अंश');
+  near(Math.min(r.grasa, CHANDRA), CHANDRA, 1e-9, 'खग्रास में वास्तविक आच्छन्न भाग = पूरा ग्राह्य');
 });
 
 test('आंशिक ग्रहण: शर १८ अंगुल → ग्रास १।३८।३०, खग्रास नहीं', () => {
@@ -60,9 +62,27 @@ test('शर खण्ड से बड़ा → ग्रहण ही नह�
   assert.equal(r.khachhanna, 0);
 });
 
+test('सीमा-स्थितियाँ: छन्न ठीक ० और छन्न ठीक ग्राह्य', () => {
+  const khanda = manaikyaKhanda(BHU, CHANDRA); // १९|३८|३०
+  const edge0 = grahanaGrasa({ chhadakaBimba: BHU, chhadyaBimba: CHANDRA, shara: khanda, grahyaBimba: CHANDRA });
+  assert.equal(edge0.exists, false, 'छन्न ठीक ० → ग्रहण नहीं');
+  assert.equal(edge0.chhanna, 0);
+  assert.equal(edge0.grasa, 0);
+  const edgeG = grahanaGrasa({ chhadakaBimba: BHU, chhadyaBimba: CHANDRA, shara: khanda - CHANDRA, grahyaBimba: CHANDRA });
+  assert.equal(edgeG.exists, true, 'छन्न ठीक ग्राह्य → ग्रहण है');
+  assert.equal(edgeG.khagrasa, false, 'छन्न = ग्राह्य → खग्रास नहीं (छन्न > ग्राह्य ही खग्रास)');
+  near(edgeG.chhanna, CHANDRA, 1e-12, 'छन्न = ग्राह्य');
+  assert.equal(edgeG.khachhanna, 0);
+  // no-eclipse फ़ील्ड
+  assert.equal(edge0.khanda, khanda);
+});
+
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
   assert.throws(() => manaikyaKhanda(NaN, 10), /परिमित/);
   assert.throws(() => manaikyaKhanda(-1, 10), /अऋणात्मक/);
   assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: NaN, grahyaBimba: 11 }), /परिमित/);
-  assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: 1, grahyaBimba: -2 }), /अऋणात्मक/);
+  assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: 1, grahyaBimba: -2 }), /धनात्मक/);
+  assert.throws(() => grahanaGrasa({ chhadakaBimba: 0, chhadyaBimba: 11, shara: 1, grahyaBimba: 11 }), /धनात्मक/);
+  assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 0, shara: 1, grahyaBimba: 0 }), /धनात्मक/);
+  assert.throws(() => grahanaGrasa({ chhadakaBimba: 28, chhadyaBimba: 11, shara: 1, grahyaBimba: 12 }), /बराबर/);
 });

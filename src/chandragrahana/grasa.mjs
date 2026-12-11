@@ -63,9 +63,18 @@ export function chhanna({ chhadakaBimba, chhadyaBimba, shara }) {
  *
  * @param {{chhadakaBimba:number, chhadyaBimba:number, shara:number, grahyaBimba:number}} args
  * @returns {{exists:boolean, khanda:number, chhanna:number, grasa:number, khagrasa:boolean, khachhanna:number}}
+ *   `grasa` यहाँ छन्न (गणनागत अतिक्रमण) है — खग्रास में यह ग्राह्यबिम्ब से बड़ा हो सकता है;
+ *   वास्तव में आच्छन्न भाग `Math.min(grasa, grahyaBimba)` है। तीनों बिम्ब धनात्मक हों और
+ *   ग्राह्यबिम्ब छाद्यबिम्ब के बराबर हो (दोनों वही ग्राह्य गोलक हैं)।
  */
 export function grahanaGrasa({ chhadakaBimba, chhadyaBimba, shara, grahyaBimba }) {
-  assertNonNegative('ग्राह्य बिम्ब', grahyaBimba);
+  for (const [name, v] of [['छादक बिम्ब', chhadakaBimba], ['छाद्य बिम्ब', chhadyaBimba], ['ग्राह्य बिम्ब', grahyaBimba]]) {
+    assertFinite(name, v);
+    if (!(v > 0)) throw new Error(`${name} धनात्मक होना चाहिए (मिला: ${v})`);
+  }
+  if (Math.abs(grahyaBimba - chhadyaBimba) > 1e-9) {
+    throw new Error(`ग्राह्य बिम्ब छाद्य बिम्ब के बराबर होना चाहिए (मिला: ग्राह्य ${grahyaBimba}, छाद्य ${chhadyaBimba})`);
+  }
   const khanda = manaikyaKhanda(chhadakaBimba, chhadyaBimba);
   const c = khanda - Math.abs(assertFinite('शर', shara));
 
