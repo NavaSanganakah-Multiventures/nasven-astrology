@@ -123,8 +123,13 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   for (const p of Object.keys(NAMES)) {
     // सूर्य/चन्द्र के लिए **स्पष्ट गति** (पृ.42 का गति-फल, चतुर्थांश-चिह्न सहित);
     // बाकी के लिए मध्यम गति (उनका गति-सूत्र अभी नहीं उतारा)
-    // स्पष्ट दैनिक गति — संख्यात्मक रूप से, अपनी ही कड़ी से (सभी नौ पिंडों के लिए एक ही विधि)
-    const gati = sphutaGatiNumerical(p, { ahargana, chakra, source: src });
+    // स्पष्ट दैनिक गति
+    //   सूर्य: **पुस्तक का सीधा नियम (पृ.41)** — मन्दकेन्द्र की भुज → कोटि → (११−को/२०)(को/२०)÷१३
+    //   बाकी: संख्यात्मक रूप से, अपनी ही कड़ी से
+    //   (चन्द्र का ×२⅓ नियम अभी नहीं लगाया — उससे सुधार बहुत छोटा आता है, जाँच बाकी)
+    const gati = p === 'surya'
+      ? gatiPhala(su.kendra, DAILY_GATI_DEG.surya * 60).gatiKala / 60
+      : sphutaGatiNumerical(p, { ahargana, chakra, source: src });
     const ishtaMove = gati * t.days;
     const deshMove = desh.kala / 60;            // कला → अंश (सही: पुस्तक के नियम अनुसार, गति से गुणा नहीं)
     const deg = ((udaya[p] + ishtaMove + deshMove) % 360 + 360) % 360;

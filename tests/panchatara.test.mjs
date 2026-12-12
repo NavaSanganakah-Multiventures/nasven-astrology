@@ -80,14 +80,71 @@ test('पृ.92: मन्दांक सारणियाँ — मङ्ग
   assert.ok(o);
 });
 
-test('पृ.94 श्लोक १०: कड़ी — आधा शीघ्र, पूरा मन्द, शेष आधा शीघ्र', () => {
+test('पृ.94 श्लोक १०: कड़ी — आधा शीघ्र, पूरा मन्द, फिर पूरा द्वितीय शीघ्र', () => {
   const r = dwitiyaShighraPhala('guru', { madhyamaRavi: 204.61, madhyamaGraha: 120.5 });
   // पहला शीघ्रफल आधा ही जुड़ता है
   assert.ok(Math.abs(r.withHalf - (120.5 + r.shighra1 / 2)) < 1e-9);
-  // मन्दफल मध्यम पर पूरा जुड़ता है (आधे-शीघ्र वाली स्थिति पर नहीं)
+  // मन्दफल मध्यम पर पूरा जुड़ता है (आधे-शीघ्र वाली स्थिति पर नहीं — पृ.96 का गुरु-उदाहरण)
   assert.ok(Math.abs(r.mandaSanskrta - (120.5 + r.mandaPhala)) < 1e-9);
-  // अंतिम स्पष्ट = मन्द-संस्कृत + शेष आधा शीघ्रफल
-  assert.ok(Math.abs(r.sphuta - (r.mandaSanskrta + r.shighra2 / 2)) < 1e-9);
+  // दृक्केन्द्र = प्रथम शीघ्रकेन्द्र − मन्दफल (पृ.96 की टीका)
+  assert.ok(Math.abs(r.kendra2 - ((r.kendra1 - r.mandaPhala + 360) % 360)) < 1e-9);
+  // अंतिम स्पष्ट = मन्द-संस्कृत + **पूरा** द्वितीय शीघ्रफल ("शेष-आधा" का शब्दार्थ यहाँ नहीं)
+  assert.ok(Math.abs(r.sphuta - ((r.mandaSanskrta + r.shighra2 + 360) % 360)) < 1e-9);
+});
+
+test('पृ.95–96: गुरु का हल किया उदाहरण — शक १५३०, अहर्गण २३८ (1925 खेमराज)', () => {
+  const D = (r, a, k = 0, v = 0) => r * 30 + a + k / 60 + v / 3600;
+  const amp = (got, want) => {
+    let d = Math.abs((((got - want) % 360) + 360) % 360);
+    if (d > 180) d = 360 - d;
+    return d * 60;                     // कला (arcmin)
+  };
+  const close = (got, want, tolArcmin, label) =>
+    assert.ok(amp(got, want) <= tolArcmin, `${label}: ${got} vs ${want} (${amp(got, want).toFixed(1)}')`);
+
+  const r = dwitiyaShighraPhala('guru', {
+    madhyamaRavi: D(1, 4, 13, 42),
+    madhyamaGraha: D(4, 8, 15, 17),
+  });
+
+  close(r.kendra1, D(8, 25, 58, 25), 0.5, 'प्रथम शीघ्रकेन्द्र');
+  assert.ok(r.shighra1 < 0, 'प्रथम शीघ्रफल ऋण (तुलादि)');
+  close(Math.abs(r.shighra1), D(0, 10, 39, 13), 0.5, 'प्रथम शीघ्रफल');
+  close(r.withHalf, D(4, 2, 55, 41), 0.5, 'आधे शीघ्र के साथ');
+  // पुस्तक मन्दकेन्द्र विपरीत दिशा से लेती है (मन्दोच्च − ग्रह), इसलिए वह हमारा पूरक है
+  close((360 - r.mandaKendra) % 360, D(1, 27, 4, 19), 0.5, 'मन्दकेन्द्र (पूरक)');
+  close(r.mandaPhala, D(0, 4, 37, 27), 0.5, 'मन्दफल');
+  close(r.mandaSanskrta, D(4, 12, 52, 44), 0.5, 'मन्दस्पष्ट गुरु');
+  close(r.kendra2, D(8, 21, 20, 58), 0.5, 'द्वितीय शीघ्रकेन्द्र');
+  assert.ok(r.shighra2 < 0, 'द्वितीय शीघ्रफल ऋण');
+  close(Math.abs(r.shighra2), D(0, 10, 42, 55), 0.5, 'द्वितीय शीघ्रफल');
+  // पुस्तक का छपा अंतिम अंक ४।२।१९।४९ है; हमारी कड़ी ४।२।९।४९ देती है — १० कला का अंतर।
+  // शुक्र (पृ.97) के उदाहरण में कड़ी विकला तक मिलती है, इसलिए यहाँ १२ कला की सहनशीलता रखी है
+  // (पुस्तक की छपाई/पाठ-भूल जैसा; docs/29 में दर्ज)।
+  close(r.sphuta, D(4, 2, 19, 49), 12, 'स्पष्ट गुरु (पुस्तक का छपा अंक)');
+});
+
+test('पृ.96: शुक्र के हल किए उदाहरण के चरण — द्वितीय शीघ्रफल पूरा जुड़ता है', () => {
+  const D = (r, a, k = 0, v = 0) => r * 30 + a + k / 60 + v / 3600;
+  const near = (got, want, tolArcsec, label) =>
+    assert.ok(Math.abs(got - want) * 3600 <= tolArcsec, `${label}: ${got} vs ${want}`);
+
+  // प्रागानीत शीघ्रकेन्द्र ३।५।४१।३५ से शीघ्रफल (पुस्तक: ३७।१३।१८)
+  near(shighraPhala('shukra', D(3, 5, 41, 35)).phala, D(0, 37, 13, 18), 2, 'शीघ्रफल');
+  // मध्यम १।४।१३।४२ + अर्ध फल १।३६।३९ = १।२२।५०।२१
+  const withHalf = D(1, 22, 50, 21);
+  const mp = mandaPhalaTara('shukra', withHalf);
+  near(mp.phala, D(0, 1, 11, 43), 2, 'मन्दफल');
+  const mandaSanskrta = D(1, 4, 13, 42) + mp.phala;
+  near(mandaSanskrta, D(1, 5, 25, 25), 2, 'मन्दस्पष्ट शुक्र');
+  // दृक्केन्द्र = प्रथम केन्द्र − मन्दफल (पुस्तक: ३।४।२९।५२)
+  const kendra2 = ((D(3, 5, 41, 35) - mp.phala) % 360 + 360) % 360;
+  near(kendra2, D(3, 4, 29, 52), 2, 'दृक्केन्द्र');
+  const sh2 = shighraPhala('shukra', kendra2).phala;
+  near(sh2, D(0, 36, 50, 21), 2, 'द्वितीय शीघ्रफल');
+  // पूरा फल जोड़ने पर पुस्तक का स्पष्ट २।१२।१५।४६; आधा जोड़ने पर नहीं
+  near(mandaSanskrta + sh2, D(2, 12, 15, 46), 2, 'स्पष्ट शुक्र (पूरा फल)');
+  assert.ok(Math.abs(mandaSanskrta + sh2 / 2 - D(2, 12, 15, 46)) > 0.1, 'आधा फल गलत होगा');
 });
 
 test('ऊपर की कड़ी (taraChain) भी यही दिशा देती है — बुध का केन्द्र भी विलोम', () => {
