@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { saptaGraha, DAILY_GATI_DEG, SAPTA_GRAHA_NAMES } from '../src/sapta-graha.mjs';
+import { UJJAIN_LON_DEG } from '../src/core/ishta.mjs';
 
 test('नौ पिंड (सात + राहु-केतु) निकलते हैं, ०–३६० में, नाम सही', () => {
   const r = saptaGraha({ ahargana: 303, chakra: 46 });
@@ -34,6 +35,15 @@ test('इष्टकाल ० और उज्जैन अक्षांश 
 test('दैनिक गतियाँ पुस्तक (पृ.18) के अनुसार', () => {
   assert.ok(Math.abs(DAILY_GATI_DEG.surya - (59 / 60 + 8 / 3600)) < 1e-12);
   assert.ok(Math.abs(DAILY_GATI_DEG.budha - (186 / 60 + 24 / 3600)) < 1e-12);
+});
+
+test('देशान्तर-खिसकाव गति से स्वतंत्र — सभी पिंडों पर समान (२ कला = १/३०°)', () => {
+  // उज्जैन से २° पश्चिम → देशान्तर-कला = २; खिसकाव = २/६०° सभी पर एक समान।
+  // (पहले यह गति से गुणा होकर चन्द्र पर ~१३× बढ़ जाता था — regression जाँच)
+  const r = saptaGraha({ ahargana: 303, chakra: 46, lonDeg: UJJAIN_LON_DEG - 2 });
+  for (const p of ['surya', 'chandra', 'mangala', 'budha', 'guru', 'shukra', 'shani', 'rahu', 'ketu']) {
+    assert.ok(Math.abs(r.graha[p].deshMove - 2 / 60) < 1e-12, `${p}: ${r.graha[p].deshMove}`);
+  }
 });
 
 test('सुरक्षा — अमान्य इनपुट व source', () => {

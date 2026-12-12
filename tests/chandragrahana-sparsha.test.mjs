@@ -54,3 +54,11 @@ test('अमान्य इनपुट पर स्पष्ट त्रु�
   assert.throws(() => sparshaMokshaSthiti({ sthiti: 1, samskaraPalas: 3, adhika: 1 }), /बूलियन/);
   assert.throws(() => mardaKhandas({ mardha: 1, samskaraPalas: 3, adhika: 'true' }), /बूलियन/);
 });
+
+test('संस्कार अवधि से बड़ा हो तो स्पष्ट त्रुटि (ऋणात्मक मोक्ष/मर्द नहीं)', () => {
+  assert.throws(() => sparshaMokshaSthiti({ sthiti: 0.1, samskaraPalas: 60 }), /संस्कार/);
+  assert.throws(() => mardaKhandas({ mardha: 0.1, samskaraPalas: 60 }), /संस्कार/);
+  // सीमा: संस्कार ठीक अवधि के बराबर हो तो मोक्ष ० — अनुमत
+  const { mokshaSthiti } = sparshaMokshaSthiti({ sthiti: 3 / 60, samskaraPalas: 3 });
+  near(mokshaSthiti, 0, 'मोक्ष-स्थिति सीमा पर ०');
+});

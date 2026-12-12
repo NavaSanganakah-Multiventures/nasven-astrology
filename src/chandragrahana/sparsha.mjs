@@ -28,6 +28,9 @@ export function sparshaMokshaSthiti({ sthiti, samskaraPalas, adhika = true }) {
   assertNonNegative('स्थिति', sthiti);
   assertNonNegative('संस्कार (पल)', samskaraPalas);
   assertBoolean('adhika', adhika);
+  if (samskaraPalas / 60 > sthiti) {
+    throw new Error('संस्कार (पल) स्थिति (घटी) से बड़ा है — ऋणात्मक मोक्ष-स्थिति बनेगी');
+  }
   const s = (adhika ? samskaraPalas : -samskaraPalas) / 60; // पल → घटी
   return {
     sparshaSthiti: sthiti + s,
@@ -45,6 +48,9 @@ export function mardaKhandas({ mardha, samskaraPalas, adhika = true }) {
   assertNonNegative('मर्द', mardha);
   assertNonNegative('संस्कार (पल)', samskaraPalas);
   assertBoolean('adhika', adhika);
+  if (samskaraPalas / 60 > mardha) {
+    throw new Error('संस्कार (पल) मर्द (घटी) से बड़ा है — ऋणात्मक मोक्ष-मर्द बनेगा');
+  }
   const s = (adhika ? samskaraPalas : -samskaraPalas) / 60; // पल → घटी
   return {
     sammilanaMarda: mardha + s,
