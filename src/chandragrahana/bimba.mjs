@@ -15,6 +15,9 @@ import { assertNonNegative } from '../core/validate.mjs';
 /**
  * सूर्य, चन्द्र और भू (छाया) के बिम्ब — पृ.169 के सूत्रों से, अंगुल में।
  *
+ * पूर्व-शर्त: भौतिक परिसर (चन्द्रगति ≈ ७८०–९००, सूर्यगति ≈ ५९–६१ कला/दिन) में
+ * भू-बिम्ब धनात्मक रहता है; अत्यधिक सूर्यगति पर वह ऋणात्मक आ सकता है — यहाँ रोक नहीं।
+ *
  * @param {number} chandraGati चन्द्र की गति (कला/दिन)
  * @param {number} suryaGati सूर्य की गति (कला/दिन)
  * @returns {{chandraBimba:number, suryaBimba:number, bhuBimba:number}}
