@@ -8,9 +8,9 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 25 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 55 | नियम/पन्ना तय, कोड नहीं |
+| IMPLEMENTED | 28 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 6 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| PLANNED | 53 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -30,7 +30,10 @@
 `dwitiyaShighraPhala`, `sphutaTara`; टेस्ट `tests/panchatara.test.mjs` (सारणी के १३×५ अङ्क, परम शीघ्रफल,
 केन्द्र की दिशा, मन्दांक, श्लोक १० की कड़ी)। पढ़ाई का ब्यौरा `docs/28-panchatara-1925.md` में।
 
-**अधिकार 2 (स्पष्ट) शुरू:** `mandaKendra`, `bhujamsha`, `mandaPhala`, `sphutaRavi` — पृ.53–56 (`src/sphutadhikara/manda.mjs`)।
+**अधिकार 2 (स्पष्ट) — सूर्य व चन्द्र दोनों का मन्दफल पूरा:** `mandaKendra`, `bhujamsha`, `mandaPhala`,
+`sphutaRavi`, `chandraMandaPhala`, `sphutaChandra` — `src/sphutadhikara/manda.mjs`। अब ये केवल सूत्र से
+नहीं, **1925 खेमराज के अपने हल किए उदाहरणों से विकला तक** मिलते हैं (सूर्य पृ.20–21, चन्द्र पृ.26–27);
+पूरा प्रमाण व दो पुराने विरोधों का अंत — `docs/28-manda-praman-khemraj.md`।
 `adhimasa`, `adhimasaException`, `vara` — PARTIAL (कारण `docs/functions.csv` के notes में)।
 
 ## फ़ोल्डर
