@@ -20,8 +20,8 @@
 //    द्राक्केन्द्रकेऽपि च विलोममतश्च शीघ्रं। सर्वं च तत्र विदधीत भवेत् स्फुटोऽसौ॥१०॥"
 //    → पहले मध्यम में आधा शीघ्रफल, फिर पूरा मन्दफल, फिर शेष आधा शीघ्रफल (दृक्केन्द्र में विलोम मन्द)।
 //
-// स्थिति: 3-01, 3-02, 3-03 IMPLEMENTED (नियम व सारणी-अङ्क पन्ने से); 3-04 PARTIAL
-// (श्लोक १० की कड़ी लगी है, पर पुस्तक का हल किया हुआ पूरा उदाहरण अभी नहीं मिला)।
+// स्थिति: 3-01, 3-02, 3-03, 3-04 IMPLEMENTED (नियम, सारणी-अङ्क व पृ.96 के
+// गुरु/शुक्र हल किए उदाहरण; गुरु-अंतिम अंक की १०′ पुस्तक-छपाई-भूल docs/28 में दर्ज)।
 import { phalaFromTable180, SHIGHRA_ANKA } from '../madhyamadhikara/anka-table.mjs';
 import { taraMandaPhala, TARA_MANDOCHCHA, TARA_MANDA_ANKA } from '../madhyamadhikara/tara-mandoccha.mjs';
 import { normalizeDegrees, assertFinite } from '../core/validate.mjs';
@@ -116,10 +116,13 @@ export function mandaPhalaTara(planet, spashtaDeg) {
 }
 
 /**
- * द्वितीय शीघ्रफल — पूरी कड़ी (3-04) — पृ.94 श्लोक १० के क्रम से:
- *   १) मध्यम में **आधा** शीघ्रफल
- *   २) उससे मन्दकेन्द्र → **पूरा** मन्दफल मध्यम में
- *   ३) दृक्केन्द्र में **विलोम** मन्द लगाकर शेष **आधा** शीघ्रफल
+ * द्वितीय शीघ्रफल — पूरी कड़ी (3-04) — पृ.94 श्लोक १० व **हल किए उदाहरणों** (पृ.95–97) से:
+ *   १) मध्यम में **आधा** शीघ्रफल (प्रथम शीघ्रकेन्द्र से शीघ्रफल ÷ २)
+ *   २) उससे मन्दकेन्द्र → **पूरा** मन्दफल **मध्यम** में (आधे-शीघ्र वाली स्थिति पर नहीं —
+ *      गुरु-उदाहरण पृ.96: मन्दस्पष्ट = मध्यम + मन्दफल, ४।१२।५२।४४)
+ *   ३) दृक्केन्द्र = प्रथम शीघ्रकेन्द्र − मन्दफल (पृ.96: "प्रथमशीघ्रफलानयने शीघ्रकेन्द्रम् ... मन्दफलं
+ *      विहीनो जातः शीघ्रकेन्द्रः") → उससे **पूरा द्वितीय शीघ्रफल** मन्दस्पष्ट पर (शुक्र के
+ *      उदाहरण से विकला तक मिलता है; "शेष-आधा" शब्दार्थ यहाँ लागू नहीं होता)
  */
 export function dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha }) {
   assertPlanet(planet);
@@ -134,15 +137,16 @@ export function dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha }) {
   const manda = mandaPhalaTara(planet, withHalf);
   const mandaSanskrta = normalizeDegrees(mean + manda.phala);
 
-  const k2 = shighraKendra(planet, { madhyamaRavi, madhyamaGraha: normalizeDegrees(withHalf - manda.phala) });
-  const sh2 = shighraPhala(planet, k2.kendra).phala;
-  const sphuta = normalizeDegrees(mandaSanskrta + sh2 / 2);
+  // दृक्केन्द्र = प्रथम शीघ्रकेन्द्र − मन्दफल (पृ.96 की टीका)
+  const k2 = normalizeDegrees(k1.kendra - manda.phala);
+  const sh2 = shighraPhala(planet, k2).phala;
+  const sphuta = normalizeDegrees(mandaSanskrta + sh2);
 
   return {
     planet, mean, madhyamaRavi: normalizeDegrees(madhyamaRavi),
     kendra1: k1.kendra, shighra1: sh1, withHalf,
     mandaKendra: manda.kendra, mandaPhala: manda.phala, mandaSanskrta,
-    kendra2: k2.kendra, shighra2: sh2,
+    kendra2: k2, shighra2: sh2,
     sphuta, dms: degreesToDms(sphuta), rashi: rashiOf(sphuta),
   };
 }
@@ -155,4 +159,4 @@ export function sphutaTara(planet, { madhyamaRavi, madhyamaGraha }) {
 /** मन्दोच्च (राशियों में) — पृ.92/पृ.38 से, बाहर भेजने के लिए */
 export const MANDOCHCHA = TARA_MANDOCHCHA;
 
-export const STATUS = 'PARTIAL';   // 3-01..3-03 IMPLEMENTED; 3-04 का उदाहरण बाकी
+export const STATUS = 'IMPLEMENTED';   // 3-01..3-04 IMPLEMENTED (पृ.96 गुरु/शुक्र उदाहरणों से)
