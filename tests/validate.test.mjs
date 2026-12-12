@@ -1,7 +1,9 @@
 // साझा इनपुट-जाँच (src/core/validate.mjs)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertFinite, assertNonNegative, assertDivisor, normalizeDegrees } from '../src/core/validate.mjs';
+import {
+  assertFinite, assertNonNegative, assertBoolean, assertDivisor, normalizeDegrees,
+} from '../src/core/validate.mjs';
 
 test('assertFinite — केवल परिमित संख्या पार करती है', () => {
   assert.equal(assertFinite('x', 5), 5);
@@ -13,6 +15,14 @@ test('assertFinite — केवल परिमित संख्या पा
 test('assertNonNegative — ऋणात्मक अस्वीकार', () => {
   assert.equal(assertNonNegative('a', 0), 0);
   assert.throws(() => assertNonNegative('a', -1), /अऋणात्मक/);
+});
+
+test('assertBoolean — केवल true/false', () => {
+  assert.equal(assertBoolean('flag', true), true);
+  assert.equal(assertBoolean('flag', false), false);
+  for (const bad of [1, 0, 'true', null, undefined]) {
+    assert.throws(() => assertBoolean('flag', bad), /बूलियन/);
+  }
 });
 
 test('assertDivisor — शून्य और ऋणात्मक अस्वीकार', () => {

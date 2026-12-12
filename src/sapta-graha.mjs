@@ -131,7 +131,7 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
       ? gatiPhala(su.kendra, DAILY_GATI_DEG.surya * 60).gatiKala / 60
       : sphutaGatiNumerical(p, { ahargana, chakra, source: src });
     const ishtaMove = gati * t.days;
-    const deshMove = (desh.kala / 60) * gati;     // कला → अंश
+    const deshMove = desh.kala / 60;            // कला → अंश (सही: पुस्तक के नियम अनुसार, गति से गुणा नहीं)
     const deg = ((udaya[p] + ishtaMove + deshMove) % 360 + 360) % 360;
     graha[p] = { name: NAMES[p], udayaDeg: udaya[p], gatiDeg: gati, ishtaMove, deshMove,
                  deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
