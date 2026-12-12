@@ -20,8 +20,8 @@
 //    द्राक्केन्द्रकेऽपि च विलोममतश्च शीघ्रं। सर्वं च तत्र विदधीत भवेत् स्फुटोऽसौ॥१०॥"
 //    → पहले मध्यम में आधा शीघ्रफल, फिर पूरा मन्दफल, फिर शेष आधा शीघ्रफल (दृक्केन्द्र में विलोम मन्द)।
 //
-// स्थिति: 3-01, 3-02, 3-03 IMPLEMENTED (नियम व सारणी-अङ्क पन्ने से); 3-04 PARTIAL
-// (श्लोक १० की कड़ी लगी है, पर पुस्तक का हल किया हुआ पूरा उदाहरण अभी नहीं मिला)।
+// स्थिति: 3-01, 3-02, 3-03, 3-04 IMPLEMENTED (नियम, सारणी-अङ्क व पृ.96 के
+// गुरु/शुक्र हल किए उदाहरण; गुरु-अंतिम अंक की १०′ पुस्तक-छपाई-भूल docs/28 में दर्ज)।
 import { phalaFromTable180, SHIGHRA_ANKA } from '../madhyamadhikara/anka-table.mjs';
 import { taraMandaPhala, TARA_MANDOCHCHA, TARA_MANDA_ANKA } from '../madhyamadhikara/tara-mandoccha.mjs';
 import { normalizeDegrees, assertFinite } from '../core/validate.mjs';
@@ -159,4 +159,4 @@ export function sphutaTara(planet, { madhyamaRavi, madhyamaGraha }) {
 /** मन्दोच्च (राशियों में) — पृ.92/पृ.38 से, बाहर भेजने के लिए */
 export const MANDOCHCHA = TARA_MANDOCHCHA;
 
-export const STATUS = 'PARTIAL';   // 3-01..3-03 IMPLEMENTED; 3-04 का उदाहरण बाकी
+export const STATUS = 'IMPLEMENTED';   // 3-01..3-04 IMPLEMENTED (पृ.96 गुरु/शुक्र उदाहरणों से)
