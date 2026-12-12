@@ -31,6 +31,7 @@ const PALA_PER_DAY = 60 * 60; // १ दिन = ६० घटी × ६० प�
  *   remainingDegrees:number, sunGati:number, moonGati:number,
  * }} args
  *   remainingDegrees = चन्द्र को सूर्य तक पहुँचने के लिए तय करने वाले अंश (०–३६०)
+ *   (पूर्व-शर्त: ०–३६० के भीतर — यहाँ रोक नहीं, केवल अऋणात्मक जाँच है)
  *   sunGati/moonGati = प्रतिदिन की स्पष्ट गति (अंश में)
  * @returns {{ghati:number, pala:number, tithiPala:number}}
  */
