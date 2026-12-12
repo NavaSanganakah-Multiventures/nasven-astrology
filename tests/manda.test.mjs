@@ -1,7 +1,10 @@
 // मन्दकेन्द्र, भुजांश, मन्दफल — ग्रहलाघव, मुद्रित पन्ना 53–56
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mandaKendra, bhujamsha, mandaPhala, sphutaRavi, MANDOCCA_RAVI_DEG } from '../src/sphutadhikara/manda.mjs';
+import { mandaKendra, bhujamsha, mandaPhala, sphutaRavi, sphutaChandra, chandraMandaPhala, MANDOCCA_RAVI_DEG } from '../src/sphutadhikara/manda.mjs';
+import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
+
+const near = (a, b, tol = 2 / 3600) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
 
 test('पृ.53 — सूर्य का मन्दोच्च ७८° है', () => {
   assert.equal(MANDOCCA_RAVI_DEG, 78);
@@ -54,8 +57,42 @@ test('स्पष्ट रवि = मध्यम + चिह्न-सहि
   assert.ok(q.totalDeg < 100, String(q.totalDeg));
 });
 
-test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
-  assert.fail('TODO');
+// ── 1925 खेमराज संस्कैन के हल किए उदाहरण (docs/28) ──────────────────────────
+// यही वे गवाह हैं जिनसे 2-04/2-05 IMPLEMENTED हुए: सूत्र ही नहीं, पुस्तक के *अपने अंक* विकला तक मिलते हैं।
+
+test('खेमराज पृ.20–21 — सूर्य का हल किया उदाहरण, विकला तक', () => {
+  // “रविका मन्दोच्च २ रा. १८ अं., इसमें मध्यम रवि १ रा. ४ अं. १३ क. ४२ वि. घटाया … केन्द्र १ रा. १३ अं. ४६ क. १८ वि.”
+  const madhya = dmsToDegrees(1, 4, 13, 42);
+  const r = sphutaRavi(madhya, 78);
+  near(r.bhuja, dmsToDegrees(0, 43, 46, 18));      // पुस्तक: भुज ४३ अं. ४६ क. १८ वि.
+  assert.equal(r.sign, +1);                        // पुस्तक: “मेषादि छः राशिके भीतर है इस कारण धन”
+  near(r.phala, dmsToDegrees(0, 1, 30, 28));       // पुस्तक: मन्दफल १ अं. ३० क. २८ वि.
+  const d = degreesToDms(r.totalDeg);              // पुस्तक: मन्दस्पष्ट रवि १ रा. ५ अं. ४४ क. १० वि.
+  assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [1, 5, 44, 10]);
+});
+
+test('खेमराज पृ.26–27 — चन्द्र का हल किया उदाहरण, विकला तक', () => {
+  // “चन्द्रोच्च १० रा. १४ अं. ५४ क. ४२ वि. में विफलसंस्कृत चन्द्र ६ रा. १९ अं. ४२ क. १७ वि. घटाया”
+  const r = sphutaChandra(dmsToDegrees(6, 19, 42, 17), dmsToDegrees(10, 14, 54, 42));
+  near(r.bhuja, dmsToDegrees(0, 64, 47, 34));      // पुस्तक: भुज ६४ अं. ४७ क. ३४ वि.
+  assert.equal(r.sign, +1);                        // पुस्तक: धन
+  near(r.phala, dmsToDegrees(0, 4, 32, 37));       // पुस्तक: मन्दफल ४ अं. ३२ क. ३७ वि.
+  const d = degreesToDms(r.totalDeg);              // पुस्तक: स्पष्ट चन्द्र ६ रा. २४ अं. १४ क. ५४ वि.
+  assert.deepEqual([d.rashi, d.amsha, d.kala], [6, 24, 14]);
+  assert.ok(Math.abs(d.vikala - 54) <= 2, `vikala ${d.vikala}`);
+});
+
+test('चन्द्र का सूत्र अपना है (k = भुज/६, भाजक ५६ − P/२०), और परम ५ अंश देता है', () => {
+  const p = chandraMandaPhala(90);
+  assert.equal(p.k, 15);
+  assert.equal(p.P, 225);
+  assert.equal(p.denominator, 44.75);
+  assert.ok(Math.abs(p.phala - 5) < 0.05, String(p.phala));
+  assert.equal(chandraMandaPhala(0).phala, 0);
+});
+
+test('सूर्य और चन्द्र का मन्दफल अलग है — चन्द्र का परम (५°) सूर्य (२.१८°) से बड़ा', () => {
+  assert.ok(chandraMandaPhala(90).phala > mandaPhala(90).phala * 2);
 });
 
 test('दिशा-रक्षक — केन्द्र सदा ग्रह − मन्दोच्च (पृ.38)', () => {
