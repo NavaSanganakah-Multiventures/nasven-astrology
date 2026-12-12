@@ -29,7 +29,18 @@ test('दिन के भीतर घंटे बदलने से अह�
   assert.equal(a, b);
 });
 
-test('वार से मिलान — ३२६ बुध, ३२७ गुरु (2026-12-03 गुरुवार)', () => {
+test('अनुबंध: Date UTC-दिन से पढ़ा जाता है (स्थानीय आधी रात का Date)', () => {
+  const localMidnight = new Date(2026, 11, 3); // स्थानीय समय में 2026-12-03 00:00
+  const utcDay = new Date(Date.UTC(
+    localMidnight.getUTCFullYear(), localMidnight.getUTCMonth(), localMidnight.getUTCDate()));
+  assert.equal(aharganaFromDate(localMidnight).ahargana, aharganaFromDate(utcDay).ahargana);
+  // UTC-तिथि से स्पष्ट दिन देने पर IST में भी ३२६ ही मिलता है
+  assert.equal(aharganaFromDate(new Date(Date.UTC(2026, 11, 3))).ahargana, 326);
+  // UTC-दिन की अंतिम सीमा भी उसी दिन में रहती है
+  assert.equal(aharganaFromDate(new Date('2026-12-03T23:59:59Z')).ahargana, 326);
+});
+
+test('वार से मिलान — ३२६ बुध, ३२७ गुरु', () => {
   assert.equal(varaFromAhargana(326).vara, 'बुध');
   assert.equal(varaFromAhargana(327).vara, 'गुरु');
 });
