@@ -9,19 +9,26 @@ test('गति-फल — चतुर्थांश से चिह्न: �
   assert.ok(Math.abs(gatiPhala(90, MEAN).gatiKala - MEAN) < 1e-9);       // ठीक मध्यम
   assert.ok(Math.abs(gatiPhala(180, MEAN).gatiKala - 61.383) < 0.01);    // सबसे तेज़
   assert.ok(Math.abs(gatiPhala(270, MEAN).gatiKala - MEAN) < 1e-9);      // मध्यम
-  // सममिति
-  assert.ok(Math.abs(gatiPhala(45, MEAN).gatiKala - gatiPhala(135, MEAN).gatiKala) < 1e-9);
-  assert.ok(Math.abs(gatiPhala(30, MEAN).gatiKala - gatiPhala(150, MEAN).gatiKala) < 1e-9);
+  // सममिति: ०° और १८०° सममित; ४५° और १३५° **मध्यम के दोनों ओर बराबर** (चिह्न उलटे)
+  assert.ok(Math.abs(gatiPhala(0, MEAN).magnitude - gatiPhala(180, MEAN).magnitude) < 1e-9);
+  assert.ok(Math.abs(gatiPhala(45, MEAN).magnitude - gatiPhala(135, MEAN).magnitude) < 1e-9);
+  assert.ok(Math.abs((gatiPhala(45, MEAN).gatiKala - MEAN) + (gatiPhala(135, MEAN).gatiKala - MEAN)) < 1e-9);
 });
 
-test('गति-फल — १८०° पर गति मध्यम से अधिक, ०° पर कम', () => {
-  assert.ok(gatiPhala(180, MEAN).gatiKala > MEAN);
-  assert.ok(gatiPhala(0, MEAN).gatiKala < MEAN);
+test('गति-फल — अपोजी पर धीमी, पर्यन्त पर तेज़, चतुर्थांश पर मध्यम (अवकलज-चिह्न)', () => {
+  assert.ok(gatiPhala(0, MEAN).gatiKala < MEAN);        // अपोजी — सबसे धीमी
+  assert.ok(Math.abs(gatiPhala(90, MEAN).gatiKala - MEAN) < 1e-9);
+  assert.ok(gatiPhala(180, MEAN).gatiKala > MEAN);      // पर्यन्त — सबसे तेज़
+  assert.ok(Math.abs(gatiPhala(270, MEAN).gatiKala - MEAN) < 1e-9);
+  assert.ok(gatiPhala(135, MEAN).gatiKala > MEAN);      // ९०–२७० → धन
+  assert.ok(gatiPhala(315, MEAN).gatiKala < MEAN);
 });
 
-test('चर संस्कार — पुस्तक का उदाहरण: २३°५४′१०″ × ४६ ÷ ३० = ३६ विकला', () => {
-  const c = charaSamskara(23 + 54 / 60 + 10 / 3600, 46, 90);
-  assert.ok(Math.abs(c.magnitudeVikala - 36.65) < 0.1, String(c.magnitudeVikala));
+test('चर संस्कार — पृ.45 का उदाहरण: भुज ०/१९/२४/३२ × ६८ ÷ ३० = ४३/५९ विकला', () => {
+  const bhuja = 19 + 24 / 60 + 32 / 3600;
+  const c = charaSamskara(0, 68, bhuja);       // केन्द्र = भुज
+  assert.ok(Math.abs(c.magnitudeVikala - 43.99) < 0.1, String(c.magnitudeVikala));
+  assert.equal(c.bhuja.toFixed(4), bhuja.toFixed(4));
 });
 
 test('चर संस्कार — केन्द्र ०–१८० में ऋण, १८०–३६० में धन', () => {
