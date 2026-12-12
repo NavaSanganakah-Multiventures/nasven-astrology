@@ -6,8 +6,11 @@
 //   १. इष्टकाल  — घटी/पल → दिन → ग्रह की गति × समय
 //   २. देशान्तर — पृ.24: योजन-अंतर ÷ ६ = कला (लंका व उज्जैन एक ही रेखांश → ०)
 //   ३. अक्षांश  — चर (लंका = भूमध्यरेखा से उदय-अंतर) → इष्टकाल में सुधार
+//      (debug 2026-12: पहले यह अंतर compute होकर सिर्फ return में दिखता था, deg पर असर शून्य था —
+//       अब effective घटी = घटी − उदय-अन्तर से लगता है; क्रान्ति निरयण सूर्य से सधती है, approx —
+//       सायन-रूपांतरण (अयनांश) PLANNED है, इसलिए चर में ~0.3 घटी तक की त्रुटि संभव है)
 import { degreesToDms, rashiOf } from './core/units.mjs';
-import { normalizeDegrees } from './core/validate.mjs';
+import { normalizeDegrees, assertFinite } from './core/validate.mjs';
 import { madhyamaSuryaBudhaShukra } from './madhyamadhikara/surya-budha-shukra.mjs';
 import { madhyamaChandra } from './madhyamadhikara/chandra.mjs';
 import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandrochcha-rahu.mjs';
@@ -15,7 +18,7 @@ import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
 import { taraChain } from './madhyamadhikara/tara-chain.mjs';
 import { sphutaRavi, sphutaChandra, gatiPhala } from './sphutadhikara/manda.mjs';
-import { ghatiPalToDays, deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
+import { deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
 
@@ -32,7 +35,6 @@ export const DAILY_GATI_DEG = {
   ketu: -(1 / 19 + 1 / (45 * 60)),   // केतु राहु के साथ ही चलता है (सदा १८०° दूर)
 };
 
-const DHRUVA_KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru', shukra: 'shukraKendra', shani: 'shani' };
 const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु',
                 shukra: 'शुक्र', shani: 'शनि', rahu: 'राहु', ketu: 'केतु' };
 
@@ -61,8 +63,11 @@ function sphutaAt(planet, ahargana, chakra, src) {
 }
 
 /** स्पष्ट गति (डिग्री/दिन) — N+०.५ और N−०.५ का अंतर */
-export function sphutaGatiNumerical(planet, { ahargana, chakra, source }) {
+export function sphutaGatiNumerical(planet, { ahargana, chakra, source } = {}) {
   const src = assertSource(source);
+  if (!Object.prototype.hasOwnProperty.call(NAMES, planet)) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(NAMES).join(', ')})`);
+  assertFinite('ahargana', ahargana);
+  assertFinite('chakra', chakra);
   const a = sphutaAt(planet, ahargana - 0.5, chakra, src);
   const b = sphutaAt(planet, ahargana + 0.5, chakra, src);
   let d = b - a;
@@ -76,18 +81,22 @@ export function sphutaGatiNumerical(planet, { ahargana, chakra, source }) {
  * @param {object} o
  * @param {number} o.ahargana
  * @param {number} o.chakra
- * @param {number} [o.ghati=0] इष्ट घटी (उदय से)
- * @param {number} [o.pal=0]
- * @param {number} [o.latDeg] अक्षांश
- * @param {number} [o.lonDeg] रेखांश
+ * @param {number} [o.ghati=0] इष्ट घटी (स्थानीय उदय से; 0 ≤ घटी ≤ 60)
+ * @param {number} [o.pal=0]    पल (0 ≤ पल < 60)
+ * @param {number} [o.latDeg] अक्षांश (−90 < अक्षांश < 90)
+ * @param {number} [o.lonDeg] रेखांश (कोई भी परिमित मान; 360°-घुमाव सामान्यीकृत होता है)
  * @param {string} [o.source='book']
  */
 export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJAIN_LAT_DEG,
                              lonDeg = UJJAIN_LON_DEG, source } = {}) {
   const src = assertSource(source);
-  for (const [k, v] of Object.entries({ ahargana, chakra, ghati, pal })) {
+  for (const [k, v] of Object.entries({ ahargana, chakra, ghati, pal, latDeg, lonDeg })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v}`);
   }
+  // debug 2026-12: परास-जाँच — पहले ghati=100 (1.67 दिन) या अक्षांश 720° चुपचाप चल जाते थे
+  if (ghati < 0 || ghati > 60) throw new Error(`ghati 0–60 में होना चाहिए (मिला: ${ghati}) — पूरे दिन के लिए ahargana बढ़ाएँ`);
+  if (pal < 0 || pal >= 60) throw new Error(`pal 0 ≤ pal < 60 में होना चाहिए (मिला: ${pal})`);
+  if (Math.abs(latDeg) >= 90) throw new Error(`latDeg −90° और 90° के बीच होना चाहिए (मिला: ${latDeg})`);
 
   // --- उदय-कालिक (लंका) स्पष्ट स्थितियाँ ---
   const ms = madhyamaSuryaBudhaShukra(ahargana);
@@ -116,7 +125,12 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
   const udayaAntara = udayaAntaraGhati(latDeg, kranti);
 
   // --- इष्टकाल + देशान्तर ---
-  const t = ghatiPalToDays(ghati, pal);
+  // debug 2026-12: अक्षांश-सुधार अब deg पर लगता है। ghati स्थानीय उदय से मापा जाता है;
+  // लंका-उदय (udaya स्थितियाँ) से बीता समय = घटी − उदय-अन्तर (चर)।
+  // (उत्तरायण में स्थानीय सूर्योदय लंका से पहले → समय ऋणात्मक संभव है — यही सही है।)
+  const effectiveGhati = ghati - udayaAntara.antaraGhati;
+  const effMinutes = effectiveGhati * 24 + (pal / 60) * 24;
+  const t = { minutes: effMinutes, days: effMinutes / 1440 };
   const desh = deshantaraKala(lonDeg);
 
   const graha = {};
@@ -139,7 +153,8 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
 
   return {
     source: src, ahargana, chakra,
-    ishta: { ghati, pal, minutes: t.minutes, days: t.days },
+    ishta: { ghati, pal, minutes: t.minutes, days: t.days,
+             akshanshaGhati: udayaAntara.antaraGhati, effectiveGhati },
     kranti, udayaAntaraGhati: udayaAntara.antaraGhati,
     deshantaraKala: desh.kala,
     graha,
@@ -147,4 +162,4 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
 }
 
 export const SAPTA_GRAHA_NAMES = Object.values(NAMES);
-export const STATUS = 'PARTIAL';   // चन्द्र का मन्द परम व स्पष्ट-गति सूत्र अभी बाकी
+export const STATUS = 'PARTIAL';   // चन्द्र-मन्दफल का सटीक सूत्र (manda.mjs टिप्पणी) व अयनांश-आधारित क्रान्ति बाकी

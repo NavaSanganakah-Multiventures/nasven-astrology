@@ -95,6 +95,15 @@ test('सूर्य और चन्द्र का मन्दफल अल
   assert.ok(chandraMandaPhala(90).phala > mandaPhala(90).phala * 2);
 });
 
+test('स्पष्ट रवि सदा ०–३६० में (normalize) — पहले ३५९.९° पर ३६२° आ जाता था (debug 2026-12)', () => {
+  for (let m = 0; m < 360; m += 3.7) {
+    const t = sphutaRavi(m).totalDeg;
+    assert.ok(t >= 0 && t < 360, `${m} → ${t}`);
+  }
+  const edge = sphutaRavi(359.9).totalDeg;
+  assert.ok(edge >= 0 && edge < 360, String(edge));
+});
+
 test('दिशा-रक्षक — केन्द्र सदा ग्रह − मन्दोच्च (पृ.38)', () => {
   assert.equal(mandaKendra(300).kendra, 222);
   assert.equal(mandaKendra(50).kendra, 332);          // ५० + ३६० − ७८

@@ -21,6 +21,8 @@ export const CHAITRA_BOUNDARY_MONTH_DAY = [2, 22];   // ०-आधारित �
 /**
  * अंग्रेज़ी तारीख़ → शक वर्ष।
  * चैत्र शुक्ल प्रतिपदा (मार्च २२ के आसपास) से नया शक वर्ष शुरू होता है।
+ * ⚠ debug 2026-12: Date को **UTC** में पढ़ा जाता है — स्थानीय (IST) आधी-रात के Date बनाने पर
+ * सीमा के आसपास (21/22 मार्च) एक दिन का अंतर आ सकता है। Local sunrise का UTC-क्षण दें।
  * @param {Date} date
  */
 export function shakaFromDate(date) {
@@ -51,6 +53,16 @@ export function chandraMasaFromSun(sunSiderealDeg) {
 
 export const MASA_NAMES = ['चैत्र', 'वैशाख', 'ज्येष्ठ', 'आषाढ', 'श्रावण', 'भाद्रपद',
   'आश्विन', 'कार्तिक', 'मार्गशीर्ष', 'पौष', 'माघ', 'फाल्गुन'];
+
+/**
+ * ⚠ debug 2026-12: chandraMasaFromSun का `masa` 1–12 है (चैत्र=1), जबकि ahargana() का
+ * `gataMasa` 0–11 है (चैत्र में 0)। दोनों को सीधे जोड़ना एक मास की भूल है — यह helper
+ * वही रूपांतरण देता है: gataMasa = masa − 1।
+ */
+export function gataMasaFromSun(sunSiderealDeg) {
+  const { rashi, masa } = chandraMasaFromSun(sunSiderealDeg);
+  return { rashi, masa, gataMasa: masa - 1 };
+}
 
 export function masaName(masa) {
   if (!Number.isInteger(masa) || masa < 1 || masa > 12) throw new Error(`अमान्य मास: ${masa}`);

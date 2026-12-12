@@ -23,8 +23,11 @@ import { dwitiyaShighraPhala } from '../panchatara/shighra.mjs';
  * @param {number} o.madhyamaGraha मध्यम ग्रह (डिग्री)
  * @param {number} o.madhyamaRavi  मध्यम सूर्य (डिग्री)
  */
-export function taraChain(planet, { madhyamaGraha, madhyamaRavi, source }) {
+export function taraChain(planet, { madhyamaGraha, madhyamaRavi, source } = {}) {
   const src = assertSource(source);
+  // debug 2026-12: dwitiyaShighraPhala में source नहीं जाता — 'modern' stamp करके वही book-फल
+  // लौटाना भ्रामक था। इस कड़ी का modern रूप है ही नहीं, इसलिए स्पष्ट त्रुटि।
+  if (src !== 'book') throw new Error(`taraChain केवल book कड़ी है — source: 'modern' का यहाँ कोई रूप नहीं (source: 'book' दें)`);
   for (const [k, v] of Object.entries({ madhyamaGraha, madhyamaRavi })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v}`);
   }
@@ -40,3 +43,5 @@ export function taraChain(planet, { madhyamaGraha, madhyamaRavi, source }) {
     sphuta: r.sphuta, dms: r.dms, rashi: r.rashi,
   };
 }
+
+export const STATUS = 'PARTIAL';   // कड़ी अधिकार-3 (3-04) पर टिकी है — उसका पुस्तक-उदाहरण बाकी है

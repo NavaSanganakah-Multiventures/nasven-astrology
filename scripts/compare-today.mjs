@@ -6,16 +6,14 @@
 // इंजन की ओर से: नीचे दिए मान (astronomy-engine, लाहिरी निरयण, 15-11-2026 सूर्योदय, सुथलिया)
 import { ahargana } from '../src/core/ahargana.mjs';
 import { madhyamaByEpoch, daysSinceEpoch, sphutaSuryaByEpoch, sphutaChandraByEpoch, sphutaGati } from '../src/madhyamadhikara/epoch-path.mjs';
-import { CHANDRA_GATI_DEG, madhyamaChandra } from '../src/madhyamadhikara/chandra.mjs';
-import { sphutaRavi } from '../src/sphutadhikara/manda.mjs';
-import { madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
 import { degreesToDms } from '../src/core/units.mjs';
 import { tithiFromLongitudes } from '../src/panchanga/tithi.mjs';
 
 // आधुनिक इंजन (astronomy-engine), लाहिरी निरयण, 15-11-2026 06:45 IST, सुथलिया (23.9833N, 77.0167E)
-// सूर्य = स्पष्ट (true), चन्द्र = स्पष्ट (true)। ध्यान: ग्रहलाघव की ओर से चन्द्र का **मध्यम** निकलता है,
-// क्योंकि चन्द्र का मन्दफल अभी लागू नहीं हुआ — इसलिए तुलना मध्यम-बनाम-स्पष्ट है, और अंतर में
-// चन्द्र का केन्द्र-संस्कार (≈ ±५°) भी शामिल है।
+// सूर्य = स्पष्ट (true), चन्द्र = स्पष्ट (true)। दोनों ओर स्पष्ट की तुलना है
+// (debug 2026-12: पहले comment में "चन्द्र केवल मध्यम" लिखा था — stale, नीचे sphutaChandraByEpoch ही चलता है)।
+// ध्यान: book-अहर्गण 338 की tithi-तिथि 15-12-2026 है (Director-correction) — नीचे की epoch-तुलना
+// real-sky तिथि 15-11-2026 की है; दोनों को एक ही दिन न समझें।
 const ENGINE = { sun: 208.449, moon: 271.689 };
 const fmt = d => { const x = degreesToDms(d); return `${x.rashi}रा ${x.amsha}अं ${x.kala}क ${x.vikala}वि`; };
 const diff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -30,7 +28,7 @@ const sunSph = sunSphuta.deg;
 const moonSphuta = sphutaChandraByEpoch(SUNRISE);
 const moonMean = moonSphuta.mean;
 
-console.log(`अहर्गण ${a.ahargana}, चक्र ${a.chakra}, युग से ${daysSinceEpoch(SUNRISE).toFixed(0)} दिन (ब्रह्मकाल हटाया गया)`);
+console.log(`अहर्गण ${a.ahargana}, चक्र ${a.chakra} (book-tithi तिथि 15-12-2026), युग से ${daysSinceEpoch(SUNRISE).toFixed(0)} दिन (ब्रह्मकाल हटाया गया; epoch-तुलना नीचे 15-11-2026 real-sky)`);
 console.log('');
 console.log('सूर्य (ग्रहलाघव)  मध्यम ' + fmt(sunMean) + '   स्पष्ट ' + fmt(sunSph) + '  (अपग ' + sunSphuta.apogee.toFixed(1) + '°, फल ' + sunSphuta.phala.toFixed(2) + '°)');
 console.log('सूर्य (इंजन)                        स्पष्ट ' + fmt(ENGINE.sun) + `   अंतर ${diff(sunSph, ENGINE.sun).toFixed(2)}°`);

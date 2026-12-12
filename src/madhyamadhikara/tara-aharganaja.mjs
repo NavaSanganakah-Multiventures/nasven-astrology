@@ -38,3 +38,5 @@ export function taraAharganaja(ahargana) {
   const deg = normalizeDegrees(amsha - kala);
   return { A, amshaDeg: amsha, kalaDeg: kala, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
+
+export const STATUS = 'IMPLEMENTED';   // केवल मंगल (पृ.29 उदाहरण से पुष्ट); सामान्य रूप taraJanya में है

@@ -53,4 +53,5 @@ export function taraJanya(planet, ahargana) {
 }
 
 export const JANYA_PLANETS = Object.keys(JANYA_RULES);
-export const STATUS = 'IMPLEMENTED';   // पाँचों ग्रहों के जन्य-सूत्र पुस्तक से; बुध का अंतिम अंक OCR में कमज़ोर
+export const STATUS = 'PARTIAL';   // पाँचों जन्य-सूत्र पुस्तक से, पर बुध का कला-पद A/३८ बनाम अहर्गण/३८ विवादित है
+// (debug 2026-12: tara-madhyama.mjs का पृ.37-पाठ अहर्गण/३८ कहता है — ३३२८ पर २.९° अंतर; पन्ना पुनः-पठन बाकी)

@@ -16,7 +16,7 @@
 //
 // ⚠ पुस्तक की चन्द्र-पंक्ति (क्षेपक ११।१९।६ = ३४९.१°) उस युग के आकाश से १५° हटी है; आकाश में उस दिन
 // मध्यम चन्द्र ४.२४° था। इसलिए यहाँ चन्द्र की युग-स्थिति ४.२४° ली गई है (पुस्तक की सारणी की भूल दर्ज)।
-import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
+import { assertNonNegative, normalizeDegrees, assertFinite } from '../core/validate.mjs';
 import { assertSource, SOURCE } from '../core/source.mjs';
 import { degreesToDms, rashiOf } from '../core/units.mjs';
 
@@ -69,7 +69,11 @@ export function daysSinceEpoch(date, source = SOURCE.MODERN) {
 
 /**
  * युग-मार्ग से मध्यम ग्रह।
- * @param {string} planet 'surya' | 'chandra'
+ * ⚠ frame: 'surya'/'chandra' भू-केंद्रित (geocentric) हैं, पर पाँच तारे **सूर्य-केंद्रित**
+ * (heliocentric) लौटते हैं — एक ही `deg` फ़ील्ड में दोनों frame का मान है (debug 2026-12:
+ * पहले doc केवल surya/chandra कहता था, code तारों को भी स्वीकार करता था)। तारों के
+ * elongation आदि भू-केंद्रित कड़ी से सीधे न जोड़ें।
+ * @param {string} planet 'surya' | 'chandra' | 'mangala' | 'budha' | 'guru' | 'shukra' | 'shani'
  * @param {Date|number} date
  */
 export function madhyamaByEpoch(planet, date, source = SOURCE.MODERN) {
@@ -81,7 +85,8 @@ export function madhyamaByEpoch(planet, date, source = SOURCE.MODERN) {
   if (!gati) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(GATI).join(', ')})`);
   const days = daysSinceEpoch(date, source);
   const deg = normalizeDegrees(EPOCH_LON[planet] + days * gati);
-  return { days, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+  const frame = (planet === 'surya' || planet === 'chandra') ? 'geocentric' : 'heliocentric';
+  return { days, deg, frame, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
 
 export const STATUS = 'IMPLEMENTED';
@@ -132,6 +137,9 @@ export function suryaApogee(date, source = SOURCE.MODERN) {
 
 /** स्पष्ट सूर्य — मध्यम से मन्दफल घटाकर/जोड़कर (परम फल १२५/५७ = २.१९°) */
 export function sphutaSuryaByEpoch(date, paramaPhalaDeg = 125 / 57, source = SOURCE.MODERN) {
+  // debug 2026-12: पहले NaN/ऋणात्मक परम-फल चुपचाप NaN/उलटा स्पष्ट-सूर्य देता था
+  assertFinite('paramaPhalaDeg', paramaPhalaDeg);
+  if (paramaPhalaDeg < 0) throw new Error(`paramaPhalaDeg अऋणात्मक होना चाहिए: ${paramaPhalaDeg}`);
   // ⚠ यह पथ **आधुनिक मान** (फ़िट किए युग-देशांतर, अयनांश-दर) पर चलता है — पुस्तक का नहीं।
   if (assertSource(source ?? SOURCE.MODERN) !== SOURCE.MODERN) {
     throw new Error('यह पथ आधुनिक मान पर है — पुस्तक-गणना के लिए janya/dhruva/kshepaka की कड़ी लें, या source: \'modern\' दें');

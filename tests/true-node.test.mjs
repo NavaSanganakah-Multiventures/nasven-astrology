@@ -31,6 +31,10 @@ test('सुरक्षा — अमान्य स्थिति/वेग,
   assert.throws(() => trueKetu(NaN), /अमान्य नोड/);
 });
 
+test('झुकाव शून्य हो तो नोड अपरिभाषित — 180° नहीं लौटता (debug 2026-12)', () => {
+  assert.throws(() => trueNodeFromState([1, 0, 0], [0, 1, 0]), /नोड अपरिभाषित/);
+});
+
 test('आयाम स्थिरांक — १°४०′', () => {
   assert.ok(Math.abs(TRUE_NODE_AMPLITUDE_DEG - 1.6667) < 1e-3);
 });
