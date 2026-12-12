@@ -98,6 +98,10 @@ export function lagnaFromIshtaKala({ sunSayana, ishtaPala, bhogyaPala, udaya }) 
  *   इष्टकाल = लग्न के गत भाग × लग्न-राशि उदय ÷ ३०
  *             + सूर्य का भोग्यकाल + बीच की राशियों के पूरे उदय
  *
+ * पूर्व-शर्त: लग्न सूर्य से **आगे** हो (उसी दिन-क्रम में, सूर्योदय के बाद) —
+ * सूर्य से पीछे का लग्न इस विधि के बाहर है; यहाँ रोक नहीं, अन्यथा परिणाम
+ * एक दिन से बड़ा आ सकता है।
+ *
  * @param {{sunSayana:number, lagnaSayana:number, bhogyaPala:number, udaya:number[]}} args
  * @returns {number} इष्टकाल (पल में)
  */
