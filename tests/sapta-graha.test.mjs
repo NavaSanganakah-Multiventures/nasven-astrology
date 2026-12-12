@@ -46,6 +46,34 @@ test('देशान्तर-खिसकाव गति से स्वत�
   }
 });
 
+test('देशान्तर-सुधार गति से गुणा नहीं होता — saptaGraha में भी (debug 2026-12)', () => {
+  // ishtaPosition का CRITICAL सुधार saptaGraha में छूटा था: deshMove = (kala/60) × gati
+  // → Chandra पर 60 कला = 1° के बजाय ~12° shift आ जाता था।
+  const r = saptaGraha({ ahargana: 335, chakra: 46, lonDeg: UJJAIN_LON_DEG - 60, source: 'book' });
+  assert.ok(Math.abs(r.deshantaraKala - 60) < 1e-9, String(r.deshantaraKala)); // 60° रेखांश-अंतर = 60 कला
+  for (const p of ['surya', 'chandra']) {
+    assert.ok(Math.abs(r.graha[p].deshMove - 1) < 1e-9, `${p}: ${r.graha[p].deshMove}`);
+  }
+});
+
+test('अक्षांश-सुधार deg पर लगता है — latDeg बदलने से स्थिति बदलती है (debug 2026-12)', () => {
+  const eq = saptaGraha({ ahargana: 335, chakra: 46, ghati: 0, latDeg: 0 });
+  const uj = saptaGraha({ ahargana: 335, chakra: 46, ghati: 0, latDeg: 23.176 });
+  // भूमध्यरेखा (लंका) पर उदय-अन्तर 0 → deg = udayaDeg
+  assert.ok(Math.abs(eq.graha.surya.deg - eq.graha.surya.udayaDeg) < 1e-9);
+  assert.equal(eq.udayaAntaraGhati, 0);
+  // उज्जैन पर अन्तर ≠ 0 और चन्द्र की deg भी बदलती है (गति × समय — चन्द्र पर सबसे बड़ा असर)
+  assert.ok(Math.abs(uj.udayaAntaraGhati) > 0.1, String(uj.udayaAntaraGhati));
+  assert.ok(Math.abs(uj.graha.chandra.deg - eq.graha.chandra.deg) > 0.05,
+    `${uj.graha.chandra.deg} vs ${eq.graha.chandra.deg}`);
+});
+
+test('परास-सुरक्षा — ghati/pal/अक्षांश सीमा से बाहर तो त्रुटि (debug 2026-12)', () => {
+  assert.throws(() => saptaGraha({ ahargana: 335, chakra: 46, ghati: 100 }), /ghati/);
+  assert.throws(() => saptaGraha({ ahargana: 335, chakra: 46, pal: 60 }), /pal/);
+  assert.throws(() => saptaGraha({ ahargana: 335, chakra: 46, latDeg: 90 }), /latDeg/);
+  assert.throws(() => saptaGraha({ ahargana: 335, chakra: 46, lonDeg: NaN }), /lonDeg/);
+});
 test('सुरक्षा — अमान्य इनपुट व source', () => {
   assert.throws(() => saptaGraha({ ahargana: NaN, chakra: 46 }), /अमान्य/);
   assert.throws(() => saptaGraha({ ahargana: 303, chakra: 46, source: 'mix' }), /अज्ञात source/);

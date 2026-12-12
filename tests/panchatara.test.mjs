@@ -80,6 +80,18 @@ test('पृ.92: मन्दांक सारणियाँ — मङ्ग
   assert.ok(o);
 });
 
+test('सुरक्षा — दूसरा argument छूटे तो destructure TypeError नहीं, स्पष्ट त्रुटि (debug 2026-12)', () => {
+  assert.throws(() => shighrochcha('guru'), /परिमित/);
+  assert.throws(() => shighraKendra('guru', null), /परिमित/);
+  assert.throws(() => dwitiyaShighraPhala('guru'), /परिमित/);
+});
+
+test('mandaPhalaTara — कुंजी uchcha है (ochcha नहीं, debug 2026-12)', () => {
+  const r = mandaPhalaTara('mangala', 120);
+  assert.equal(r.uchcha, 120);
+  assert.equal(r.ochcha, undefined);
+});
+
 test('पृ.94 श्लोक १०: कड़ी — आधा शीघ्र, पूरा मन्द, फिर पूरा द्वितीय शीघ्र', () => {
   const r = dwitiyaShighraPhala('guru', { madhyamaRavi: 204.61, madhyamaGraha: 120.5 });
   // पहला शीघ्रफल आधा ही जुड़ता है

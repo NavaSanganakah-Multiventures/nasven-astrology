@@ -13,7 +13,7 @@
 //     क्षेपक = 1925 खेमराज पृ.24 की मानक सारणी (राहु ०।२७।३८, चन्द्र ११।१९।६ …)
 //     पहले मैं इन्हें एक ही सारणी के दो नाम समझ रहा था — यही उलझन का कारण था।
 import { degreesToDms, dmsToDegrees, rashiOf } from '../core/units.mjs';
-import { assertNonNegative, normalizeDegrees } from '../core/validate.mjs';
+import { assertNonNegative, normalizeDegrees, assertFinite } from '../core/validate.mjs';
 import { kshepakaFrom } from './kshepaka.mjs';
 import { assertSource } from '../core/source.mjs';
 import { SHAKA_EPOCH } from '../core/ahargana-shaka.mjs';
@@ -73,7 +73,12 @@ export const STATUS = 'IMPLEMENTED';
 export function madhyamaFromParts({ aharganaBornDeg, planet, chakra, kshepakaDeg, source }) {
   assertNonNegative('aharganaBornDeg', aharganaBornDeg);
   const src = assertSource(source);
-  const dc = dhruvaTimesChakra(planet, chakra);
+  if (kshepakaDeg !== undefined) assertFinite('kshepakaDeg', kshepakaDeg); // debug 2026-12: पहले NaN चुपचाप फैलता था
+  // debug 2026-12: बुध/शुक्र पर Director-पुष्ट संस्कार ((ध्रुव+संस्कार)×चक्र) production-chain में भी लगे —
+  // पहले यह फ़ंक्शन plain ध्रुव लेता था और sanskarita-रूप केवल test में रह गया था (शुक्र पर 1.53° अंतर, चक्र 46)।
+  const dc = DHRUVA_SANSKARA[planet]
+    ? dhruvaSanskaritaTimesChakra(planet, chakra)
+    : dhruvaTimesChakra(planet, chakra);
   // **Director से पुष्ट (2026-11-16):** क्षेपक वही है जो 'modern1847' नाम से है —
   //   मङ्गल १०।७।८, बुध ८।२९।३३, गुरु ७।२।१६, शुक्र ७।२०।९, शनि ९।१५।२१
   // और 'shloka' (MLBD पृ.20) वाली सारणी वास्तव में **ध्रुव** है, क्षेपक नहीं — इसीलिए वह ध्रुव के
@@ -170,9 +175,12 @@ export function chakraFromShaka(shaka) {
  * अहर्गण से चक्र — पूरे ११-वर्षीय चक्रों की संख्या।
  * @param {number} ahargana
  */
-export function chakraFromAhargana(ahargana) {
-  if (typeof ahargana !== 'number' || !Number.isFinite(ahargana) || ahargana < 0) {
-    throw new Error(`अमान्य अहर्गण: ${ahargana}`);
+export function chakraFromAhargana(totalDaysSinceEpoch) {
+  // ⚠ debug 2026-12: यहाँ argument **युग (शक १४४२) से कुल दिन** है — repo का सामान्य
+  // "ahargana" (चक्र के भीतर book-सावन-गिनती, जैसे 1521) नहीं। book-अहर्गण डालने पर चक्र 0 आकर
+  // ध्रुव-पद चुपचाप शून्य हो जाता था। चक्र शक-वर्ष से चाहिए तो chakraFromShaka(shaka) लें।
+  if (typeof totalDaysSinceEpoch !== 'number' || !Number.isFinite(totalDaysSinceEpoch) || totalDaysSinceEpoch < 0) {
+    throw new Error(`अमान्य कुल दिन (युग से): ${totalDaysSinceEpoch}`);
   }
-  return Math.floor(ahargana / DAYS_PER_CHAKRA);
+  return Math.floor(totalDaysSinceEpoch / DAYS_PER_CHAKRA);
 }

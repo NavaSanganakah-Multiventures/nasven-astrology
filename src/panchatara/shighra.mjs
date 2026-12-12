@@ -63,7 +63,8 @@ function assertPlanet(planet, name = 'planet') {
  * बाह्य (मङ्गल, गुरु, शनि) का शीघ्रोच्च = **मध्यम रवि**;
  * अन्तःस्थ (बुध, शुक्र) का शीघ्रोच्च = **स्वयं मध्यम ग्रह**।
  */
-export function shighrochcha(planet, { madhyamaRavi, madhyamaGraha }) {
+export function shighrochcha(planet, opts) {
+  const { madhyamaRavi, madhyamaGraha } = opts ?? {};   // null/undefined दोनों पर स्पष्ट assertFinite-त्रुटि (debug)
   assertPlanet(planet);
   assertFinite('madhyamaRavi', madhyamaRavi);
   assertFinite('madhyamaGraha', madhyamaGraha);
@@ -78,7 +79,8 @@ export function shighrochcha(planet, { madhyamaRavi, madhyamaGraha }) {
  *   बाह्य (मङ्गल, गुरु, शनि): केन्द्र = **मध्यम रवि − मध्यम ग्रह** (पृ.91 श्लोक ६)
  *   अन्तःस्थ (बुध, शुक्र): केन्द्र = **मध्यम ग्रह − मध्यम रवि** (पृ.92: "तयोः … विलोमम्")
  */
-export function shighraKendra(planet, { madhyamaRavi, madhyamaGraha }) {
+export function shighraKendra(planet, opts) {
+  const { madhyamaRavi, madhyamaGraha } = opts ?? {};
   const { uchcha, kind } = shighrochcha(planet, { madhyamaRavi, madhyamaGraha });
   // बाह्यों में शीघ्रोच्च रवि है, इसलिए रवि में से ग्रह घटता है; अन्तःस्थों में उलटा।
   const minus = kind === 'ravi' ? madhyamaGraha : madhyamaRavi;
@@ -96,7 +98,7 @@ export function shighraPhala(planet, kendraDeg) {
   const anka = SHIGHRA_ANKA[planet];
   if (!anka) throw new Error(`इस ग्रह की शीघ्राङ्क-सारणी नहीं जुड़ी: ${planet}`);
   const r = phalaFromTable180(kendraDeg, anka);
-  const phala = r.phala * r.sign;
+  const phala = r.phala * r.sign + 0;   // +0: -0 को 0 करता है
   return { planet, kendra: normalizeDegrees(kendraDeg), phala,
            phalaMagnitude: Math.abs(phala), bhuja: r.pos,
            ankaUsed: r.ankaUsed, dms: degreesToDms(Math.abs(phala)) };
@@ -110,8 +112,8 @@ export function mandaPhalaTara(planet, spashtaDeg) {
   assertPlanet(planet);
   assertFinite('spashtaDeg', spashtaDeg);
   const m = taraMandaPhala(planet, spashtaDeg);
-  return { planet, kendra: m.kendra, bhuja: m.bhuja, phala: m.phala,
-           phalaMagnitude: Math.abs(m.phala), ochcha: m.ochcha,
+  return { planet, kendra: m.kendra, bhuja: m.bhuja, phala: m.phala + 0,
+           phalaMagnitude: Math.abs(m.phala), uchcha: m.ochcha,
            anka: TARA_MANDA_ANKA[planet], dms: degreesToDms(Math.abs(m.phala)) };
 }
 
@@ -124,7 +126,8 @@ export function mandaPhalaTara(planet, spashtaDeg) {
  *      विहीनो जातः शीघ्रकेन्द्रः") → उससे **पूरा द्वितीय शीघ्रफल** मन्दस्पष्ट पर (शुक्र के
  *      उदाहरण से विकला तक मिलता है; "शेष-आधा" शब्दार्थ यहाँ लागू नहीं होता)
  */
-export function dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha }) {
+export function dwitiyaShighraPhala(planet, opts) {
+  const { madhyamaRavi, madhyamaGraha } = opts ?? {};
   assertPlanet(planet);
   assertFinite('madhyamaRavi', madhyamaRavi);
   assertFinite('madhyamaGraha', madhyamaGraha);
@@ -152,7 +155,8 @@ export function dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha }) {
 }
 
 /** किसी भी तारे का स्पष्ट (3-05 … 3-07) — 3-04 की कड़ी का सीधा नाम */
-export function sphutaTara(planet, { madhyamaRavi, madhyamaGraha }) {
+export function sphutaTara(planet, opts) {
+  const { madhyamaRavi, madhyamaGraha } = opts ?? {};
   return dwitiyaShighraPhala(planet, { madhyamaRavi, madhyamaGraha });
 }
 

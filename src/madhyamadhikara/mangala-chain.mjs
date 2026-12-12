@@ -22,11 +22,12 @@ const MARS_MANDA_ANKA = [0, 29, 57, 85, 109, 124, 130];
  * मंगल की कड़ी — प्रत्येक चरण अलग-अलग लौटता है, ताकि पुस्तक के किसी भी मध्य-अंक से मिलान हो सके।
  * @param {object} o
  * @param {number} o.ahargana अहर्गण
- * @param {number} o.chakra चक्र (डिफ़ॉल्ट 4017.85 — Director का निर्णय)
+ * @param {number} o.chakra चक्र की संख्या (आवश्यक — debug 2026-12: पहले डिफ़ॉल्ट 4017.85 था,
+ *        जो दिन-प्रति-चक्र है, चक्र-संख्या नहीं; caller वह मान भूलकर देता तो ध्रुव-पद हज़ारों अंश बिगड़ जाता)
  * @param {number} o.madhyamaRaviDeg मध्यम सूर्य (पुस्तक की विधि से या बहन-मॉड्यूल से)
  * @param {number} [o.mangalaApogee=120] मन्दोच्च — पुस्तक (मुद्रित पृ.40): "भौमके मन्दोच्च ४ राशिको" = १२०°
  */
-export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mangalaApogee = 120 }) {
+export function mangalaChain({ ahargana, chakra, madhyamaRaviDeg, mangalaApogee = 120 }) {
   // इनपुट की जाँच — चुपचाप NaN फैलने से रोकने के लिए
   for (const [k, v] of Object.entries({ ahargana, chakra, madhyamaRaviDeg, mangalaApogee })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${k} अमान्य: ${v} (परिमित संख्या अपेक्षित)`);
@@ -58,7 +59,9 @@ export function mangalaChain({ ahargana, chakra = 4017.85, madhyamaRaviDeg, mang
     bornDeg: born.deg, bornDms: born.dms,
     madhyamaDeg: madhyama.reducedDeg, madhyamaDms: madhyama.dms,
     dhruvaChakraDeg: madhyama.dhruvaChakraDeg, kshepakaDeg: madhyama.kshepakaDeg,
-    mandaKendra: mk, mandaPhala, mandaSanskrta,
+    // लौटाया गया केन्द्र repo-परिपाटी (ग्रह − मन्दोच्च) में — आंतरिक `mk` (मन्दोच्च − ग्रह) phala-चिह्न के
+    // लिए पृ.53-उदाहरण की दिशा में रखा है; दोनों का phala एक ही निकलता है (क्षेत्र convention-टिप्पणी: muddled दिशा-विवाद todo)
+    mandaKendra: normalizeDegrees(withHalf - mangalaApogee), mandaPhala, mandaSanskrta,
     // दोनों शीघ्र अपने-अपने केन्द्र के साथ, नाम से साफ — कौन-सा किस केन्द्र का है, भ्रम न रहे
     kendra1, shighra1: sh1, shighra1Half: sh1 / 2,
     withHalfShighra: withHalf,

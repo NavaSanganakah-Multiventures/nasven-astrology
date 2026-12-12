@@ -37,6 +37,11 @@ export const CONSTANT_SOURCES = {
 
 /** किसी स्थिरांक का स्रोत-विवरण */
 export function sourceOf(name) {
+  // debug 2026-12: plain-object lookup पर 'constructor'/'toString' prototype से मिल जाते थे —
+  // अब केवल अपने ही कुंजी-नाम मान्य हैं
+  if (!Object.prototype.hasOwnProperty.call(CONSTANT_SOURCES, name)) {
+    throw new Error(`अज्ञात स्थिरांक: ${name} (मान्य: ${Object.keys(CONSTANT_SOURCES).join(', ')})`);
+  }
   const s = CONSTANT_SOURCES[name];
   if (!s) throw new Error(`अज्ञात स्थिरांक: ${name} (जुड़े: ${Object.keys(CONSTANT_SOURCES).join(', ')})`);
   return s;

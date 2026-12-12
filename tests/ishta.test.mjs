@@ -23,7 +23,7 @@ test('इष्टकाल पर स्थिति = उदय-स्थि�
 
 test('सुरक्षा — अमान्य इनपुट', () => {
   assert.throws(() => ghatiPalToDays(-1), /ghati/);
-  assert.throws(() => deshantaraKala(NaN), /अमान्य रेखांश/);
+  assert.throws(() => deshantaraKala(NaN), /lonDeg|रेखांश/);
 });
 
 test('देशान्तर-सुधार चाप में जुड़ता है, गति से गुणा नहीं (CRITICAL सुधार)', () => {

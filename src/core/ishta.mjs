@@ -7,7 +7,7 @@
 //  २. **देशान्तर** — लंका (युग-रेखा) से अंतर; पृ.24 का नियम: योजन-अंतर ÷ ६ = कला संस्कार
 //     (पश्चिम में धन, पूर्व में ऋण) — उज्जैन के लिए लगभग २ कला
 //  ३. **अक्षांश** — लंका-उदय से स्थानीय उदय (घटी में), जो इष्टकाल को बदलता है
-import { assertNonNegative } from './validate.mjs';
+import { assertNonNegative, assertFinite } from './validate.mjs';
 
 export const GHATI_MINUTES = 24;          // १ घटी = २४ मिनट
 export const PAL_PER_GHATI = 60;
@@ -15,6 +15,10 @@ export const UJJAIN_LON_DEG = 75.768;     // उज्जैन का रेख
 // ⚠ लंका-रेखा का मान अभी **खुला** है: Director ने कहा उज्जैन के लिए ~२ कला का अंतर आता है,
 // पर पुस्तक की लंका-रेखा किस रेखांश पर है, वह पन्ने से पक्का नहीं हुआ। इसलिए इसे इनपुट रखा गया है।
 // (सूर्य के लिए २ कला ≈ ४९ मिनट समय ≈ १२° रेखांश।)
+// ⚠ debug 2026-12 (OPEN, हल नहीं हुआ): नीचे YOJANA_PER_DEG_LON=6 से ÷6 कटकर कला ≡ रेखांश-अंतर
+// (° में) हो जाता है — यानी कोड में 1° = 1 कला। पर ऊपर की Director-तुल्यता (12° ≈ 2 कला) से
+// 6× का अंतर है। कौन-सी परिपाटी पुस्तक की है, पन्ने से तय हुए बिना अंक नहीं बदला गया —
+// यह खुला प्रश्न है, चुपचाप ठीक नहीं किया जा सकता।
 export const LANKA_LON_DEG = UJJAIN_LON_DEG;   // डिफ़ॉल्ट: युग-रेखा उज्जैन से गुजरती है → ० कला
 export const YOJANA_PER_DEG_LON = 6;      // पृ.24: योजन-अंतर ÷ ६ = कला
 
@@ -32,8 +36,11 @@ export function ghatiPalToDays(ghati, pal = 0) {
  * @param {number} [refLonDeg] संदर्भ रेखांश (डिफ़ॉल्ट लंका = उज्जैन)
  */
 export function deshantaraKala(lonDeg, refLonDeg = LANKA_LON_DEG) {
-  if (typeof lonDeg !== 'number' || !Number.isFinite(lonDeg)) throw new Error(`अमान्य रेखांश: ${lonDeg}`);
-  const yojana = (refLonDeg - lonDeg) * YOJANA_PER_DEG_LON;
+  assertFinite('lonDeg', lonDeg);
+  assertFinite('refLonDeg', refLonDeg);
+  // रेखांश-अंतर को −180°…+180° में wrap करें (lonDeg=720 आदि पर हज़ारों कला न आएँ — debug 2026-12)
+  const diffDeg = ((refLonDeg - lonDeg + 540) % 360) - 180;
+  const yojana = diffDeg * YOJANA_PER_DEG_LON;
   return { yojanaAntara: yojana, kala: yojana / 6, sign: yojana >= 0 ? 1 : -1 };
 }
 

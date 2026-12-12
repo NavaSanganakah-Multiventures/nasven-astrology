@@ -30,9 +30,12 @@ test('चक्र-व्यवधान (moon < sun) ठीक सँभलत�
   assert.equal(tithiFromLongitudes(350, 10).index, 2);   // २०° अंतर → द्वितीया
 });
 
-test('सुरक्षा — अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
-  assert.throws(() => tithiFromLongitudes(-1, 0), /sunDeg/);
-  assert.throws(() => tithiFromLongitudes(0, NaN), /moonDeg/);
+test('सुरक्षा — अमान्य इनपुट पर स्पष्ट त्रुटि; ऋणात्मक/>३६० normalize होते हैं (debug 2026-12)', () => {
+  assert.throws(() => tithiFromLongitudes(NaN, 0), /sunDeg/);
+  assert.throws(() => tithiFromLongitudes(0, Infinity), /moonDeg/);
+  // -350° ≡ 10° → (10,10) के बराबर; 720° ≡ 0°
+  assert.equal(tithiFromLongitudes(-350, 10).index, tithiFromLongitudes(10, 10).index);
+  assert.equal(tithiFromLongitudes(720, 732).index, tithiFromLongitudes(0, 12).index);
 });
 
 test('३० नामों की सूची पूरी है', () => {

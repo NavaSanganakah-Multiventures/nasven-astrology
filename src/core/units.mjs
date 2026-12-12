@@ -1,8 +1,11 @@
 // इकाई-परिवर्तन — शुद्ध अंकगणित (पुस्तक से लिया नियम नहीं, केवल रूपांतरण)
-// स्थिति: IMPLEMENTED (tests/units.test.mjs)
+// स्थिति: IMPLEMENTED (tests/units.test.mjs — debug 2026-12 में बनाया गया; पहले यह दावा था पर फ़ाइल नहीं थी)
+import { assertFinite, assertNonNegative } from './validate.mjs';
 
 /** राशि-अंश-कला-विकला → दशमलव अंश (1 राशि = 30 अंश, 1 अंश = 60 कला, 1 कला = 60 विकला) */
 export function dmsToDegrees(rashi = 0, amsha = 0, kala = 0, vikala = 0) {
+  assertFinite('rashi', rashi); assertFinite('amsha', amsha);
+  assertFinite('kala', kala); assertFinite('vikala', vikala);
   return rashi * 30 + amsha + kala / 60 + vikala / 3600;
 }
 
@@ -14,8 +17,9 @@ export function dmsToDegrees(rashi = 0, amsha = 0, kala = 0, vikala = 0) {
  * आ सकता था — यह एक समीक्षा-टिप्पणी में पकड़ा गया और यहीं ठीक किया गया।
  */
 export function degreesToDms(deg) {
+  assertFinite('deg', deg);
   const d = ((deg % 360) + 360) % 360;
-  let totalVikala = Math.round(d * 3600);          // पूर्णांक विकला
+  let totalVikala = Math.round(d * 3600) % (360 * 3600);   // debug 2026-12: 359.99999° round होकर rashi=12 देता था
   if (totalVikala >= 360 * 3600) totalVikala = 0;  // 360° घूमकर शून्य
   const rashi = Math.floor(totalVikala / (30 * 3600));
   let rem = totalVikala % (30 * 3600);
@@ -28,6 +32,8 @@ export function degreesToDms(deg) {
 
 /** घटी-पल → दिन का भाग (1 दिन = 60 घटी, 1 घटी = 60 पल) */
 export function ghatiPalaToDay(ghati = 0, pala = 0) {
+  assertNonNegative('ghati', ghati);
+  assertNonNegative('pala', pala);
   return (ghati + pala / 60) / 60;
 }
 
@@ -42,6 +48,7 @@ export function bhutasamkhyaToNumber() {
  * इसलिए अब सारे मॉड्यूल यही एक सहायक इस्तेमाल करते हैं।
  */
 export function rashiOf(totalDeg) {
+  assertFinite('totalDeg', totalDeg);
   const r = Math.floor(totalDeg / 30) % 12;
   return (r + 12) % 12;
 }

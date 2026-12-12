@@ -29,6 +29,7 @@ test('उदय-अंतर = इष्ट − लंका', () => {
 });
 
 test('सुरक्षा — अमान्य अक्षांश/क्रान्ति', () => {
-  assert.throws(() => charaGhati(NaN, 10), /अमान्य अक्षांश/);
-  assert.throws(() => suryaKranti(NaN), /अमान्य सूर्य/);
+  assert.throws(() => charaGhati(NaN, 10), /latDeg|अक्षांश/);
+  assert.throws(() => charaGhati(90, 10), /अक्षांश 90° से कम/);   // debug 2026-12: परास-जाँच
+  assert.throws(() => suryaKranti(NaN), /sunSayanaDeg/);
 });

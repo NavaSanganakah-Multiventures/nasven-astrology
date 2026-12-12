@@ -9,20 +9,23 @@
 //   १° चर = १/६ घटी (३६०° = ६० घटी)
 //
 // लंका अक्षांश ० → चर ० → उदय ठीक ६ घटी पर। उज्जैन २३.१८° उ → चर ~१–२ घटी।
-import { assertNonNegative } from './validate.mjs';
+import { assertNonNegative, assertFinite } from './validate.mjs';
 
 export const LANKA_LAT_DEG = 0;             // लंका — भूमध्यरेखा पर
 export const UJJAIN_LAT_DEG = 23.176;       // उज्जैन का अक्षांश
 export const OBLIQUITY_DEG = 24;            // पुस्तक (सूर्य सिद्धान्त) का अयनांश-कोण
 export const DEG_PER_GHATI = 6;             // ३६०° ÷ ६० घटी
 
-/** सूर्य की क्रान्ति (declination) — उसके निरयण देशांतर से */
-export function suryaKranti(suryaTropicalDeg) {
-  if (typeof suryaTropicalDeg !== 'number' || !Number.isFinite(suryaTropicalDeg)) {
-    throw new Error(`अमान्य सूर्य-देशांतर: ${suryaTropicalDeg}`);
-  }
+/**
+ * सूर्य की क्रान्ति (declination) — **सायन (tropical)** देशांतर से।
+ * ⚠ debug 2026-12: sapta-graha.mjs यहाँ निरयण स्पष्ट-सूर्य देता है (पूरी book-शृंखला निरयण है,
+ * अयनांश-रूपांतरण PLANNED) — इसलिए चर में ~0.3 घटी तक त्रुटि संभव है; doc पहले "निरयण से"
+ * कहकर parameter-नाम से टकराता था, अब साफ़ लिखा है।
+ */
+export function suryaKranti(sunSayanaDeg) {
+  assertFinite('sunSayanaDeg', sunSayanaDeg);
   const rad = Math.PI / 180;
-  const sinDec = Math.sin(suryaTropicalDeg * rad) * Math.sin(OBLIQUITY_DEG * rad);
+  const sinDec = Math.sin(sunSayanaDeg * rad) * Math.sin(OBLIQUITY_DEG * rad);
   return Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
 }
 
@@ -32,8 +35,12 @@ export function suryaKranti(suryaTropicalDeg) {
  * @param {number} krantiDeg सूर्य की क्रान्ति
  */
 export function charaGhati(latDeg, krantiDeg) {
-  if (typeof latDeg !== 'number' || !Number.isFinite(latDeg)) throw new Error(`अमान्य अक्षांश: ${latDeg}`);
-  if (typeof krantiDeg !== 'number' || !Number.isFinite(krantiDeg)) throw new Error(`अमान्य क्रान्ति: ${krantiDeg}`);
+  assertFinite('latDeg', latDeg);
+  assertFinite('krantiDeg', krantiDeg);
+  // debug 2026-12: परास-जाँच (palabhaAngula जैसी ही) — पहले अक्षांश 90°+ पर asin-clamp
+  // चुपचाप जीरो-झुकाव जैसा फल देता था
+  if (Math.abs(latDeg) >= 90) throw new Error(`अक्षांश 90° से कम होना चाहिए: ${latDeg}`);
+  if (Math.abs(krantiDeg) > 90) throw new Error(`क्रान्ति ±90° के भीतर होनी चाहिए: ${krantiDeg}`);
   const rad = Math.PI / 180;
   const sinChara = Math.tan(latDeg * rad) * Math.tan(krantiDeg * rad);
   const chara = Math.asin(Math.max(-1, Math.min(1, sinChara))) / rad;   // अंश में

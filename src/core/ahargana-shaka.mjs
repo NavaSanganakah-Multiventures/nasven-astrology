@@ -13,7 +13,7 @@
 //   ५१ × ३० = १५३० ; + १४ गततिथि = १५४४ ; + १ = **१५४५ मध्यम अहर्गण**
 //   − २४ क्षयदिवस = **१५२१ अहर्गण**
 //   वार: १५२१ × ८ = १२१६८ ; + ४० = १२२०८ ; ÷ ७ → शेष ० → **सोमवार**
-import { assertNonNegative } from './validate.mjs';
+import { assertNonNegative, assertInteger } from './validate.mjs';
 
 export const SHAKA_EPOCH = 1442;
 export const ADHIKA_DIVISOR = 32;
@@ -51,9 +51,15 @@ export function aharganaFromShaka(shaka, { gataTithi = 14, kshayaDivas = 24 } = 
            madhyamaAhargana, kshayaDivas, ahargana };
 }
 
+// ⚠ debug 2026-12: यह फ़ाइल पृ.5 के **एक** उदाहरण (शक १५३४ → १५२१) पर fitted है —
+// इसके defaults (gataTithi=14, kshayaDivas=24) और adhika-सूत्र (÷32) सामान्यीकरण नहीं हैं;
+// सामान्य अहर्गण के लिए core/ahargana.mjs लें। दोनों vara-प्रणालियाँ (×8+40 बनाम 5×चक्र+अहर्गण)
+// आपस में टकराती हैं — कौन-सी सही है, docs/15-16 में संदिग्ध दर्ज है।
+export const STATUS = 'PARTIAL';
+
 /** वार — पुस्तक का नियम: अहर्गण × ८ + ४०, ÷ ७; शेष ० = सोम */
 export function varaFromAhargana(ahargana) {
-  assertNonNegative('ahargana', ahargana);
+  assertInteger('ahargana', ahargana, { min: 0 }); // debug: पहले भिन्नांश पर vara:undefined आता था
   const total = ahargana * 8 + 40;
   const rem = ((total % 7) + 7) % 7;
   const names = ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'];

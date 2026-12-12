@@ -5,7 +5,8 @@ import { mangalaChain } from '../src/madhyamadhikara/mangala-chain.mjs';
 import { taraAharganaja } from '../src/madhyamadhikara/tara-aharganaja.mjs';
 import { phalaFromAnkaTable } from '../src/madhyamadhikara/anka-table.mjs';
 
-const run = (o = {}) => mangalaChain({ ahargana: 1521, madhyamaRaviDeg: 200, ...o });
+// debug 2026-12: chakra अब आवश्यक है (पहले डिफ़ॉल्ट 4017.85 = दिन/चक्र चुपचाप चला जाता था)
+const run = (o = {}) => mangalaChain({ ahargana: 1521, chakra: 8, madhyamaRaviDeg: 200, ...o });
 
 test('कड़ी के पाँचों चरण मौजूद और ०–३६० में', () => {
   const r = run();
@@ -40,8 +41,8 @@ test('स्पष्ट = मन्दसंस्कृत + **शेष आ�
 test('पहले **आधा** शीघ्रफल मध्यम में लगता है, और मन्द उसी से सधता है', () => {
   const r = run();
   assert.ok(Math.abs(r.withHalfShighra - ((r.madhyamaDeg + r.shighra1Half) % 360 + 360) % 360) < 1e-9);
-  // मन्द-केन्द्र 'आधे शीघ्र सहित' स्थिति से बनता है, केवल मध्यम से नहीं
-  assert.ok(Math.abs(r.mandaKendra - ((120 - r.withHalfShighra) % 360 + 360) % 360) < 1e-9);
+  // मन्द-केन्द्र 'आधे शीघ्र सहित' स्थिति से बनता है, केवल मध्यम से नहीं (परिपाटी: ग्रह − मन्दोच्च)
+  assert.ok(Math.abs(r.mandaKendra - ((r.withHalfShighra - 120) % 360 + 360) % 360) < 1e-9);
 });
 
 test('शीघ्र-केन्द्र मध्यम रवि − मध्यम मंगल (मन्दसंस्कृत से नहीं)', () => {
@@ -72,5 +73,9 @@ test('पृ.53 का उदाहरण: मध्यम ९रा१३अं
 
 test('मन्दोच्च १२०° पुस्तक का मान है (४ राशि), और केन्द्र ग्रह − मन्दोच्च से बनता है', () => {
   const r = run();
-  assert.ok(Math.abs(r.mandaKendra - ((120 - r.withHalfShighra) % 360 + 360) % 360) < 1e-9);
+  assert.ok(Math.abs(r.mandaKendra - ((r.withHalfShighra - 120) % 360 + 360) % 360) < 1e-9);
+});
+
+test('chakra छूटे तो स्पष्ट त्रुटि (डिफ़ॉल्ट दिन-संख्या नहीं चलेगी) — debug 2026-12', () => {
+  assert.throws(() => mangalaChain({ ahargana: 1521, madhyamaRaviDeg: 200 }), /chakra/);
 });

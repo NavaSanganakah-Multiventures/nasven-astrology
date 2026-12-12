@@ -54,16 +54,26 @@ export function taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg) {
 }
 
 /**
- * स्पष्ट तारा — मध्यम + मन्दफल = मन्द-संस्कृत; उसमें शीघ्रफल जोड़कर स्पष्ट।
+ * स्पष्ट तारा — पृ.51 की सरल विधि: मध्यम + मन्दफल = मन्द-संस्कृत; उसमें शीघ्रफल जोड़कर स्पष्ट।
  * (शीघ्र-केन्द्र मध्यम ग्रह से बनता है, मन्द-संस्कृत से नहीं — पृ.51।)
+ * ⚠ debug 2026-12: यह श्लोक-१० की पूरी कड़ी (आधा शीघ्र → मन्द → आधा शीघ्र) नहीं है — वह
+ * `taraChain`/`dwitiyaShighraPhala` है। यहाँ मन्दफल caller देता है, इसलिए मन्द इसी सरल क्रम का है।
+ * केन्द्र-दिशा: बाह्य तारों में रवि − ग्रह; बुध/शुक्र में **विलोम** ग्रह − रवि (पृ.92 विश्वनाथ) —
+ * पहले यहाँ भी रवि − ग्रह ही चलता था, जिससे बुध/शुक्र का शीघ्रफल ठीक उलटी दिशा में जाता था।
  * @param {string} planet
  * @param {number} madhyamaGrahaDeg मध्यम ग्रह
  * @param {number} madhyamaRaviDeg मध्यम सूर्य
  * @param {number} mandaPhalaDeg मन्दफल (सचिह्न, मध्यम में जोड़ने योग्य)
  */
 export function taraSphuta(planet, madhyamaGrahaDeg, madhyamaRaviDeg, mandaPhalaDeg) {
+  assertAngle('madhyamaGrahaDeg', madhyamaGrahaDeg);
+  assertAngle('madhyamaRaviDeg', madhyamaRaviDeg);
+  assertAngle('mandaPhalaDeg', mandaPhalaDeg);
   const mandaSanskrta = normalizeDegrees(madhyamaGrahaDeg + mandaPhalaDeg);
-  const kendra = taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg);
+  const antahstha = planet === 'budha' || planet === 'shukra';
+  const kendra = antahstha
+    ? normalizeDegrees(madhyamaGrahaDeg - madhyamaRaviDeg)
+    : taraShighraKendra(madhyamaRaviDeg, madhyamaGrahaDeg);
   const sh = taraShighraPhala(planet, kendra);
   const sphuta = normalizeDegrees(mandaSanskrta + sh.phala);
   return { mandaSanskrta, kendra, shighraPhala: sh.phala, sphuta,

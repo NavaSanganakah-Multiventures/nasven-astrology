@@ -39,7 +39,10 @@ test('पृ.14–15 — वार: (५×चक्र + अहर्गण) ÷ 
   assert.equal(r.vara, 'गुरु');
 });
 
-test('आज 15-11-2026 (रविवार), अहर्गण ३३८, चक्र ४६ → वार शेष १ = रविवार ✓', () => {
+// ⭐ Director-correction (2026-12-12): (शक 1948, गत मास 8, गत तिथि 6) → अहर्गण 338 की सही तिथि
+//    **15-12-2026** है (पहले 15-11-2026 / रविवार गलती से लिखा था)। vara() का STATUS PARTIAL है —
+//    नीचे का assertion वर्तमान code-output (VARA_ORDER से शेष 1 = रवि) ही दर्ज करता है, calendar-वार नहीं।
+test('15-12-2026 (Director-corrected तिथि), अहर्गण ३३८, चक्र ४६ → वार शेष १', () => {
   const r = vara(46, 338);
   assert.equal(r.remainder, 1);
   assert.equal(r.vara, 'रवि');

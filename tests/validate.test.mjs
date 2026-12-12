@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assertFinite, assertNonNegative, assertBoolean, assertDivisor, normalizeDegrees,
+  assertFinite, assertNonNegative, assertBoolean, assertDivisor, normalizeDegrees, assertInteger,
 } from '../src/core/validate.mjs';
 
 test('assertFinite — केवल परिमित संख्या पार करती है', () => {
@@ -29,6 +29,14 @@ test('assertDivisor — शून्य और ऋणात्मक अस्�
   assert.equal(assertDivisor(70), 70);
   assert.throws(() => assertDivisor(0), /भाजक/);
   assert.throws(() => assertDivisor(-2), /भाजक/);
+});
+
+test('assertInteger — पूर्णांक व परास (debug 2026-12)', () => {
+  assert.equal(assertInteger('x', 5, { min: 0, max: 11 }), 5);
+  assert.throws(() => assertInteger('x', 1.5), /पूर्णांक/);
+  assert.throws(() => assertInteger('x', NaN), /परिमित/);
+  assert.throws(() => assertInteger('x', 12, { max: 11 }), /अधिक से अधिक/);
+  assert.throws(() => assertInteger('x', -1, { min: 0 }), /कम से कम/);
 });
 
 test('normalizeDegrees — ऋणात्मक कोण भी 0–360 में', () => {
