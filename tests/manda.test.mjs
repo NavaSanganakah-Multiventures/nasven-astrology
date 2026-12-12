@@ -54,6 +54,15 @@ test('स्पष्ट रवि = मध्यम + चिह्न-सहि
   assert.ok(q.totalDeg < 100, String(q.totalDeg));
 });
 
+test('स्पष्ट रवि सदा ०–३६० में (normalize) — पहले ३५९.९° पर ३६२° आ जाता था (debug 2026-12)', () => {
+  for (let m = 0; m < 360; m += 3.7) {
+    const t = sphutaRavi(m).totalDeg;
+    assert.ok(t >= 0 && t < 360, `${m} → ${t}`);
+  }
+  const edge = sphutaRavi(359.9).totalDeg;
+  assert.ok(edge >= 0 && edge < 360, String(edge));
+});
+
 test('ज्ञात अंतर — पृ.53–54 का हल किया उदाहरण अभी नहीं जोड़ा गया', { todo: 'स्कैन के मध्यवर्ती अंक भरोसे से नहीं पढ़े गए; ४०० dpi पर दोबारा पढ़कर उदाहरण-मिलान करना है' }, () => {
   assert.fail('TODO');
 });

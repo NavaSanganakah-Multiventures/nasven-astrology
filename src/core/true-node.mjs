@@ -36,6 +36,9 @@ export function trueNodeFromState(r, v) {
   const hz = rx * vy - ry * vx;
   const hMag = Math.hypot(hx, hy, hz);
   if (hMag === 0) throw new Error('शून्य कोणीय संवेग — स्थिति व वेग समांतर हैं');
+  // debug 2026-12: झुकाव ~0°/180° पर नोड ज्यामितीय रूप से अपरिभाषित है (atan2(0,0)-सा मामला) —
+  // पहले 180° लौट आता था। अब स्पष्ट त्रुटि।
+  if (Math.hypot(hx, hy) < 1e-12 * hMag) throw new Error('नोड अपरिभाषित — कक्षा-तल क्रान्तिवृत्त में है (झुकाव ~0°)');
   const nodeDeg = normalizeDegrees(Math.atan2(hx, -hy) * 180 / Math.PI);
   const inclinationDeg = Math.acos(Math.max(-1, Math.min(1, hz / hMag))) * 180 / Math.PI;
   return { nodeDeg, inclinationDeg, h: [hx, hy, hz] };

@@ -43,4 +43,9 @@ export function madhyamaBudhaKendra(ahargana) {
            rashis: Math.floor(totalDeg / 30), rashi: rashiOf(totalDeg) };
 }
 
-export const STATUS = 'IMPLEMENTED';
+// ⚠ debug 2026-12: बुधकेन्द्र का कला-पद यहाँ अहर्गण/३८ है (पृ.37 उदाहरण: ३३२८/३८ कला = ८७।३४, और
+// पृ.18 गति ३।६।२४" से भी यही बैठता है), जबकि budha-kendra.mjs/tara-janya.mjs (1925 पृ.14) में
+// A/३८ (A=३×अहर्गण) है — अहर्गण ३३२८ पर दोनों में २.९° का अंतर। कौन-सा पाठ सही है, पन्ना दोबारा
+// पढ़े बिना तय नहीं हो सकता; production-chain (taraJanya) A/३८ लेती है, यह फ़ंक्शन अहर्गण/३८।
+// इसलिए STATUS PARTIAL रखा गया है (पहले IMPLEMENTED था — असंगति छिपी थी)।
+export const STATUS = 'PARTIAL';   // बुधकेन्द्र कला-पद का पाठ-विवाद unresolved (ऊपर देखें)

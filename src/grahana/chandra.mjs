@@ -9,3 +9,5 @@ export function sthitiGhatika(...args) { throw new Error('TODO: printed p.173 (P
 export function mardha(...args) { throw new Error('TODO: printed p.173 (PLANNED)'); }
 export function sparshaMadhyaMoksha(...args) { throw new Error('TODO: printed p.173 (PLANNED)'); }
 export function khagrasa(...args) { throw new Error('TODO: printed p.173 (PLANNED)'); }
+
+export const STATUS = 'PLANNED';

@@ -12,7 +12,10 @@ const SUNRISE = new Date('2026-11-15T01:15:00Z');   // सुथलिया स
 const ENGINE_TRUE_SUN = 208.449;                     // आधुनिक इंजन, निरयण (लाहिरी)
 const ENGINE_MEAN_SUN = 209.93;
 
-test('अहर्गण ३३८, चक्र ४६ — 15-11-2026, सुथलिया', () => {
+// ⭐ Director-correction (2026-12-12): (शक 1948, गत मास 8, गत तिथि 6) → अहर्गण 338 की सही Gregorian तिथि
+//    **15-12-2026** है (पहले 15-11-2026 गलती से लिखा था)। नीचे SUNRISE (15-11) केवल modern epoch-तुलना
+//    (real-sky) के लिए है — अहर्गण-टपल की तिथि से अलग।
+test('अहर्गण ३३८, चक्र ४६ — 15-12-2026, सुथलिया', () => {
   const a = ahargana({ shaka: 1948, gataMasa: 8, gataTithi: 6 });
   assert.equal(a.ahargana, 338);
   assert.equal(a.chakra, 46);

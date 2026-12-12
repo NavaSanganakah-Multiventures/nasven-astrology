@@ -10,8 +10,9 @@
 //   यहाँ क्षेपक पृ.22 की नवीन सारणी (११।१९।६) से लिया गया है, पृ.20 की श्लोक-सारणी (०।३।४६।११) से नहीं।
 //
 // ⚠ स्थिति: PARTIAL — जोड़-घटाव की कड़ी पुस्तक के अंकों से मिलती है, पर "ध्रुव × चक्र = ५।१४।२३।३१" अंक
-// पन्ने पर छपा है और ०।३।४६।११ × ४१ = २।३४।३५ से मेल नहीं खाता — यानी या तो छपाई में अंक बदले हैं या
-// ध्रुव का कोई और रूप प्रयुक्त है। यह पन्ना दोबारा देखकर तय करना है (todo टेस्ट में दर्ज)।
+// पन्ने पर छपा है और code के ०।३।४६।११ (=३.७६९७°) × ४१ = १५४.५६° = ५।४।३३।३१ से मेल नहीं खाता
+// (debug 2026-12: पहले comment में गुणनफल २।३४।३५ लिखा था — वह अंकगणित ही गलत था, सुधारा) —
+// यानी या तो छपाई में अंक बदले हैं या ध्रुव का कोई और रूप प्रयुक्त है। यह पन्ना दोबारा देखकर तय करना है (todo टेस्ट में दर्ज)।
 import { degreesToDms, dmsToDegrees, rashiOf } from '../core/units.mjs';
 import { assertNonNegative } from '../core/validate.mjs';
 
@@ -27,6 +28,7 @@ export function chandraSadhana({ aharganaChandraDeg, dhruvaChakraDeg, kshepakaDe
   assertNonNegative('dhruvaChakraDeg', dhruvaChakraDeg);
   assertNonNegative('kshepakaDeg', kshepakaDeg);
   const total = aharganaChandraDeg - dhruvaChakraDeg + kshepakaDeg;
+  // rashis = कुल राशियाँ (total ऋणात्मक हो तो ऋणात्मक भी हो सकती हैं); rashi = गणितीय mod से 0–11
   return { total, dms: degreesToDms(total), rashis: Math.floor(total / 30), rashi: rashiOf(total) };
 }
 

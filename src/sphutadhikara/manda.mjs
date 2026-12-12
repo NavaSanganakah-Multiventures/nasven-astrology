@@ -3,7 +3,7 @@
 // पृ.53 (केदारदत्त):
 //  "जिस किसी ग्रह के मन्दोच्च में उस ग्रह का मध्यम कम करने से उस ग्रह का मन्दकेन्द्र होता है।
 //   मेषादिक ६ राशि के तुल्य केन्द्र से मन्दफल धन एवं तुलादिक ६ राशियों में मन्दफल ऋण मानना चाहिए।"
-//  "आचार्य ने मन्दोच्च २१८° माना है"  ← सूर्य का मन्दोच्च
+//  (debug 2026-12: यहाँ पहले "मन्दोच्च २१८°" लिखा था — गलत; सूर्य का मन्दोच्च ७८° है, देखें MANDOCCA_RAVI_DEG नीचे)
 //
 // मन्दफल की विधि (पृ.53 का हिन्दी वाक्य, शब्दशः):
 //  "भुजांश में ९ का भाग देकर लब्ध फल अर्थात् नवमांश को २० में घटाकर जो शेष बचे उसे पूर्व नवमांश से
@@ -15,14 +15,14 @@
 // (सूत्र से २.१७९°, अंतर ~०.७%), पर पृ.53–54 के हल किए उदाहरण के मध्यवर्ती अंक इस संस्करण के स्कैन में
 // भरोसे से नहीं पढ़े जा सके — इसलिए उदाहरण-मिलान अभी नहीं हुआ (todo टेस्ट में दर्ज)।
 import { degreesToDms, rashiOf } from '../core/units.mjs';
-import { assertNonNegative } from '../core/validate.mjs';
+import { assertNonNegative, assertFinite, normalizeDegrees } from '../core/validate.mjs';
 
 /**
  * सूर्य का मन्दोच्च — **पुस्तक से (मुद्रित पृ.22, भुजकोटि-पद अध्याय)**: "सूर्य का मन्दोच्च ७८ अंश होता है"।
  * (पहले यहाँ २१८° था — वह पृ.53 के किसी और प्रसंग से मैंने गलत उठा लिया था। Director की तस्वीर से पुष्ट: ७८°।)
  *
  * Director का निर्णय (2026-11-16): *"पूरी तरह ग्रहलाघव के आधार पर चलें; आधुनिक मान नहीं।"*
- * इसलिए यही २१८° मुख्य मान है। मैंने पहले इसे "गलत" कहकर आकाश से फ़िट किया ७२° अपग लगाया था —
+ * इसलिए यही ७८° मुख्य मान है। मैंने पहले इसे "गलत" कहकर आकाश से फ़िट किया ७२° अपग लगाया था —
  * वह आधुनिक मान था और अब **गणना-पथ से हटा दिया गया** (epoch-path.mjs में केवल `source: 'modern'` पर)।
  *
  * ध्यान: इससे स्पष्ट सूर्य आकाश से ~१.२° हट सकता है — पर वह "भूल" नहीं, पुस्तक का मान है। पुस्तक के
@@ -31,26 +31,22 @@ import { assertNonNegative } from '../core/validate.mjs';
 export const MANDOCCA_RAVI_DEG = 78;
 
 /**
- * मन्दकेन्द्र = **मन्दोच्च − ग्रह** (0–360 में) — पुस्तक की परिपाटी।
+ * मन्दकेन्द्र = **ग्रह − मन्दोच्च** (0–360 में) — पृ.38 का छपा पाठ व पृ.53 का हल किया उदाहरण।
+ *   पृ.38: "…किसी ग्रह का मन्दोच्च ग्रहण करके … स्पष्ट ग्रह में से घटा देय, तब जो शेष रहे वह
+ *           उसी ग्रह का मन्दकेन्द्र होता है" — यानी ग्रह में से मन्दोच्च घटाओ।
+ *   पृ.53 का मंगल-उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च ४ राशि = **५/१३/१५/२०** ✓
+ * चिह्न-परिपाटी इसी केन्द्र के साथ जुड़ी है: केन्द्र 0–180° में फल **ऋण**, 180–360° में **धन**
+ * (bhujamsha देखें — Director के पंचांग से पुष्ट)। भौतिक अर्थ: मन्दोच्च के बाद ग्रह औसत से
+ * धीमा चलता है, इसलिए मध्यम से पीछे रहता है → फल ऋण।
  *
- * ⚠ यह दिशा महत्वपूर्ण है और एक बार मैंने इसे उलटा लिख दिया था। तारों की कड़ी
- * (`taraMandaPhala`) "मन्दोच्च − ग्रह" लेती है; सूर्य के लिए भी वही होना चाहिए। पहले यहाँ
- * "मध्यम − मन्दोच्च" था, जिससे चिह्न उलट जाता था और स्पष्ट सूर्य + की तरफ चला जाता था।
- *
- * भौतिक अर्थ: मन्दोच्च = कक्षा का वह बिंदु जो पृथ्वी से सबसे दूर है, जहाँ ग्रह की गति सबसे मन्द
- * दिखती है। मन्दोच्च से आगे बढ़ते ही ग्रह मध्यम से **पीछे** रह जाता है → फल **ऋण**।
+ * ⚠ debug 2026-12: पहले इस docstring में दिशा उलटी ("मन्दोच्च − ग्रह") लिखी थी जबकि code
+ * हमेशा ग्रह − मन्दोच्च ही लगाता था — doc ठीक किया। साथ ही normalizeDegrees से केन्द्र
+ * सब inputs पर 0–360 में रहता है (पहले madhya=720 पर 642, mandocca=400 पर ऋणात्मक आ सकता था)।
  */
 export function mandaKendra(madhyaDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
-  assertNonNegative('madhyaDeg', madhyaDeg);
-  assertNonNegative('mandoccaDeg', mandoccaDeg);
-  // **केन्द्र = ग्रह − मन्दोच्च** (पृ.38 का छपा पाठ, और पृ.53 का हल किया उदाहरण)।
-  //   पृ.38: "…किसी ग्रह का मन्दोच्च ग्रहण करके … स्पष्ट ग्रह में से घटा देय, तब जो शेष रहे वह
-  //           उसी ग्रह का मन्दकेन्द्र होता है" — यानी ग्रह में से मन्दोच्च घटाओ।
-  //   पृ.53 का मंगल-उदाहरण: मध्यम ९/१३/१५/२० − मन्दोच्च ४ राशि = **५/१३/१५/२०** ✓
-  // ऋण अंकगणित से बचने के लिए ग्रह छोटा हो तो ग्रह में ३६० जोड़कर घटाते हैं (परिणाम वही)।
-  const kendra = madhyaDeg >= mandoccaDeg
-    ? madhyaDeg - mandoccaDeg
-    : (madhyaDeg + 360) - mandoccaDeg;
+  assertFinite('madhyaDeg', madhyaDeg);
+  assertFinite('mandoccaDeg', mandoccaDeg);
+  const kendra = normalizeDegrees(madhyaDeg - mandoccaDeg);
   return { kendra, dms: degreesToDms(kendra), rashi: rashiOf(kendra) };
 }
 
@@ -77,7 +73,9 @@ export function bhujamsha(kendraDeg) {
 
 /** मन्दफल (अंशों में, सदा धन) — पृ.53 का सूत्र */
 export function mandaPhala(bhujaDeg) {
-  assertNonNegative('bhujaDeg', bhujaDeg);
+  assertFinite('bhujaDeg', bhujaDeg);
+  // debug 2026-12: भुज का प्रांत 0–90° है; पहले >90° पर ऋणात्मक/शून्य-सा फल चुपचाप निकलता था
+  if (bhujaDeg < 0 || bhujaDeg > 90) throw new Error(`भुजांश 0–90° में होना चाहिए (मिला: ${bhujaDeg})`);
   const k = bhujaDeg / 9;
   const P = (20 - k) * k;
   const divisor = 57 - P / 9;
@@ -91,8 +89,9 @@ export function sphutaRavi(madhyaRaviDeg, mandoccaDeg = MANDOCCA_RAVI_DEG) {
   const { bhuja, sign } = bhujamsha(kendra);
   const { phala } = mandaPhala(bhuja);
   const total = madhyaRaviDeg + sign * phala;
-  return { kendra, bhuja, sign, phala, totalDeg: total,
-           dms: degreesToDms(total), rashi: rashiOf(total) };
+  const totalDeg = ((total % 360) + 360) % 360;   // sphutaChandra की तरह 0–360 में (पहले 362° तक जा सकता था — debug 2026-12)
+  return { kendra, bhuja, sign, phala, totalDeg,
+           dms: degreesToDms(totalDeg), rashi: rashiOf(totalDeg) };
 }
 
 export const STATUS = 'PARTIAL';
@@ -111,7 +110,8 @@ export function chandraMandaPhala(bhujaDeg) {
   // चन्द्र का परम मन्दफल = **५°** (पृ.40: "चन्द्रमा का परम मन्दफल ५ अंश")
   // सूर्य का सत्यापित ढाँचा P/(57 − P/9) ही रखा, पर चन्द्र के अपने परम से मापित — क्योंकि पृ.40 का
   // सीधा पाठ (११२५ वाला) भुज ६०° पर शिखर देता है, जो भौतिक रूप से गलत है (शिखर ९०° पर होना चाहिए)।
-  assertNonNegative('bhujaDeg', bhujaDeg);
+  assertFinite('bhujaDeg', bhujaDeg);
+  if (bhujaDeg < 0 || bhujaDeg > 90) throw new Error(`भुजांश 0–90° में होना चाहिए (मिला: ${bhujaDeg})`);
   const k = bhujaDeg / 9;
   const P = (20 - k) * k;
   const denominator = 57 - P / 9;
@@ -125,12 +125,16 @@ export function chandraMandaPhala(bhujaDeg) {
 
 /** स्पष्ट चन्द्र = मध्यम + चिह्न-सहित मन्दफल (चन्द्र के अपने सूत्र से) */
 export function sphutaChandra(madhyaChandraDeg, chandrochchaDeg) {
+  // debug 2026-12: chandrochchaDeg छूटने पर mandaKendra का default (सूर्य का 78°) चुपचाप लग
+  // जाता था — चन्द्र-उच्च अनिवार्य है, भूलने पर स्पष्ट त्रुटि अब।
+  assertFinite('chandrochchaDeg', chandrochchaDeg);
   const { kendra } = mandaKendra(madhyaChandraDeg, chandrochchaDeg);
   const { bhuja, sign } = bhujamsha(kendra);
   const { phala } = chandraMandaPhala(bhuja);
   const total = madhyaChandraDeg + sign * phala;
-  return { kendra, bhuja, sign, phala, totalDeg: ((total % 360) + 360) % 360,
-           dms: degreesToDms(((total % 360) + 360) % 360) };
+  const totalDeg = ((total % 360) + 360) % 360;
+  return { kendra, bhuja, sign, phala, totalDeg,
+           dms: degreesToDms(totalDeg), rashi: rashiOf(totalDeg) };
 }
 
 /**
@@ -143,9 +147,9 @@ export function sphutaChandra(madhyaChandraDeg, chandrochchaDeg) {
  * (Director ने पकड़ा था कि १८०° पर सबसे तेज़ होनी चाहिए — पहले चिह्न छूट गया था।)
  */
 export function gatiPhala(kendraDeg, meanGatiKala) {
-  assertNonNegative('kendraDeg', kendraDeg);
-  if (typeof meanGatiKala !== 'number' || !Number.isFinite(meanGatiKala)) {
-    throw new Error(`अमान्य मध्यम गति: ${meanGatiKala}`);
+  assertNonNegative('kendraDeg', kendraDeg);   // bhujamsha-परिपाटी: ऋणात्मक केन्द्र अस्वीकार (केंद्र पहले normalize करके दें)
+  if (typeof meanGatiKala !== 'number' || !Number.isFinite(meanGatiKala) || meanGatiKala < 0) {
+    throw new Error(`अमान्य मध्यम गति: ${meanGatiKala} (अऋणात्मक संख्या अपेक्षित)`);
   }
   const k = ((kendraDeg % 360) + 360) % 360;
   const bhuja = k <= 90 ? k : k <= 180 ? 180 - k : k <= 270 ? k - 180 : 360 - k;
@@ -168,6 +172,8 @@ export function charaSamskara(sphutaSuryaDeg, charaKhandaVikala, kendraDeg) {
   for (const [nm, v] of Object.entries({ sphutaSuryaDeg, charaKhandaVikala, kendraDeg })) {
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${nm} अमान्य: ${v}`);
   }
+  // debug 2026-12: ऋणात्मक चरखंड चिह्न के साथ दोगुना उलट जाता था — चरखंड परिमाण है, अऋणात्मक अपेक्षित
+  if (charaKhandaVikala < 0) throw new Error(`charaKhandaVikala अऋणात्मक होना चाहिए: ${charaKhandaVikala}`);
   const amsha = ((sphutaSuryaDeg % 360) + 360) % 360 % 30;      // राशि के भीतर अंश
   const magnitude = (amsha * charaKhandaVikala) / 30;            // विकला
   const k = ((kendraDeg % 360) + 360) % 360;

@@ -3,7 +3,7 @@
 //
 // उपयोग: जब अधिकार 2 से स्पष्ट सूर्य और स्पष्ट चन्द्र दोनों निकल आएँ, तब यह मॉड्यूल उनसे तिथि देगा —
 // और तब पंचांग से मिलान (पहला भविष्यवाणी-स्तर का टेस्ट) सम्भव होगा।
-import { assertNonNegative } from '../core/validate.mjs';
+import { assertFinite } from '../core/validate.mjs';
 
 export const TITHI_NAMES = ['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी',
   'एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा',
@@ -16,8 +16,10 @@ export const TITHI_NAMES = ['प्रतिपदा','द्वितीया
  * @param {number} moonDeg  स्पष्ट चन्द्र (निरयण, अंश)
  */
 export function tithiFromLongitudes(sunDeg, moonDeg) {
-  assertNonNegative('sunDeg', sunDeg);
-  assertNonNegative('moonDeg', moonDeg);
+  // debug 2026-12: ऋणात्मक/>३६० रेखांश पहले असंगत रूप से reject/accept होते थे —
+  // अब दोनों normalize होते हैं (अंतर नीचे पहले से 0–360 में आता है), केवल गैर-परिमित reject होता है।
+  assertFinite('sunDeg', sunDeg);
+  assertFinite('moonDeg', moonDeg);
   const diff = ((moonDeg - sunDeg) % 360 + 360) % 360;
   const index = Math.floor(diff / 12) + 1;          // १…३०
   return {

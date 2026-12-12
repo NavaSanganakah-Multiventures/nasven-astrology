@@ -15,3 +15,14 @@ export function udayaManam(place) { throw new Error('TODO: printed p.113 (PLANNE
 
 /** लग्न-साधन (सायन लग्न, फिर निरयण) — पृ.113 */
 export function lagnaSadhana(ishtaKala, udayaman, ayanamshaDeg) { throw new Error('TODO: printed p.113 (PLANNED)'); }
+
+/** सायन ↔ निरयण (दोनों दिशाएँ) — पृ.113 (docs/01-functions.md में दर्ज नाम) */
+export function sayanaNirayana(...args) { throw new Error('TODO: printed p.113 (PLANNED)'); }
+
+/** दिनमान — पृ.113 */
+export function dinamana(...args) { throw new Error('TODO: printed p.113 (PLANNED)'); }
+
+/** छाया-साधन — पृ.113 */
+export function chhayaSadhana(...args) { throw new Error('TODO: printed p.113 (PLANNED)'); }
+
+export const STATUS = 'PLANNED';

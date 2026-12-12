@@ -42,6 +42,11 @@ export function madhyamaChandraUchcha(ahargana) {
 export function madhyamaRahu({ ahargana, chakra = 0, table = 'khemraj' }) {
   assertNonNegative('ahargana', ahargana);
   assertNonNegative('chakra', chakra);
+  // debug 2026-12: 'shloka' सारणी वास्तव में ध्रुव है (dhruva.mjs) — क्षेपक के रूप में लेने पर
+  // चुपचाप गलत राहु (~185° अंतर) आता था। अब स्पष्ट त्रुटि।
+  if (table === 'shloka') {
+    throw new Error(`सारणी 'shloka' ध्रुव-सारणी है, क्षेपक नहीं — क्षेपक के लिए 'khemraj'/'modern1847' (या 'bija') दें`);
+  }
   // ── Director का नियम (2026-11-16) ─────────────────────────────────────────
   //   १. राहु का ध्रुव × चक्र
   //   २. उसे **क्षेपक में से घटाओ**
@@ -54,7 +59,8 @@ export function madhyamaRahu({ ahargana, chakra = 0, table = 'khemraj' }) {
   const dhruvaDeg = dmsToDegrees(d.rashi, d.amsha, d.kala, d.vikala);
   const dhruvaChakra = normalizeDegrees(dhruvaDeg * chakra);
   const kshepakaMinusDhruva = normalizeDegrees(kshepakaDeg - dhruvaChakra);
-  const totalDeg = normalizeDegrees(kshepakaMinusDhruva - yuti);
+  const rawTotal = kshepakaMinusDhruva - yuti;   // rashis इसी असंक्षिप्त कुल से (चन्द्रोच्च जैसा ही अर्थ — debug 2026-12)
+  const totalDeg = normalizeDegrees(rawTotal);
   return {
     yutiDeg: yuti,
     kshepakaDeg,
@@ -63,7 +69,7 @@ export function madhyamaRahu({ ahargana, chakra = 0, table = 'khemraj' }) {
     kshepakaMinusDhruva,
     totalDeg,
     dms: degreesToDms(totalDeg),
-    rashis: Math.floor(totalDeg / 30),
+    rashis: Math.floor(rawTotal / 30),
     rashi: rashiOf(totalDeg),
     ketuDeg: normalizeDegrees(totalDeg + 180),
   };

@@ -63,6 +63,10 @@ export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
   if (typeof kendraDeg !== 'number' || !Number.isFinite(kendraDeg)) {
     throw new Error(`अमान्य केन्द्र: ${kendraDeg}`);
   }
+  // debug 2026-12: sibling phalaFromTable180 scale validate करता है; यहाँ scale=0 → Infinity, ऋण → चिह्न-उलट आता था
+  if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
+    throw new Error(`अमान्य scale: ${scale} (धनात्मक संख्या अपेक्षित)`);
+  }
   if (!Number.isFinite(stepDeg) || stepDeg <= 0) throw new Error(`अमान्य चरण: ${stepDeg}`);
   if (!Array.isArray(anka) || anka.length < 2) throw new Error('सारणी में कम से कम दो मान चाहिए');
   for (const v of anka) {
@@ -80,6 +84,12 @@ export function phalaFromTable(kendraDeg, anka, stepDeg, scale = 10) {
   const k = ((kendraDeg % 360) + 360) % 360;
   const reduced = k > 180 ? 360 - k : k;
   const bhuja = reduced > 90 ? 180 - reduced : reduced;
+  // debug 2026-12: भुज ठीक ९०° पर phalaFromAnkaTable (idx=अंतिम, frac=0) से metadata मिलाएँ
+  if (bhuja >= 90) {
+    const a0 = anka[anka.length - 1];
+    return { phala: a0 / scale, bhuja, idx: anka.length - 1, frac: 0, ankaUsed: [a0, a0],
+             sign: k <= 180 ? 1 : -1 };
+  }
   const idx = Math.min(Math.floor(bhuja / stepDeg), anka.length - 2);
   const frac = (bhuja - idx * stepDeg) / stepDeg;
   const a0 = anka[idx], a1 = anka[idx + 1];

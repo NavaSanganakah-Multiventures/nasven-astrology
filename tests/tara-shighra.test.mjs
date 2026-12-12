@@ -49,6 +49,15 @@ test('स्पष्ट तारा = (मध्यम + मन्दफल) +
   assert.ok(Math.abs(r.sphuta - ((105 + expectSh) % 360 + 360) % 360) < 1e-9);
 });
 
+test('बुध/शुक्र का शीघ्र-केन्द्र विलोम (ग्रह − रवि) — debug 2026-12', () => {
+  for (const p of ['budha', 'shukra']) {
+    const r = taraSphuta(p, 100, 200, 5);
+    assert.equal(r.kendra, 260); // 100 − 200 → 260 (रवि−ग्रह = 100 नहीं)
+  }
+  const m = taraSphuta('mangala', 100, 200, 5);
+  assert.equal(m.kendra, 100);   // बाह्य: रवि − ग्रह
+});
+
 test('मन्दफल बदलने से शीघ्र-केन्द्र नहीं बदलता (पुस्तक का क्रम)', () => {
   const a = taraSphuta('mangala', 100, 200, 5);
   const b = taraSphuta('mangala', 100, 200, -5);

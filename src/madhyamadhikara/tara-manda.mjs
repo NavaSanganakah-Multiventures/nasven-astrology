@@ -11,6 +11,8 @@ import { taraJanya } from './tara-janya.mjs';
 import { madhyamaFromParts } from './dhruva.mjs';
 import { taraMandaPhala } from './tara-mandoccha.mjs';
 import { assertSource } from '../core/source.mjs';
+import { madhyamaSuryaBudhaShukra } from './surya-budha-shukra.mjs';
+import { shighraKendra, shighraPhala } from '../panchatara/shighra.mjs';
 
 /**
  * तारे की मन्द-संस्कृत स्थिति — पुस्तक की पूरी कड़ी से (जन्य → ध्रुव/क्षेपक → मन्द)।
@@ -26,18 +28,28 @@ const DHRUVA_KEY = { mangala: 'mangala', budha: 'budhaKendra', guru: 'guru',
 
 export function taraMandaSphuta(planet, { ahargana, chakra, source }) {
   const src = assertSource(source);
+  // debug 2026-12: इस कड़ी का कोई 'modern' रूप नहीं है — source stamp करके चुपचाप book चलाना भ्रामक था।
+  if (src !== 'book') throw new Error(`taraMandaSphuta केवल book कड़ी है — source: 'modern' का यहाँ कोई रूप नहीं (source: 'book' दें)`);
   if (typeof ahargana !== 'number' || !Number.isFinite(ahargana)) throw new Error(`ahargana अमान्य: ${ahargana}`);
   if (typeof chakra !== 'number' || !Number.isFinite(chakra)) throw new Error(`chakra अमान्य: ${chakra}`);
   const born = taraJanya(planet, ahargana);
   const key = DHRUVA_KEY[planet];
   if (!key) throw new Error(`इस ग्रह का ध्रुव/क्षेपक नहीं जुड़ा: ${planet}`);
   const madhyama = madhyamaFromParts({ aharganaBornDeg: born.deg, planet: key, chakra, source: src });
-  const manda = taraMandaPhala(planet, madhyama.reducedDeg);
+  // debug 2026-12: मन्दफल श्लोक-१० के क्रम से **आधे शीघ्र सहित** स्थिति पर सधता है, plain मध्यम पर नहीं
+  // (पहले plain मध्यम पर सधता था — अपने ही tara-mandoccha दस्तावेज़ के पूर्व-शर्त का उल्लंघन)।
+  const ms = madhyamaSuryaBudhaShukra(ahargana);
+  const suMean = madhyamaFromParts({ aharganaBornDeg: ms.totalDeg % 360, planet: 'surya', chakra, source: src });
+  const k1 = shighraKendra(planet, { madhyamaRavi: suMean.reducedDeg, madhyamaGraha: madhyama.reducedDeg });
+  const sh1 = shighraPhala(planet, k1.kendra).phala;
+  const withHalf = normalizeDegrees(madhyama.reducedDeg + sh1 / 2);
+  const manda = taraMandaPhala(planet, withHalf);
   const deg = normalizeDegrees(madhyama.reducedDeg + manda.phala);
   return {
     planet, source: src,
     bornDeg: born.deg, madhyamaDeg: madhyama.reducedDeg,
     dhruvaChakraDeg: madhyama.dhruvaChakraDeg, kshepakaDeg: madhyama.kshepakaDeg,
+    madhyamaRaviDeg: suMean.reducedDeg, withHalfShighra: withHalf,
     mandaKendra: manda.kendra, mandaPhala: manda.phala,
     deg, dms: degreesToDms(deg), rashi: rashiOf(deg),
   };

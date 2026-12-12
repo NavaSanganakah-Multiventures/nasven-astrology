@@ -5,3 +5,5 @@ export function amantaKala(...args) { throw new Error('TODO: printed p.193 (PLAN
 export function dhvantakala(...args) { throw new Error('TODO: printed p.193 (PLANNED)'); }
 export function nimitta(...args) { throw new Error('TODO: printed p.193 (PLANNED)'); }
 export function suryaGrahanaSthiti(...args) { throw new Error('TODO: printed p.193-212 (PLANNED)'); }
+
+export const STATUS = 'PLANNED';

@@ -45,14 +45,16 @@ test('chakra अमान्य हो तो राहु और सामा�
   assert.throws(() => madhyamaRahu({ ahargana: 100, chakra: -1 }), /chakra/);
   assert.throws(() => madhyamaRahu({ ahargana: 100, chakra: NaN }), /chakra/);
   assert.throws(() => madhyamaGraha({ ahargana: 100, gati: 0.98, planet: 'surya', chakra: -2 }), /chakra/);
-  assert.throws(() => madhyamaGraha({ ahargana: 100, gati: -0.98, planet: 'surya' }), /gati/);
+  // debug 2026-12: ऋणात्मक गति (राहु) अब वैध है — पहले assertNonNegative से फँसती थी
+  assert.doesNotThrow(() => madhyamaGraha({ ahargana: 100, gati: -0.05, planet: 'rahu', chakra: 8 }));
 });
 
 test('हर मॉड्यूल में rashis % 12 === rashi (कुल राशि और राशि-चिह्न का संबंध)', () => {
   for (const [name, fn] of Object.entries(modules)) {
     for (const A of [0, 1, 3328, 4332, 20000]) {
       const r = fn(A);
-      assert.equal(r.rashi, r.rashis % 12, `${name} A=${A} rashis=${r.rashis} rashi=${r.rashi}`);
+      // गणितीय mod (ऋणात्मक कुल राशियों पर JS का % ऋण देता है — debug 2026-12)
+      assert.equal(r.rashi, ((r.rashis % 12) + 12) % 12, `${name} A=${A} rashis=${r.rashis} rashi=${r.rashi}`);
     }
   }
 });

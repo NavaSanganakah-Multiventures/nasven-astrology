@@ -89,6 +89,6 @@ test('सुरक्षा — युग से पहले का शक अ�
 });
 
 test('सुरक्षा — अमान्य अहर्गण पर त्रुटि', () => {
-  assert.throws(() => chakraFromAhargana(-1), /अमान्य अहर्गण/);
-  assert.throws(() => chakraFromAhargana(NaN), /अमान्य अहर्गण/);
+  assert.throws(() => chakraFromAhargana(-1), /अमान्य कुल दिन/);   // debug 2026-12: argument अब कुल-दिन है (doc देखें)
+  assert.throws(() => chakraFromAhargana(NaN), /अमान्य कुल दिन/);
 });

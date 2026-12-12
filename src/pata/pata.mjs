@@ -4,3 +4,5 @@
 export function pataSadhana(...args) { throw new Error('TODO: printed p.313 (PLANNED)'); }
 export function pataGati(...args) { throw new Error('TODO: printed p.313 (PLANNED)'); }
 export function samdhya(...args) { throw new Error('TODO: printed p.313 (PLANNED)'); }
+
+export const STATUS = 'PLANNED';
