@@ -18,6 +18,14 @@ export function assertNonNegative(name, value) {
   return value;
 }
 
+/** बूलियन — दिशा-चिह्न जैसे विकल्पों के लिए (0/1 या "true" नहीं) */
+export function assertBoolean(name, value) {
+  if (typeof value !== 'boolean') {
+    throw new Error(`${name} बूलियन होना चाहिए (मिला: ${value})`);
+  }
+  return value;
+}
+
 /** धनात्मक भाजक */
 export function assertDivisor(divisor) {
   assertFinite('भाजक', divisor);
