@@ -3,7 +3,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-वर्तमान: IMPLEMENTED **22**, PARTIAL **6**, PLANNED **59** (कुल 87)
+वर्तमान: IMPLEMENTED **43**, PARTIAL **11**, PLANNED **38** (कुल 92)
 
 ## 1. मध्यमाधिकार
 
@@ -46,13 +46,13 @@
 
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
-| 2-01 | `mandoccaRavi` | रवि मन्दोच्च | सूर्य का मन्दोच्च (पुस्तक में २१८° दिया है) | 53 | page-read | IMPLEMENTED |
+| 2-01 | `mandoccaRavi` | रवि मन्दोच्च | सूर्य का मन्दोच्च (पुस्तक-मुद्रित २१८° भ्रामक है; सही मान ७८°) | 53 | page-read | IMPLEMENTED |
 | 2-02 | `mandaKendra` | मन्दकेन्द्र | मध्यम − मन्दोच्च → मन्दकेन्द्र (0–360°) | 53 | page-read | IMPLEMENTED |
 | 2-03 | `bhujamsha` | भुजांश | मन्दकेन्द्र से भुजांश व कोट्यंश (राशि-द्वय के अनुसार) | 53 | page-read | IMPLEMENTED |
-| 2-04 | `mandaPhala` | मन्दफल | भुजांश से मन्दफल (स्वर्ण-सारणी/नियम पुस्तक से) | 53 | page-read | PARTIAL |
-| 2-05 | `sphutaRavi` | स्पष्ट रवि | मध्यम रवि + मन्दफल (मेषादि ऋण, तुलादि धन) → स्पष्ट रवि | 53 | page-read | PARTIAL |
-| 2-06 | `mandoccaChandra` | चन्द्र मन्दोच्च | चन्द्रमा का मन्दोच्च | 53 | chapter-scope | PLANNED |
-| 2-07 | `sphutaChandra` | स्पष्ट चन्द्र | मध्यम चन्द्र में मन्दफल का संस्कार → स्पष्ट चन्द्र | 53 | chapter-scope | PLANNED |
+| 2-04 | `mandaPhala` | मन्दफल | भुजांश से मन्दफल (स्वर्ण-सारणी/नियम पुस्तक से) | 53 | page-read | IMPLEMENTED |
+| 2-05 | `sphutaRavi` | स्पष्ट रवि | मध्यम रवि + मन्दफल (मेषादि ऋण, तुलादि धन) → स्पष्ट रवि | 53 | page-read | IMPLEMENTED |
+| 2-06 | `mandoccaChandra` | चन्द्र मन्दोच्च | चन्द्रमा का मन्दोच्च | 53 | chapter-scope | PARTIAL |
+| 2-07 | `sphutaChandra` | स्पष्ट चन्द्र | मध्यम चन्द्र में मन्दफल का संस्कार → स्पष्ट चन्द्र | 53 | chapter-scope | IMPLEMENTED |
 
 ## 3. पञ्चतारास्पष्टाधिकार
 
@@ -61,7 +61,7 @@
 | 3-01 | `shighrochcha` / `shighraKendra` | शीघ्रोच्च | पञ्चतारा के शीघ्रोच्च व शीघ्रकेन्द्र (बाह्यों का रवि, बुध-शुक्र का ग्रह; केन्द्र विलोम) | 91–92 | page-read | IMPLEMENTED |
 | 3-02 | `shighraPhala` | शीघ्रफल | शीघ्रकेन्द्र से शीघ्रफल (सारणी १३ अङ्क, १५° चरण, दसवें अंश) | 88–92 | page-read | IMPLEMENTED |
 | 3-03 | `mandaPhalaTara` | मन्दफल (तारा) | पञ्चतारा का मन्दफल (मन्दांक ७ अङ्क) | 92 | page-read | IMPLEMENTED |
-| 3-04 | `dwitiyaShighraPhala` | द्वितीय शीघ्रफल | आधा शीघ्र → पूरा मन्द → शेष आधा शीघ्र (श्लोक १०) | 94 | page-read | PARTIAL |
+| 3-04 | `dwitiyaShighraPhala` | द्वितीय शीघ्रफल | आधा शीघ्र → पूरा मन्द → शेष आधा शीघ्र (श्लोक १०) | 94 | page-read | IMPLEMENTED |
 | 3-05 | `sphutaBudha` | स्पष्ट बुध | बुध का मन्दस्पष्ट → शीघ्रस्पष्ट | 83 | page-read | PLANNED |
 | 3-06 | `sphutaShukra` | स्पष्ट शुक्र | शुक्र का स्पष्ट मान | 83 | page-read | PLANNED |
 | 3-07 | `sphutaMangalaGuruShani` | स्पष्ट मंगल/गुरु/शनि | तीनों ताराओं का मन्द+शीघ्र संस्कार | 83 | chapter-scope | PLANNED |
@@ -71,12 +71,12 @@
 
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
-| 4-01 | `ayanamsha` | अयनांश | अयनांश का मान (पुस्तक के उदाहरण में २३°२४′ प्रयुक्त) | 113 | page-read | PLANNED |
-| 4-02 | `sayanaNirayana` | सायन↔निरयण | सायन स्पष्ट में से अयनांश घटाकर निरयण | 113 | page-read | PLANNED |
-| 4-03 | `ishtaKala` | इष्टकाल | सूर्योदय से इष्ट समय तक का घटी-पल | 113 | page-read | PLANNED |
-| 4-04 | `dinamana` | दिनमान | दिन का मान (घटी) | 113 | page-read | PLANNED |
-| 4-05 | `udayaManam` | उदयमान | राशियों के उदयमान (मेषादि के घटे) | 113 | page-read | PLANNED |
-| 4-06 | `lagnaSadhana` | लग्न-साधन | इष्टकाल + उदयमान से सायन लग्न, फिर निरयण लग्न | 113 | page-read | PLANNED |
+| 4-01 | `ayanamsha` | अयनांश | अयनांश का मान (पुस्तक के उदाहरण में २३°२४′ प्रयुक्त) | 113 | page-read | PARTIAL |
+| 4-02 | `sayanaNirayana` | सायन↔निरयण | सायन स्पष्ट में से अयनांश घटाकर निरयण | 113 | page-read | IMPLEMENTED |
+| 4-03 | `ishtaKala` | इष्टकाल | सूर्योदय से इष्ट समय तक का घटी-पल (+ `sunBhogyaKala`) | 121 | page-read | IMPLEMENTED |
+| 4-04 | `dinamana` | दिनमान | दिन का मान (घटी) | 113 | page-read | IMPLEMENTED |
+| 4-05 | `udayaManam` | उदयमान | राशियों के उदयमान (मेषादि के घटे) | 113 | page-read | PARTIAL |
+| 4-06 | `lagnaSadhana` | लग्न-साधन | इष्टकाल + उदयमान से लग्न (भोग्य से छोटा/बड़ा दोनों शाखाएँ) | 121 | page-read | IMPLEMENTED |
 | 4-07 | `chhayaSadhana` | छाया-साधन | शङ्कु/छाया से समय व दिशा (त्रिप्रश्न का शेष भाग) | 113 | chapter-scope | PLANNED |
 
 ## 5. चन्द्रग्रहणाधिकार
@@ -84,20 +84,25 @@
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
 | 5-01 | `manendra` | मानकेन्द्र | ग्रहण के लिए मानकेन्द्र (पुस्तक: १९३६ + …) | 173 | page-read | PLANNED |
-| 5-02 | `chandraBimba` | चन्द्र-बिम्ब | चन्द्रबिम्ब व भूबिम्ब के मान | 173 | page-read | PLANNED |
-| 5-03 | `sthitiGhatika` | स्थिति-घटिका | ग्रहण की स्थिति (घटी-पल) | 173 | page-read | PLANNED |
-| 5-04 | `mardha` | मर्द | ग्रहण का मर्द (अन्तर) | 173 | page-read | PLANNED |
-| 5-05 | `sparshaMadhyaMoksha` | स्पर्श-मध्य-मोक्ष | ग्रहण के स्पर्श, मध्य और मोक्ष काल | 173 | page-read | PLANNED |
-| 5-06 | `khagrasa` | खग्रास | खग्रास/ग्रास-परिमाण | 173 | page-read | PLANNED |
+| 5-02 | `chandraBimba` | चन्द्र-बिम्ब | चन्द्रबिम्ब व भूबिम्ब के मान | 173 | page-read | IMPLEMENTED |
+| 5-03 | `sthitiGhatika` | स्थिति-घटिका | ग्रहण की स्थिति (घटी-पल) | 173 | page-read | PARTIAL |
+| 5-04 | `mardha` | मर्द | ग्रहण का मर्द (अन्तर) | 173 | page-read | IMPLEMENTED |
+| 5-05 | `sparshaMokshaSthiti`, `mardaKhandas` | स्पर्श-मोक्ष स्थिति व मर्द-खण्ड | व्यंग्य-संस्कार से स्पर्श/मोक्ष की स्थिति और खग्रास-मर्द के खण्ड | 175–176 | page-read | PARTIAL |
+| 5-06 | `grahanaGrasa` | खग्रास | खग्रास/ग्रास-परिमाण | 173 | page-read | IMPLEMENTED |
 
 ## 6. सूर्यग्रहणाधिकार
 
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
-| 6-01 | `amantaKala` | अमान्त काल | सूर्यग्रहण के लिए अमावस्या का अमान्त काल | 193 | page-read | PLANNED |
-| 6-02 | `dhvantakala` | ध्वान्त काल | ध्वान्त (अन्धकार) काल का मान | 193 | page-read | PLANNED |
-| 6-03 | `nimitta` | निमित्त | ग्रहण के निमित्त/विवेध-शर आदि | 193 | page-read | PLANNED |
-| 6-04 | `suryaGrahanaSthiti` | सूर्यग्रहण-स्थिति | सूर्यग्रहण की स्थिति व ग्रास | 193 | chapter-scope | PLANNED |
+| 6-01 | `amantaKala` | अमान्त काल | अमावस्या के अन्त का काल — शेष दीर्घांश ÷ (चन्द्रगति − सूर्यगति) | 196 | page-read | IMPLEMENTED |
+| 6-02 | `lambana` | लम्बन | विश्लेष के दशमांश व हार से लम्बन-संस्कार (श्लोक २) | 205 | page-read | IMPLEMENTED |
+| 6-03 | `nataAmsa` | नतांश | क्रान्ति + अक्षांश (समान दिशा) या अन्तर (विपरीत) | 194 | page-read | IMPLEMENTED |
+| 6-04 | `sparshaMokshaKala` | स्पर्श-मोक्ष काल | मध्य से स्थिति घटाकर/जोड़कर लम्बन-संस्कार | 206 | page-read | IMPLEMENTED |
+| 6-05 | `nati` | नति | नतांश के दशमांश से नति — फल (१८−d)×d ÷ भाजक | 202 | page-read | PARTIAL |
+| 6-06 | `suryaChandraBimba` | सूर्य-चन्द्र बिम्ब | सूर्यबिम्ब २×गति÷११, चन्द्रबिम्ब गति÷७४ (गति कला में) | 203 | page-read | IMPLEMENTED |
+| 6-07 | `khandaGrasa` | खण्ड-ग्रास | खण्ड (छादक+छाद्य)/2; ग्रास खण्ड−|शर| | 203 | page-read | IMPLEMENTED |
+| 6-08 | `sthitiGhatika` | स्थिति-घटिका | √(१०×(खण्ड+|शर|)×ग्रास)×५/६÷ग्राह्यबिम्ब | 203 | page-read | IMPLEMENTED |
+| 6-09 | `istaGrasa` | इष्ट-ग्रास | इष्ट काल का ग्रास — (इष्ट×२×छन्न)÷अन्तर + रूपार्ध | 207 | page-read | PARTIAL |
 
 ## 7. मासगणाधिकार
 
