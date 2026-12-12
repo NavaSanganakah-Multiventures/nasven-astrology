@@ -8,9 +8,13 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 36 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+## वर्तमान स्थिति (v1 + अधिकार 1–2 का भाग + अधिकार 3 + अधिकार 4 + अधिकार 5 + अधिकार 6 का आरम्भ)
+
+| स्थिति | संख्या | अर्थ |
+|---|---|---|
+| IMPLEMENTED | 38 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
 | PARTIAL | 9 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
-| PLANNED | 42 | नियम/पन्ना तय, कोड नहीं |
+| PLANNED | 40 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
 
@@ -58,6 +62,11 @@
 `src/chandragrahana/sparsha.mjs` — `sparshaMokshaSthiti`, `mardaKhandas`; टेस्ट
 `tests/chandragrahana-sparsha.test.mjs` (स्थिति ४।३६ ± ३ पल → ४।३९/४।३३, मर्द १।५४ ± ३ → १।५७/१।५१)।
 5-05 PARTIAL — भुजांश १।४८ से संस्कार ३ पल निकालने की कड़ी पुस्तक के अंकों से नहीं बनती; `docs/34`।
+
+**अधिकार 6 (सूर्यग्रहण) शुरू:** `src/grahana/surya.mjs` — `amantaKala`, `nataAmsa`;
+टेस्ट `tests/suryagrahana-sadhana.test.mjs` (शेष ५|१६ → तिथिघटी ०|२८, पर्वान्त १३|४;
+क्रान्ति २३|३४|३५ + अक्षांश २५|२६|४२ = नतांश ४९|१|१७)। लम्बन व स्थिति अभी PLANNED —
+पढ़ाई व अधूरी कड़ी `docs/35-suryagrahana-lambana-1925.md` में।
 
 **अधिकार 2 (स्पष्ट) — सूर्य व चन्द्र दोनों का मन्दफल पूरा:** `mandaKendra`, `bhujamsha`, `mandaPhala`,
 `sphutaRavi`, `chandraMandaPhala`, `sphutaChandra` — `src/sphutadhikara/manda.mjs`। अब ये केवल सूत्र से
