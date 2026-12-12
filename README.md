@@ -8,8 +8,8 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 32 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 9 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| IMPLEMENTED | 34 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 7 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
 | PLANNED | 46 | नियम/पन्ना तय, कोड नहीं |
 
 कुल 87 फंक्शन, 15 अधिकार।
@@ -38,10 +38,10 @@
 4-01 (अयनांश) व 4-05 (चरदल) PARTIAL — पुस्तक का नियम अभी पढ़ना बाकी।
 
 **अधिकार 4 (त्रिप्रश्न) — लग्न-साधन व इष्टकाल (1925 स्कैन, मुद्रित पृ.121 = PDF 133):**
-`src/triprashna/lagna.mjs` — `lagnaFromIshtaKala`, `ishtaKalaFromLagna`; टेस्ट
-`tests/triprashna-lagna.test.mjs` (इष्ट ४० → फल ४।४४।३५; उलटा २७६ + ५० + ३०४ = ६३० पल)।
-पुस्तक की दो अंतिम जोड़-भूलें `docs/31-triprashna-lagna-1925.md` में दर्ज हैं।
-4-03 व 4-06 PARTIAL — भोग्यकाल का सूत्र अभी नहीं पढ़ा।
+`src/triprashna/lagna.mjs` — `lagnaFromIshtaKala`, `ishtaKalaFromLagna`, `sunBhogyaKala`; टेस्ट
+`tests/triprashna-lagna.test.mjs` (इष्ट ४० → फल ४।४४।३५, लग्न १।१०।२७।५०; उलटा २७६ + ५० + ३०४ = ६३० पल;
+भोग्यकाल सायन-शेष ६।६।४५ × २५३/३० = ५१।३३ पल)। **4-03 व 4-06 IMPLEMENTED** — भोग्यकाल की पहेली
+सायन/निरयण के अंतर से खुली; पुस्तक की दो छपाई-भूलें (लग्न का दण्ड-स्थान, १०।३७) `docs/31-triprashna-lagna-1925.md` में दर्ज हैं।
 
 **अधिकार 2 (स्पष्ट) — सूर्य व चन्द्र दोनों का मन्दफल पूरा:** `mandaKendra`, `bhujamsha`, `mandaPhala`,
 `sphutaRavi`, `chandraMandaPhala`, `sphutaChandra` — `src/sphutadhikara/manda.mjs`। अब ये केवल सूत्र से
