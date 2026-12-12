@@ -8,11 +8,11 @@
 
 | स्थिति | संख्या | अर्थ |
 |---|---|---|
-| IMPLEMENTED | 44 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
-| PARTIAL | 9 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
+| IMPLEMENTED | 43 | कोड है और पुस्तक के उदाहरण/सारणी से टेस्ट पास |
+| PARTIAL | 11 | कोड है, पर कुछ शर्त/उदाहरण बाकी |
 | PLANNED | 38 | नियम/पन्ना तय, कोड नहीं |
 
-कुल 91 फंक्शन, 15 अधिकार।
+कुल 92 फंक्शन, 15 अधिकार।
 
 **अभी जो चलता है** (`src/core/ahargana.mjs`, टेस्ट `tests/ahargana.test.mjs`, `npm test`):
 `chakraShesha`, `ahargana`, `kshayaDina` — तीनों पुस्तक के तीन उदाहरणों से मिलते हैं
@@ -60,10 +60,10 @@
 5-05 PARTIAL — भुजांश १।४८ से संस्कार ३ पल निकालने की कड़ी पुस्तक के अंकों से नहीं बनती; `docs/34`।
 
 **अधिकार 6 (सूर्यग्रहण) शुरू:** `src/grahana/surya.mjs` — `amantaKala`, `nataAmsa`, `nati`,
-`suryaChandraBimba`, `khandaGrasa`, `sthitiGhatika`, `lambana`, `sparshaMokshaKala`;
+`suryaChandraBimba`, `khandaGrasa`, `sthitiGhatika`, `lambana`, `sparshaMokshaKala`, `istaGrasa`;
 टेस्ट `tests/suryagrahana-sadhana.test.mjs` (शेष ५|१६ → ०|२८ व पर्वान्त १३|४; नतांश ४९|१|१७;
 नति १२|१६; बिम्ब ११|८ व ९|४९; खण्ड १०|२८, ग्रास ८|६; स्थिति २|४४; लम्बन १|१७ व ०|५६;
-स्पर्श ९|३, मोक्ष १६|४४)। पढ़ाई `docs/35-suryagrahana-lambana-1925.md` में।
+स्पर्श ९|३, मोक्ष १६|४४; इष्ट-ग्रास २|३६)। पढ़ाई `docs/35-suryagrahana-lambana-1925.md` में।
 
 **अधिकार 2 (स्पष्ट) — सूर्य व चन्द्र दोनों का मन्दफल पूरा:** `mandaKendra`, `bhujamsha`, `mandaPhala`,
 `sphutaRavi`, `chandraMandaPhala`, `sphutaChandra` — `src/sphutadhikara/manda.mjs`। अब ये केवल सूत्र से

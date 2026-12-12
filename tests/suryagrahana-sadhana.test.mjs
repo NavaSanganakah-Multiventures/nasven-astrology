@@ -3,7 +3,7 @@
 // अपेक्षित अंक पन्ने से पढ़े हैं; पूरी पढ़ाई docs/35-suryagrahana-lambana-1925.md में।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { amantaKala, nataAmsa, nati, suryaChandraBimba, khandaGrasa, sthitiGhatika, lambana, sparshaMokshaKala } from '../src/grahana/surya.mjs';
+import { amantaKala, nataAmsa, nati, suryaChandraBimba, khandaGrasa, sthitiGhatika, lambana, sparshaMokshaKala, istaGrasa } from '../src/grahana/surya.mjs';
 import { dmsToDegrees, degreesToDms } from '../src/core/units.mjs';
 
 const near = (a, b, eps, label) => assert.ok(Math.abs(a - b) < eps, `${label}: ${a} vs ${b}`);
@@ -146,6 +146,23 @@ test('ऋणात्मक नतांश व ऋणात्मक विश�
   near(neg.magnitude, pos.magnitude, 1e-12, 'चिह्न से परिमाण नहीं बदलता');
 });
 
+test('पृ.207: इष्ट १, छन्न ८|६, अन्तर ७|४१ → इष्ट-ग्रास २|३६', () => {
+  const g = istaGrasa({
+    ishtaGhati: 1,
+    chhanna: 8 + 6 / 60,
+    antara: 7 + 41 / 60,
+  });
+  // (१×२×८|६) ÷ ७|४१ = २|६; + रूपार्ध ०|३० = २|३६
+  near(g, 2 + 36 / 60, 0.02, 'इष्ट-ग्रास २|३६');
+});
+
+test('इष्ट-ग्रास सीमा: इष्ट ठीक अन्तर/२ (मध्य) पर अनुमत = छन्न + रूपार्ध', () => {
+  const antara = 7 + 41 / 60;
+  const chhanna = 8 + 6 / 60;
+  const g = istaGrasa({ ishtaGhati: antara / 2, chhanna, antara });
+  near(g, chhanna + 0.5, 1e-9, 'मध्य पर छन्न + ०.५');
+});
+
 test('अमान्य इनपुट पर स्पष्ट त्रुटि', () => {
   assert.throws(() => amantaKala({
     panchangaGhati: 12, remainingDegrees: REMAINING,
@@ -166,4 +183,8 @@ test('अमान्य इनपुट पर स्पष्ट त्रु�
   assert.throws(() => lambana({ nataAmsa: 40, vishlesha: 140, paksa: 'moksha' }), /विश्लेष/);
   assert.throws(() => sparshaMokshaKala({ madhya: 13, sthiti: -1, lambanaSparsha: 0, lambanaMoksha: 0 }), /स्थिति/);
   assert.throws(() => sparshaMokshaKala({ madhya: 13, sthiti: 2, lambanaSparsha: 4, lambanaMoksha: 0 }), /स्पर्श/);
+  assert.throws(() => istaGrasa({ ishtaGhati: 1, chhanna: 8, antara: 0 }), /अन्तर/);
+  assert.throws(() => istaGrasa({ ishtaGhati: -1, chhanna: 8, antara: 7 }), /इष्ट/);
+  assert.throws(() => istaGrasa({ ishtaGhati: 0, chhanna: 8, antara: 7 }), /इष्ट/);
+  assert.throws(() => istaGrasa({ ishtaGhati: 5, chhanna: 8, antara: 7 }), /प्रथम-अर्ध/);
 });

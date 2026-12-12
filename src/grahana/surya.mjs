@@ -13,7 +13,7 @@
 //   स्पष्ट गति: सूर्य ६१।१५, चन्द्र १२।३।३० (विकला/दिन के रूप में पुस्तक का अंक)
 //   शेष दीर्घांश ५।१६ → तिथिघटी ०।२८ → पञ्चाङ्ग १२।३६ + ०।२८ = पर्वान्त १३।४
 //   पृ.201 (PDF 213): क्रान्ति २३।३४।३५ + अक्षांश २५।२६।४२ = नतांश ४९।१।१७ (दक्षिण)
-//   लम्बन की पूरी कड़ी (राशित्रय-भेद, हार १८।२७, फल ०।११) अभी नहीं मिलाई गई — docs/35।
+//   लम्बन की कड़ी आगे मिलाई गई है (पृ.205–206, नीचे `lambana`) — docs/35।
 import { assertFinite, assertNonNegative } from '../core/validate.mjs';
 
 const PALA_PER_DAY = 60 * 60; // १ दिन = ६० घटी × ६० पल = ३६०० पल
@@ -94,6 +94,9 @@ export function nataAmsa({ kranti, aksha }) {
  * भाजक (५|१३|४९) बनने की पूरी विधि अभी सूत्र-रूप में नहीं पढ़ी,
  * इसलिए इसे इनपुट के रूप में लिया गया है; फंक्शन PARTIAL — docs/35।
  *
+ * सीमा: नतांश **धनात्मक व १८० से कम** (दक्षिण परिसर) — उत्तर नतांश (ऋण) पर
+ * कोड त्रुटि देता है; विस्तार की विधि पन्ने से पुष्ट नहीं।
+ *
  * @param {{nataAmsa:number, divisor:number}} args
  *   nataAmsa = नतांश (अंश), divisor = भाजक (अंश)
  * @returns {{nati:number, natiKala:number, phala:number, dashamsha:number}}
@@ -165,6 +168,7 @@ export function khandaGrasa({ chhadaka, chhadya, shara }) {
  * पुस्तक (सूर्यग्रहण): खण्ड १०|२८, शर २|२२, ग्रास ८|६, ग्राह्य = चन्द्रबिम्ब ९|४९
  * → मूल ३२|१६, ×५/६ = २६|५४, ÷९|४९ = **२|४४** घटी।
  *
+ * पूर्व-शर्त: खण्ड धनात्मक (बिम्बों से बना); ग्रास ≤ ० पर त्रुटि (नीचे)।
  * @param {{khanda:number, shara:number, grasa:number, grahyaBimba:number}} args
  * @returns {number} स्थिति (घटी में)
  */
@@ -202,6 +206,8 @@ export function sthitiGhatika({ khanda, shara, grasa, grahyaBimba }) {
  *   nataAmsa = नतांश (अंश, चिह्न-सहित हो सकता है — वर्ग में चिह्न नहीं बचता),
  *   vishlesha = त्रिभोनलग्न − सूर्य (अंश; ऋण भी चलेगा, निरपेक्ष लिया जाता है),
  *   paksa = 'sparsha' (लम्बन ऋण) या 'moksha' (लम्बन धन)
+ * सीमा: |विश्लेष| < १४० (शक्र धनात्मक रखने की कोड-रोक); १४०–१८० के सामान्यीकृत
+ * अंतर इस विधि के बाहर माने गए हैं (हार-विधि का परिसर)।
  * @returns {{lambana:number, pala:number, magnitude:number, magnitudePala:number, d:number, shakra:number, varga:number, hara:number}}
  *   lambana/pala चिह्न-सहित (घटी/पल), magnitude/magnitudePala निरपेक्ष
  */
@@ -260,4 +266,35 @@ export function sparshaMokshaKala({ madhya, sthiti, lambanaSparsha, lambanaMoksh
     throw new Error('स्पर्श मोक्ष से पहले होना चाहिए (स्थिति/लम्बन की जाँच करें)');
   }
   return { sparsha, moksha };
+}
+
+/**
+ * इष्ट-ग्रास — पृ.207–209 (PDF 219–221) श्लोक ७।
+ *
+ * "इष्टं द्विघ्नं छन्नभुणं … रूपार्धोनोपेतम्" — इष्ट काल का दुगुना,
+ * छन्न (अधिकतम ग्रास) से गुणा, स्पर्श-मोक्ष के अन्तर से भाग, फिर
+ * **रूपार्ध (०|३०) जोड़ो** — उस इष्ट काल का ग्रास।
+ *
+ * पृ.209 की टीका से सूत्र-रूप पक्का होता है:
+ *   इच = (छन्न × २ × इष्टकालकला) ÷ (मोक्ष − स्पर्श)
+ * और अन्त में "०|३० इति क्षेपः प्रकल्पितः" — यही रूपार्ध है (देखें docs/35)।
+ *
+ * पुस्तक (पृ.207): इष्ट १, द्विघ्न २, छन्न ८|६ → गुणनफल १६|१२;
+ * अन्तर (१६|४४ − ९|३) = ७|४१; भाग २|६; + क्षेप ०|३० = **२|३६**।
+ *
+ * @param {{ishtaGhati:number, chhanna:number, antara:number}} args
+ *   ishtaGhati = इष्ट काल (घटी), chhanna = अधिकतम ग्रास (अंगुल), antara = स्पर्श-मोक्ष अन्तर (घटी)
+ *   ishtaGhati व antara **दोनों घटी में** (एक ही इकाई) दें; सूत्र प्रथम-अर्ध
+ *   (स्पर्श से मध्य तक, इष्ट ≤ अन्तर/२) के लिए है — द्वितीय-अर्ध में सममिति से लें।
+ * @returns {number} इष्ट काल का ग्रास (अंगुल)
+ */
+export function istaGrasa({ ishtaGhati, chhanna, antara }) {
+  assertNonNegative('इष्ट घटी', ishtaGhati);
+  assertNonNegative('छन्न (ग्रास)', chhanna);
+  assertFinite('अन्तर (स्पर्श-मोक्ष)', antara);
+  if (!(antara > 0)) throw new Error('अन्तर धनात्मक होना चाहिए');
+  if (!(ishtaGhati > 0)) throw new Error('इष्ट घटी धनात्मक होना चाहिए (प्रथम-अर्ध का सूत्र)');
+  if (ishtaGhati * 2 > antara) throw new Error('इष्टकाल प्रथम-अर्ध (अन्तर/२) से बड़ा है — सूत्र वहाँ लागू नहीं');
+
+  return (ishtaGhati * 2 * chhanna) / antara + 0.5; // ०|३० = आधा रूप
 }
