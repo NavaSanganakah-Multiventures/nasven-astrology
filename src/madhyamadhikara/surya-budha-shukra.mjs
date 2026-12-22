@@ -50,7 +50,7 @@ export function divideToDms(ahargana, divisor) {
 
 /**
  * दूसरी भाग-विधि (पृ.10–11): अहर्गण ÷ १५० में लब्धि *कला* में और शेष से *विकला* — बस दो स्तर।
- * उदाहरण: ३३२८ ÷ १५० = २२ कला, शेष २८; २८ × ६० ÷ १५० = ११ विकला (शेष ३० छोड़ दिया जाता है)।
+ * पुराना regression (प्रमाणित पृ.10–11 का उदाहरण नहीं): ३३२८ ÷ १५० = २२ कला, शेष २८; २८ × ६० ÷ १५० = ११ विकला (शेष ३० छोड़ दिया जाता है)।
  */
 export function divideToKalaVikala(ahargana, divisor) {
   assertNonNegative('ahargana', ahargana);

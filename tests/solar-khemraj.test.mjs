@@ -22,5 +22,8 @@ test('मुद्रित पृ.11: ध्रुव, क्षेपक, च�
   assert.deepEqual(kshepaka('surya'), { rashi: 11, amsha: 19, kala: 41, vikala: 0 });
   const r = madhyamaSuryaBudhaShukra(1521);
   const m = madhyamaFromParts({ aharganaBornDeg: r.totalDeg % 360, planet: 'surya', chakra: 8 });
+  // राशि 11 = 330 अंश; 59°6′10″ −14°33′28″ +349°41′ =394°13′42″.
+  const exactVikala=(59*3600+6*60+10)-(14*3600+33*60+28)+(349*3600+41*60);
+  assert.equal(Math.round(m.reducedDeg*3600),exactVikala%(360*3600));
   assert.deepEqual(m.dms, { rashi: 1, amsha: 4, kala: 13, vikala: 42 });
 });
