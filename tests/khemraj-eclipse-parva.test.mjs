@@ -29,3 +29,8 @@ test('दिशा और ग्रहण अभाव',()=>{
   assert.equal(eclipseSharaKhemraj({sunDeg:30,nodeDeg:0}).possible,false);
   assert.equal(eclipseContactsKhemraj({bhuPratiAngula:1690,chandraPratiAngula:667,sharaPratiAngula:1200,vyangya:10,midPala:200}).exists,false);
 });
+test('explicit parameter checks and previous-sunrise parvanta',()=>{
+ assert.throws(()=>eclipseSharaKhemraj({sunDeg:'8',nodeDeg:0}),/sunDeg/);
+ assert.throws(()=>eclipseContactsKhemraj({bhuPratiAngula:1690,chandraPratiAngula:667,sharaPratiAngula:170,vyangya:NaN,midPala:2400}),/vyangya/);
+ assert.equal(parvantaPalaKhemraj({basePala:10,elapsedTithis:15,bhuktaPala:20}).totalPala,-10);
+});

@@ -1,6 +1,6 @@
 // खेमराज 1925 मुद्रित पृ.83–91 (PDF 99–107), श्लोक 1–8।
 // integer विकला, प्रत्यंगुल और पल अलग रखे जाते हैं।
-import {assertFinite,assertInteger,assertNonNegative,normalizeDegrees} from '../core/validate.mjs';
+import {assertFinite,assertInteger,normalizeDegrees} from '../core/validate.mjs';
 const whole=n=>Math.floor(n+1e-9);
 function posInt(k,v){assertInteger(k,v,{min:1});return v;}
 function time(pala){return {totalPala:pala,ghati:Math.floor(pala/60),pala:((pala%60)+60)%60};}
@@ -18,13 +18,14 @@ export function parvantaPalaKhemraj({basePala,elapsedTithis,bhuktaPala=0,bhogyaP
   assertInteger('basePala',basePala,{min:0});assertInteger('elapsedTithis',elapsedTithis,{min:0,max:30});
   assertInteger('bhuktaPala',bhuktaPala,{min:0});assertInteger('bhogyaPala',bhogyaPala,{min:0});
   if(elapsedTithis===14||elapsedTithis===29)return time(basePala+bhogyaPala);
+  // Negative totalPala represents previous sunrise interval; retain signed value.
   if(elapsedTithis===15||elapsedTithis===30||elapsedTithis===0)return time(basePala-bhuktaPala);
   throw new Error('पर्वान्त के निकट पूर्णिमा/अमावस्या या अगली प्रतिपदा चाहिये');
 }
 /** पृ.85: पर्वान्त रवि−राहु का भुज; 14 अंश से कम में सम्भावना। */
 export function eclipseSharaKhemraj({sunDeg,nodeDeg}={}){
-  const vyangya=normalizeDegrees(sunDeg-nodeDeg);
   assertFinite('sunDeg',sunDeg);assertFinite('nodeDeg',nodeDeg);
+  const vyangya=normalizeDegrees(sunDeg-nodeDeg);
   const folded=Math.min(vyangya,360-vyangya);
   const bhuja=Math.min(folded,180-folded);
   const sharaPratiAngula=whole(bhuja*11/7*60);
@@ -43,6 +44,7 @@ export function eclipseBimbaKhemraj({sunSpeedVikala,moonSpeedVikala}={}){
 export function eclipseContactsKhemraj({bhuPratiAngula,chandraPratiAngula,sharaPratiAngula,vyangya,midPala}={}){
   posInt('bhuPratiAngula',bhuPratiAngula);posInt('chandraPratiAngula',chandraPratiAngula);
   assertInteger('sharaPratiAngula',sharaPratiAngula,{min:0});assertInteger('midPala',midPala,{min:0});
+  assertFinite('vyangya',vyangya);
   const k=normalizeDegrees(vyangya),folded=Math.min(k,360-k),bhuja=Math.min(folded,180-folded);
   const khanda=whole((bhuPratiAngula+chandraPratiAngula)/2);
   const grasa=khanda-sharaPratiAngula;
