@@ -17,7 +17,11 @@ export function chakraFromShaka(book, shaka) {
 // पुराना वार helper अलग समीक्षा के लिए PARTIAL है।
 export const STATUS = 'PARTIAL';
 
-/** पुराना वार helper (PARTIAL; मूल पृ.4–5 का चक्र-सहित नियम नहीं)। */
+/**
+ * @deprecated केवल पुराने परिणामों की अनुकूलता के लिए।
+ * यह चक्र-सहित ग्रंथसूत्र नहीं है; तारीख़-आधारित वार के लिए इसका उपयोग न करें।
+ * मूल वार की समीक्षा PARTIAL है।
+ */
 export function varaFromAhargana(ahargana) {
   assertInteger('ahargana', ahargana, { min: 0 }); // debug: पहले भिन्नांश पर vara:undefined आता था
   const total = ahargana * 8 + 40;
