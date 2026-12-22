@@ -6,13 +6,11 @@
 //
 // बाहर से कोई अंक नहीं — न युग-देशांतर, न अयनांश-दर, न भगण।
 import { degreesToDms, rashiOf } from '../core/units.mjs';
-import { normalizeDegrees } from '../core/validate.mjs';
 import { taraJanya } from './tara-janya.mjs';
 import { madhyamaFromParts } from './dhruva.mjs';
-import { taraMandaPhala } from './tara-mandoccha.mjs';
 import { assertSource } from '../core/source.mjs';
 import { madhyamaSuryaBudhaShukra } from './surya-budha-shukra.mjs';
-import { shighraKendra, shighraPhala } from '../panchatara/shighra.mjs';
+import { ANTASSTHA_TARA, dwitiyaShighraPhala, sphutaTaraFromMeanCenter } from '../panchatara/shighra.mjs';
 
 /**
  * तारे की मन्द-संस्कृत स्थिति — पुस्तक की पूरी कड़ी से (जन्य → ध्रुव/क्षेपक → मन्द)।
@@ -40,17 +38,20 @@ export function taraMandaSphuta(planet, { ahargana, chakra, source }) {
   // (पहले plain मध्यम पर सधता था — अपने ही tara-mandoccha दस्तावेज़ के पूर्व-शर्त का उल्लंघन)।
   const ms = madhyamaSuryaBudhaShukra(ahargana);
   const suMean = madhyamaFromParts({ aharganaBornDeg: ms.totalDeg % 360, planet: 'surya', chakra, source: src });
-  const k1 = shighraKendra(planet, { madhyamaRavi: suMean.reducedDeg, madhyamaGraha: madhyama.reducedDeg });
-  const sh1 = shighraPhala(planet, k1.kendra).phala;
-  const withHalf = normalizeDegrees(madhyama.reducedDeg + sh1 / 2);
-  const manda = taraMandaPhala(planet, withHalf);
-  const deg = normalizeDegrees(madhyama.reducedDeg + manda.phala);
+  // पृ.36, 40–44: बुध/शुक्र का मध्यम साधित मान केन्द्र है, देशांतर नहीं।
+  const inner = ANTASSTHA_TARA.includes(planet);
+  const chain = inner
+    ? sphutaTaraFromMeanCenter(planet, {madhyamaRavi:suMean.reducedDeg, madhyamaKendra:madhyama.reducedDeg})
+    : dwitiyaShighraPhala(planet, {madhyamaRavi:suMean.reducedDeg, madhyamaGraha:madhyama.reducedDeg});
+  const deg = chain.mandaSanskrta;
   return {
     planet, source: src,
     bornDeg: born.deg, madhyamaDeg: madhyama.reducedDeg,
     dhruvaChakraDeg: madhyama.dhruvaChakraDeg, kshepakaDeg: madhyama.kshepakaDeg,
-    madhyamaRaviDeg: suMean.reducedDeg, withHalfShighra: withHalf,
-    mandaKendra: manda.kendra, mandaPhala: manda.phala,
+    madhyamaRaviDeg: suMean.reducedDeg, madhyamaBaseDeg:chain.mean,
+    madhyamaKendraDeg:inner ? madhyama.reducedDeg : null,
+    withHalfShighra: chain.withHalf, mandaKendra: chain.mandaKendra, mandaPhala: chain.mandaPhala,
+    shighraKendra:chain.kendra1, sphutaDeg:chain.sphuta,
     deg, dms: degreesToDms(deg), rashi: rashiOf(deg),
   };
 }
