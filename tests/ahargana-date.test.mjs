@@ -97,8 +97,9 @@ test('1520–2100: प्रत्येक UTC तारीख़ पर पु
   for (let time = Date.UTC(1520, 2, 30); time <= Date.UTC(2100, 11, 31); time += ms) {
     const date = new Date(time);
     const days = (time - Date.UTC(1520, 2, 30)) / ms + 1;
-    const result = aharganaFromDate(date);
     const context = date.toISOString();
+    let result;
+    assert.doesNotThrow(() => { result = aharganaFromDate(date); }, `अहर्गण गणना असफल: ${context}`);
     assert.equal(result.days, days, context);
     assert.equal(result.chakra, Math.floor(days / 4016), context);
     assert.equal(result.ahargana, days % 4016, context);
