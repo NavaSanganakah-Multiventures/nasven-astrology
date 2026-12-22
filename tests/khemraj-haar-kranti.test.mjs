@@ -66,3 +66,11 @@ test('पृ.77–78: काशी दिग्भुज, 10;28 उत्तर 
   near(r.magnitude,1+2/60,1/60+1e-9);
   assert.equal(r.direction,'दक्षिण');
 });
+test('yantra inverse and forward reject impossible book domains',()=>{
+  assert.throws(()=>karnaFromUnnataKhemraj({unnataGhati:1,dinardhaGhati:100,parakhyaDeg:20}),/परास/);
+  assert.throws(()=>unnataFromKarnaKhemraj({karnaAngula:20,dinardhaGhati:100,parakhyaDeg:20}),/परास/);
+  assert.throws(()=>unnataFromKarnaKhemraj({karnaAngula:20,dinardhaGhati:15,parakhyaDeg:48}),/परास/);
+  assert.throws(()=>unnataFromYantraKhemraj({yantraDeg:10,dinardhaGhati:100,parakhyaDeg:20}),/परास/);
+  assert.throws(()=>unnataFromYantraKhemraj({yantraDeg:10,dinardhaGhati:15,parakhyaDeg:48}),/परास/);
+  assert.throws(()=>digBhujaKhemraj({krantiDeg:100,akshaKarnaAngula:12,shadowKarnaAngula:20,palabhaAngula:5}),/परास/);
+});
