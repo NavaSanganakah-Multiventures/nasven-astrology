@@ -51,7 +51,7 @@ export function eclipseMonthSolarGrasaKhemraj({nataVikala,vyangyaVikala}={}){
 /** p123: traditional textual grahana-swami, unnormalized complete revolution count. */
 export function eclipseMonthSwamiKhemraj({masagana,cycle}={}){
   assertInteger('masagana',masagana,{min:0});assertInteger('cycle',cycle,{min:0});
-  const vy=masagana*SIGN+(masagana-whole(masagana/3))*3600+whole(masagana*60/4)+cycle*v(7,1,12)+v(11,7,18);
+  const vy=masagana*SIGN+masagana*2400+whole(masagana*60/4)+cycle*v(7,1,12)+v(11,7,18);
   const revolutions=whole(vy/CIRCLE),remainder=mod(2*revolutions+(mod(vy,CIRCLE)>=CIRCLE/2?1:0)+cycle,7);
   return {revolutions,remainder,swami:['ब्रह्मा','चन्द्र','इन्द्र','कुबेर','वरुण','अग्नि','यम'][remainder]};
 }
