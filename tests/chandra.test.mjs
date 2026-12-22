@@ -70,7 +70,7 @@ test('ज्ञात अंतर — पृ.30 का अंतिम अं�
 import { madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
 test('पृ.12 — अहर्गण 1521: अहर्गणोत्पन्न चन्द्र 8।1।13।52', () => {
   const r = madhyamaChandra(1521);
-  assert.equal(14 * 1521, 21294);
+  assert.equal(Math.round(r.totalDeg*3600),21294*3600-4509317-651);
   assert.deepEqual(r.dms, { rashi: 8, amsha: 1, kala: 13, vikala: 52 });
   assert.equal(r.rashis, 668);
 });

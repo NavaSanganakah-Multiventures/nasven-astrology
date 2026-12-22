@@ -60,3 +60,6 @@ test('पृ.13 — राहु 1521, चक्र 8: अहर्गणोत�
   assert.deepEqual(aharganajaRahu(1521).dms, { rashi: 9, amsha: 9, kala: 23, vikala: 3 });
   assert.deepEqual(madhyamaRahu({ ahargana: 1521, chakra: 8 }).dms, { rashi: 1, amsha: 14, kala: 21, vikala: 3 });
 });
+test('fractional quotients pinned at H100, each truncated to whole vikala',()=>{
+ assert.deepEqual(madhyamaChandraUchcha(100).dms,{rashi:0,amsha:11,kala:8,vikala:5});
+});
