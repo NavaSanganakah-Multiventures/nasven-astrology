@@ -1,7 +1,7 @@
 // Khemraj 1925 printed pp.157–159 (end chapter9), 159–164 (chapter10).
 // Historical graha rise/set and shadow arithmetic in whole pala/pratiangula.
 import {assertInteger} from '../core/validate.mjs';
-const CIRCLE=1296000,DAY=3600;
+const CIRCLE=1296000;
 const mod=(n,m)=>((n%m)+m)%m,whole=Math.floor;
 const signedWhole=n=>Math.sign(n)*whole(Math.abs(n)+1e-9)||0;
 function nn(k,n){assertInteger(k,n,{min:0});return n;}
