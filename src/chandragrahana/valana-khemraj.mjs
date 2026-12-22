@@ -21,7 +21,7 @@ export function ayanaValanaKhemraj({sunDeg,ayanamshaDeg,kind='lunar'}={}){
   const magnitude=whole(valanaBhuja(sayana)*60);
   return {sayanaDeg:sayana,signedPratiAngula:(sayana<180?magnitude:-magnitude)||0};
 }
-/** p.92: mid-event elapsed pala since sunrise; east positive, west negative. */
+/** p.92: mid-event elapsed pala since sunrise; east positive, west negative. Requires both sunrise and sunset; polar 0/3600 outside this source model. */
 export function eclipseMadhyanataKhemraj({midPala,dayLengthPala,kind='lunar'}={}){
   nonneg('midPala',midPala);assertInteger('dayLengthPala',dayLengthPala,{min:1,max:3599});
   if(midPala>=3600)throw new Error('midPala must be within the civil sunrise interval');
@@ -33,20 +33,20 @@ export function eclipseMadhyanataKhemraj({midPala,dayLengthPala,kind='lunar'}={}
 }
 /** pp.93–94: Given the interpolated valana (in vikala), infer aksha-valana.
  * The printed madhyanata to angle example contradicts its wording; do not silently
- * substitute an inferred angle. Sign of madhyanata: east positive, west negative.
+ * substitute an inferred angle. Only sign of madhyanata is used with explicit interpolation: east positive, west negative, zero yields zero.
  */
 export function akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala,palabhaPratiAngula,madhyanataPala}={}){
   nonneg('interpolatedValanaVikala',interpolatedValanaVikala);
   nonneg('palabhaPratiAngula',palabhaPratiAngula);assertInteger('madhyanataPala',madhyanataPala);
   return signedWhole(Math.sign(madhyanataPala)*interpolatedValanaVikala*palabhaPratiAngula/(3600*5));
 }
-/** p.94: signed ayana + signed aksha, divide by six, in whole pratiangula. */
+/** p.94: signed ayana + signed aksha, divide by six, in whole pratiangula; truncate magnitude, restore sign (not a printed negative fixture). */
 export function valananghriKhemraj({ayanaPratiAngula,akshaPratiAngula}={}){
   assertInteger('ayanaPratiAngula',ayanaPratiAngula);assertInteger('akshaPratiAngula',akshaPratiAngula);
   const sum=ayanaPratiAngula+akshaPratiAngula;
   return {sumPratiAngula:sum,signedPratiAngula:signedWhole(sum/6)};
 }
-/** p.94: grasa-anghri square root, khagrasa-anghri = khagrasa + 1;30. */
+/** p.94: grasa-anghri square root, khagrasa-anghri = khagrasa + 1;30; null means no totality or absent input. */
 export function eclipseGrasanghriKhemraj({grasaPratiAngula,khandaPratiAngula,khagrasaPratiAngula=0}={}){
   nonneg('grasaPratiAngula',grasaPratiAngula);nonneg('khagrasaPratiAngula',khagrasaPratiAngula);
   assertInteger('khandaPratiAngula',khandaPratiAngula,{min:1});

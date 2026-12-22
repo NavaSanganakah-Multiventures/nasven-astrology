@@ -24,3 +24,9 @@ test('pp95–96 eclipse diagram contact directions are reversed for solar',()=>{
   assert.deepEqual(eclipseDiagramDirectionsKhemraj(),{sparsha:'east',moksha:'west',sammilana:'west',unmilana:'east'});
   assert.deepEqual(eclipseDiagramDirectionsKhemraj('solar'),{sparsha:'west',moksha:'east',sammilana:'east',unmilana:'west'});
 });
+test('valana input bounds and signed explicit aksha interpolation',()=>{
+ assert.throws(()=>eclipseMadhyanataKhemraj({midPala:10,dayLengthPala:3600,kind:'solar'}),/dayLengthPala/);
+ assert.throws(()=>eclipseGrasanghriKhemraj({grasaPratiAngula:100,khandaPratiAngula:90}),/invalid/);
+ assert.equal(akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala:13111,palabhaPratiAngula:345,madhyanataPala:-138}),-251);
+ assert.equal(akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala:0,palabhaPratiAngula:345,madhyanataPala:0}),0);
+});
