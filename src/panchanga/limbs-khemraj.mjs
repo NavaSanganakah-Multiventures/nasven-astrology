@@ -17,7 +17,7 @@ function karanaName(slot) {
   return CHARA_KARANA[(slot-1)%7];
 }
 function time(angleVikala, speedVikala) {
-  // पृ.29: विकला ×60 / दिनगति-विकला → घटी; घटी का 60वाँ भाग पल।
+  // पृ.29: कोण-विकला ×3600 / दिनगति-विकला → कुल पल; घटी = पूर्ण भाग /60, शेष पल।
   const totalPala = Math.floor(angleVikala * 3600 / speedVikala);
   return { ghati:Math.floor(totalPala/60), pala:totalPala%60, totalPala };
 }
