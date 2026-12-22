@@ -22,18 +22,12 @@ import { deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
 
-// पुस्तक (पृ.18) की दैनिक मध्यम गतियाँ — कला/विकला में
-export const DAILY_GATI_DEG = {
-  surya: 59 / 60 + 8 / 3600,
-  chandra: 13 + 10 / 60 + 34 / 3600,
-  mangala: 31 / 60 + 26 / 3600,
-  budha: 186 / 60 + 24 / 3600,   // बुधकेन्द्र
-  guru: 5 / 60,
-  shukra: 37 / 60,               // शुक्रकेन्द्र
-  shani: 2 / 60,
-  rahu: -(1 / 19 + 1 / (45 * 60)),   // राहु **वक्री** — ऋण गति (पृ.18: ३ कला ११ विकला/दिन)
-  ketu: -(1 / 19 + 1 / (45 * 60)),   // केतु राहु के साथ ही चलता है (सदा १८०° दूर)
-};
+// छपी हुई भुक्ति और संख्यात्मक स्पष्ट गति अलग हैं। पुराने export की कुंजियाँ सुरक्षित।
+import { DAILY_GATI_DEG as BOOK_DAILY_GATI_DEG } from './madhyamadhikara/daily-gati.mjs';
+export const DAILY_GATI_DEG = Object.freeze({
+  ...BOOK_DAILY_GATI_DEG,
+  ketu: BOOK_DAILY_GATI_DEG.rahu, // केतु = राहु + 180°; अलग मुद्रित गति नहीं
+});
 
 const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु',
                 shukra: 'शुक्र', shani: 'शनि', rahu: 'राहु', ketu: 'केतु' };
