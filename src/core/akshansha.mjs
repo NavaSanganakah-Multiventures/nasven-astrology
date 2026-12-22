@@ -104,9 +104,10 @@ export function charaFromSayana(sunSayanaDeg, measuredPalabha) {
   const partial = parts[segment] * (bhuja - segment * 30) / 30;
   const magnitudePala = previous.reduce((a, b) => a + b, 0) + partial;
   // मुद्रित उदाहरण का पूर्ण पल/विकला ग्रहण करने का क्रम।
-  const wholePala = previous.reduce((a, b) => a + Math.floor(b), 0) + Math.floor(partial);
+  const sourcePala = previous.reduce((a, b) => a + Math.floor(b), 0) + Math.floor(partial * 60 + 1e-9) / 60;
+  const wholePala = Math.floor(sourcePala);
   const sign = sun < 180 ? -1 : 1;
-  return { bhuja, segment, magnitudePala, wholePala, sign,
+  return { bhuja, segment, magnitudePala, sourcePala, wholePala, sign,
     signedPala: wholePala === 0 ? 0 : sign * wholePala,
     suryaCorrectionDeg: wholePala === 0 ? 0 : sign * wholePala / 3600 };
 }

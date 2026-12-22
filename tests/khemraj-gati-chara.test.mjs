@@ -28,6 +28,7 @@ test('खेमराज पृ.23: सायन रवि 1|23|54|10, काश
   const sayana = nirayana + ayanamshaFromShaka(1534).degrees;
   const c = charaFromSayana(sayana, 5.75);
   assert.equal(c.wholePala, 93);
+  assert.equal(c.sourcePala, 93 + 39/60);
   assert.equal(c.signedPala, -93);
   assert.deepEqual(degreesToDms(nirayana + c.suryaCorrectionDeg), {rashi:1, amsha:5, kala:42, vikala:37});
 });
@@ -38,4 +39,31 @@ test('चर: भुज 0/30/60/90, दक्षिणगोलीय विप�
     assert.equal(charaFromSayana(angle,0).signedPala, 0);
   }
   assert.throws(() => charaFromSayana(90,-1), /अऋणात्मक/);
+});
+
+import { triphalaChandra, raviSphutaGatiKhemraj, chandraSphutaGatiKhemraj } from '../src/sphutadhikara/ravi-chandra-samskara.mjs';
+test('पृ.25: काशी के तीन चन्द्र संस्कार, ठीक छपा त्रिफल चन्द्र', () => {
+  const r = triphalaChandra({madhyamaChandraDeg:dmsToDegrees(6,20,10,24),
+    signedYojana:-64, signedCharPala:-(93+39/60), signedSolarMandaDeg:dmsToDegrees(0,1,30,28)});
+  assert.equal(r.deshVikala,-640);
+  assert.equal(r.charVikala,-1248);
+  assert.equal(r.mandaVikala,201);
+  assert.deepEqual(r.dms,{rashi:6,amsha:19,kala:42,vikala:17});
+});
+test('पृ.27–28: स्पष्ट रवि 57 कला 36 विकला, चन्द्र 819 कला', () => {
+  const r = raviSphutaGatiKhemraj(dmsToDegrees(1,13,46,18));
+  const c = chandraSphutaGatiKhemraj(dmsToDegrees(3,25,12,26));
+  assert.equal(r.magnitudeVikala,92);
+  assert.equal(r.speedVikala,57*60+36);
+  assert.equal(c.magnitudeVikala,28*60+25);
+  assert.equal(c.speedVikala,819*60);
+});
+test('गति: उच्च के निकट ऋण, विपरीत केन्द्र पर धन और चतुर्थांश पर शून्य', () => {
+  for(const fn of [raviSphutaGatiKhemraj,chandraSphutaGatiKhemraj]) {
+    assert.equal(fn(90).magnitudeVikala,0);
+    assert.equal(fn(270).magnitudeVikala,0);
+    assert.equal(fn(0).sign,-1);
+    assert.equal(fn(180).sign,1);
+    assert.throws(()=>fn(NaN),/परिमित/);
+  }
 });
