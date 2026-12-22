@@ -1,51 +1,57 @@
-// तारीख़ → अहर्गण — **दिन-गणना** से (Director का निर्णय, 2026-12-03)
-//
-// युग: शक १४४२ चैत्र शुक्ल प्रतिपदा = 1520-03-30। अहर्गण = उस दिन से बीते दिनों की **१-आधारित**
-// गिनती, फिर चक्र (४०१६ दिन) के भीतर बाँधी हुई।
-//
-//   अहर्गण = (तारीख़ − युग-तारीख़) दिनों में + १ ;  चक्र = ⌊(दिन + १) ÷ ४०१६⌋
-//
-// 2026-12-03 → युग से १,८५,०६१ दिन → **३२६** (चक्र ४६)। ✓ (Director ने ३२६ ही बताया)
-//
-// ⚠ पहले `daysSinceEpoch()` (epoch-path.mjs) युग को **06:00 UT** पर रखकर बीते दिन देता था, और
-// घटाने पर ३२४ आता था — दो दिन कम। उससे चन्द्र १४° पीछे चला जाता था (सिंह ८° बनाम कन्या ६°)।
-// जाँच: अहर्गण ३२६ पर स्पष्ट चन्द्र १५६.०१° (कन्या ६°०'३६") आता है, आधुनिक १५४.९०° — अंतर १.१°।
-// अहर्गण ३२५ पर अंतर १२.४° हो जाता है। इसलिए ३२६ ही सही है।
-//
-// ⚠ **तिथि-अनुबंध (UTC)**: यह फ़ंक्शन तारीख़ को **UTC कैलेंडर-दिन** के रूप में पढ़ता है
-// (घंटे-मिनट अनदेखे) — सूर्योदय-आधारित अहर्गण नहीं। भारत में स्थानीय आधी रात का `Date`
-// UTC में पिछला दिन होता है, इसलिए स्थानीय-दिन के लिए `Date.UTC(2026, 11, 3)` दें;
-// स्थानीय `new Date(2026, 11, 3)` इस अनुबंध में ३२५ देगा। सूर्योदय पर बढ़ने वाला नियम
-// पुस्तक-अहर्गण (क्षय-संचय सहित) का विषय है, जो अभी खुला है (नीचे, STATUS = PARTIAL)।
-//
-// ⚠ **खुला**: पुस्तक का अपना उदाहरण (शक १५५५ → अहर्गण १०९४/१०९५) इस १-आधारित गिनती से नहीं मिलता
-// (उससे ~११०६ आता है)। अंतर क्षयदिवसों के संचय का है — उसका हिसाब लगाना बाकी है (docs/15)।
-
-/** ग्रहलाघव युग-तारीख़ — शक १४४२ चैत्र शुक्ल प्रतिपदा */
+// तारीख़ → अहर्गण — Director का अनुमोदित कार्य-आधार (2026-12-22).
+// 1 जनवरी 2000: चक्र 43, अहर्गण 2541, वार शनिवार। 4016 दिन प्रति चक्र।
+// यह अंग्रेज़ी कैलेंडर का प्रयोगात्मक मार्ग है; मूल ग्रहलाघव अहर्गण (ahargana.mjs) अलग है।
+// पूर्ववत UTC दिन का अनुबंध; सूर्योदय-आधारित दिन और ऐतिहासिक उदाहरणों का पूर्ण सत्यापन बाकी।
 export const YUGA_DATE_UTC = Date.UTC(1520, 2, 30);
 export const DAYS_PER_CHAKRA = 4016;
+export const BASE_DATE_UTC = Date.UTC(2000, 0, 1);
+export const BASE_CHAKRA = 43;
+export const BASE_AHARGANA = 2541;
 
 const MS_PER_DAY = 86400000;
+const WEEKDAYS = ['सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'];
+
+function splitDays(days) {
+  const chakra = Math.floor(days / DAYS_PER_CHAKRA);
+  return { chakra, ahargana: days - chakra * DAYS_PER_CHAKRA };
+}
+
+/** मूल वार-साधन (खेमराज मुद्रित पृ.4–5): शेष 0 = सोमवार। */
+function weekdayIndex(chakra, ahargana) {
+  return (ahargana + 5 * chakra) % 7;
+}
 
 /**
- * तारीख़ → अहर्गण (१-आधारित दिन-गणना)।
- * @param {Date} date UTC कैलेंडर-दिन के रूप में पढ़ी जाती है (ऊपर अनुबंध देखें)
- * @returns {{ days: number, chakra: number, ahargana: number }}
- *   days — युग से १-आधारित दिन (पूरे संसार के लिए, चक्र घटाने से पहले)
- *   chakra — बीते पूरे चक्र
- *   ahargana — चक्र के भीतर का अहर्गण (०…४०१५)
+ * तारीख़ को UTC कैलेंडर-दिन मानकर चक्र/अहर्गण निकालें।
+ * 2000 से पहले का परिणाम इसी अनुमोदित आधार का प्रतिगणन है, स्वतंत्र ऐतिहासिक सत्यापन नहीं।
+ * @returns {{days:number, chakra:number, ahargana:number, weekday:string, weekdayCorrection:number}}
  */
 export function aharganaFromDate(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new Error(`अमान्य तारीख़: ${date} (Date अपेक्षित)`);
   }
-  // तारीख़ के दिन को UTC आधी रात पर बाँधकर गिनते हैं — घंटे-मिनट से दिन-संख्या न बदले
   const dayStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  const elapsed = Math.round((dayStart - YUGA_DATE_UTC) / MS_PER_DAY);
-  if (elapsed < 0) throw new Error(`युग (1520-03-30) से पहले की तारीख़: ${date.toISOString()}`);
-  const days = elapsed + 1;                    // युग-दिन ही अहर्गण १
-  const chakra = Math.floor(days / DAYS_PER_CHAKRA);
-  return { days, chakra, ahargana: days - chakra * DAYS_PER_CHAKRA };
+  if (dayStart < YUGA_DATE_UTC) throw new Error(`युग (1520-03-30) से पहले की तारीख़: ${date.toISOString()}`);
+
+  const elapsed = Math.round((dayStart - BASE_DATE_UTC) / MS_PER_DAY);
+  const days = BASE_CHAKRA * DAYS_PER_CHAKRA + BASE_AHARGANA + elapsed;
+  let result = splitDays(days);
+  const actual = (date.getUTCDay() + 6) % 7;
+  const computed = weekdayIndex(result.chakra, result.ahargana);
+  const offset = (actual - computed + 7) % 7;
+  // वार एक दिन पीछे/आगे: +1 / -1। अन्य अंतर अनुमान से न ठीक करें।
+  const weekdayCorrection = offset === 6 ? -1 : offset;
+  if (offset !== 0 && offset !== 1 && offset !== 6) {
+    throw new Error('वार का अंतर एक दिन से अधिक है; आधार अथवा तारीख़ की जाँच करें');
+  }
+  const correctedDays = days + weekdayCorrection;
+  result = splitDays(correctedDays);
+  return {
+    days: correctedDays,
+    ...result,
+    weekday: WEEKDAYS[actual],
+    weekdayCorrection,
+  };
 }
 
-export const STATUS = 'PARTIAL';   // क्षय-संचय का हिसाब लगना बाकी (पुस्तक का शक-उदाहरण)
+export const STATUS = 'PARTIAL'; // एक वार-चक्र का मेल ग्रंथ के हर उदाहरण की शुद्धता का प्रमाण नहीं।
