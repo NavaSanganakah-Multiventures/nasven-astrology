@@ -39,4 +39,5 @@ import {astodayaMandaFromEventKhemraj} from '../src/astodaya/planet-khemraj.mjs'
 test('p150 reverse shighra sign with earlier and later event-day chalana',()=>{
  const a={eventTrueVikala:100000,eventSecondCenterVikala:200000,signedGrahaSpeedVikala:1000,signedCenterSpeedVikala:2000,signedDays:-2,signedSecondShighraPhalaVikala:-500};
  assert.deepEqual(astodayaMandaFromEventKhemraj(a),{trueVikala:98000,secondCenterVikala:196000,mandaVikala:98500});
+ assert.deepEqual(astodayaMandaFromEventKhemraj({...a,signedDays:2,signedSecondShighraPhalaVikala:500}),{trueVikala:102000,secondCenterVikala:204000,mandaVikala:101500});
 });
