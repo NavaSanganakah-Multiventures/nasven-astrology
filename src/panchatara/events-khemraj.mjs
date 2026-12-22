@@ -20,7 +20,7 @@ export function taraVakraKhemraj(planet,kendraDeg){
   const k=normalizeDegrees(kendraDeg);
   return k>=vakra&&k<margi;
 }
-/** पृ.52 श्लोक 18: एक ही चक्र में दी हुई घटना-सीमा से दिन; ऋण = अभी शेष, धन = बीते। */
+/** पृ.52 श्लोक 18: एक ही चक्र में दी हुई घटना-सीमा से दिन; ऋण = अभी शेष, धन = बीते। kendraDeg पहले ही [0,360) में चाहिए; normalize करने से पिछला/अगला चक्र छिप सकता है। */
 export function taraEventDayOffsetKhemraj(planet,{kendraDeg,event}={}){
   const centers=taraEventCentersKhemraj(planet);
   assertFinite('kendraDeg',kendraDeg);
