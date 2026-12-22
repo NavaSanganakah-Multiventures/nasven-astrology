@@ -30,3 +30,9 @@ test('अमान्य इनपुट: कर्ण छोटा या भ�
   assert.throws(()=>nalikaBhujaKotiKhemraj({signedKrantiDeg:0,karnaAngula:10,akshaKarnaAngula:12,palabhaAngula:0}),/कम नहीं/);
   assert.throws(()=>nalikaBhujaKotiKhemraj({signedKrantiDeg:0,karnaAngula:12,akshaKarnaAngula:12,palabhaAngula:10}),/असंगत/);
 });
+test('invalid finite inputs rejected at shared assertNonNegative boundary',()=>{
+ assert.throws(()=>digamshaKhemraj({dinamanaGhati:NaN,yantraDeg:30}),/dinamanaGhati/);
+ assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:Infinity}),/yantraDeg/);
+ assert.throws(()=>nalikaBhujaKotiKhemraj({signedKrantiDeg:1,karnaAngula:Infinity,akshaKarnaAngula:12,palabhaAngula:0}),/karnaAngula/);
+ assert.throws(()=>digamshaKhemraj({dinamanaGhati:60,yantraDeg:80}),/क्रान्ति/);
+});
