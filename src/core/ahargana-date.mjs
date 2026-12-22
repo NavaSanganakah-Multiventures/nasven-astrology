@@ -24,7 +24,11 @@ function weekdayIndex(chakra, ahargana) {
 /**
  * तारीख़ को UTC कैलेंडर-दिन मानकर चक्र/अहर्गण निकालें।
  * 2000 से पहले का परिणाम इसी अनुमोदित आधार का प्रतिगणन है, स्वतंत्र ऐतिहासिक सत्यापन नहीं।
+ * वार का मिलान केवल अंकगणितीय संगति-जाँच है: 4016 mod 7 = 5 और अनुमोदित आधार
+ * अपने UTC वार से संगत है। इस मार्ग में ±1 लगाने की आवश्यकता नहीं पड़ती।
  * @returns {{days:number, chakra:number, ahargana:number, weekday:string, weekdayCorrection:number}}
+ * weekdayCorrection पूर्व API की संगतता के लिए हमेशा 0 है।
+ * @throws अमान्य Date, युग से पहले की तारीख़ या वार-संगति भंग होने पर।
  */
 export function aharganaFromDate(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
@@ -35,22 +39,19 @@ export function aharganaFromDate(date) {
 
   const elapsed = Math.round((dayStart - BASE_DATE_UTC) / MS_PER_DAY);
   const days = BASE_CHAKRA * DAYS_PER_CHAKRA + BASE_AHARGANA + elapsed;
-  let result = splitDays(days);
+  const result = splitDays(days);
   const actual = (date.getUTCDay() + 6) % 7;
   const computed = weekdayIndex(result.chakra, result.ahargana);
-  const offset = (actual - computed + 7) % 7;
-  // वार एक दिन पीछे/आगे: +1 / -1। अन्य अंतर अनुमान से न ठीक करें।
-  const weekdayCorrection = offset === 6 ? -1 : offset;
-  if (offset !== 0 && offset !== 1 && offset !== 6) {
-    throw new Error('वार का अंतर एक दिन से अधिक है; आधार अथवा तारीख़ की जाँच करें');
+  // यह स्वतंत्र सत्यापन नहीं है: वार-संगति टूटना आधार/अंकगणित की गड़बड़ी है।
+  // आधार की त्रुटि को दिन जोड़कर/घटाकर चुपचाप न छिपाएँ।
+  if (actual !== computed) {
+    throw new Error('वार-संगति भंग: अनुमोदित आधार अथवा गणना की जाँच करें');
   }
-  const correctedDays = days + weekdayCorrection;
-  result = splitDays(correctedDays);
   return {
-    days: correctedDays,
+    days,
     ...result,
     weekday: WEEKDAYS[actual],
-    weekdayCorrection,
+    weekdayCorrection: 0,
   };
 }
 

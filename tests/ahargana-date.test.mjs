@@ -40,8 +40,10 @@ test('अनुबंध: Date UTC-दिन से पढ़ा जाता �
   assert.equal(aharganaFromDate(new Date('2026-12-03T23:59:59Z')).ahargana, 326);
 });
 
-test('वार से मिलान — ३२६ बुध, ३२७ गुरु', () => {
-  assert.equal(varaFromAhargana(326).vara, 'बुध');
+test('तारीख़-वार: ३ दिसंबर २०२६ गुरुवार; पुराना helper तारीख़ का मानक नहीं', () => {
+  assert.equal(aharganaFromDate(new Date(Date.UTC(2026, 11, 3))).weekday, 'गुरुवार');
+  assert.equal(aharganaFromDate(new Date(Date.UTC(2026, 11, 4))).weekday, 'शुक्रवार');
+  assert.equal(varaFromAhargana(326).vara, 'बुध'); // legacy-only compatibility
   assert.equal(varaFromAhargana(327).vara, 'गुरु');
 });
 
@@ -86,4 +88,21 @@ test('लीप दिन 2000 में है और 2100 में नही�
   const a = aharganaFromDate(new Date(Date.UTC(2100, 1, 28)));
   const b = aharganaFromDate(new Date(Date.UTC(2100, 2, 1)));
   assert.equal(b.days - a.days, 1);
+});
+
+// सभी UTC कैलेंडर-दिनों की पुराने युग-आधारित अंकगणित से बराबरी जाँचें।
+test('1520–2100: प्रत्येक UTC तारीख़ पर पुराने दिन-गणना मार्ग और कैलेंडर वार से समानता', () => {
+  const ms = 86400000;
+  const names = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+  for (let time = Date.UTC(1520, 2, 30); time <= Date.UTC(2100, 11, 31); time += ms) {
+    const date = new Date(time);
+    const days = (time - Date.UTC(1520, 2, 30)) / ms + 1;
+    const result = aharganaFromDate(date);
+    const context = date.toISOString();
+    assert.equal(result.days, days, context);
+    assert.equal(result.chakra, Math.floor(days / 4016), context);
+    assert.equal(result.ahargana, days % 4016, context);
+    assert.equal(result.weekday, names[date.getUTCDay()], context);
+    assert.equal(result.weekdayCorrection, 0, context);
+  }
 });
