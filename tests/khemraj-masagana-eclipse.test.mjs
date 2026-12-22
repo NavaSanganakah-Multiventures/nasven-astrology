@@ -46,3 +46,8 @@ test('p117 three corrections and vara: 13;12 −1;24 +0;48 =12;36',()=>{
   const r=eclipseMonthTimeKhemraj({mean:m,combinedVikala:v(1,8,3,57),haarVikala:v(0,28,50),signedCharaVikala:84,signedYojana:64});
   assert.deepEqual(r,{firstPala:792,charaPala:-84,deshPala:48,correctionPala:756,vara:p(5,32,44),sun:v(7,0,10,55),vyangya:v(5,25,20,51)});
 });
+test('p110: masagana 58 preserves fractional third-month degree before final vikala',()=>{
+ const r=eclipseMonthMeanKhemraj({masagana:58,cycle:8});
+ assert.equal(r.born.vyangya,(58*108000+Math.floor((58-58/3)*3600)+Math.floor(58*60/4))%1296000);
+ assert.equal(r.born.vyangya,11*108000+8*3600+54*60+30);
+});

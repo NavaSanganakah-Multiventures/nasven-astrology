@@ -1,4 +1,4 @@
-// Grahalaghava 1925 Khemraj 232-page scan, printed pp.107–113, shlokas 2–8.
+// Grahalaghava 1925 Khemraj 232-page scan, printed pp.107–117, shlokas 2–12.
 // Source-specific month-count eclipse pathway. Angles whole vikala, time whole pala.
 import {assertInteger} from '../core/validate.mjs';
 const CIRCLE=1296000, SIGN=108000, DAY=3600, WEEK=25200;
@@ -38,7 +38,7 @@ export function eclipseMonthMeanKhemraj({masagana,cycle,sunKshepakaExample=false
   assertInteger('masagana',masagana,{min:0});
   const m=masagana, r=m%14, offsets=eclipseMonthOffsetsKhemraj({cycle,sunKshepakaExample});
   const born={sun:mod(m*SIGN-whole(2*m*SIGN/67),CIRCLE),
-    vyangya:mod(m*SIGN+(m-whole(m/3))*3600+whole(m*60/4),CIRCLE),
+    vyangya:mod(m*SIGN+m*2400+whole(m*60/4),CIRCLE),
     vritta:mod(r*SIGN-whole(r*SIGN/7)+whole(m*3600/10),CIRCLE),
     vara:mod(whole(3*r*DAY/2)+whole(10*m*DAY/327),WEEK)};
   const mean={};for(const key of Object.keys(born))mean[key]=mod(born[key]+offsets[key],key==='vara'?WEEK:CIRCLE);
