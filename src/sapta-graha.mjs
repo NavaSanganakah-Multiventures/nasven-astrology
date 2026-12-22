@@ -16,7 +16,6 @@ import { madhyamaChandra } from './madhyamadhikara/chandra.mjs';
 import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandrochcha-rahu.mjs';
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
-import { taraChain } from './madhyamadhikara/tara-chain.mjs';
 import { sphutaRavi, sphutaChandra, gatiPhala } from './sphutadhikara/manda.mjs';
 import { deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
@@ -59,7 +58,7 @@ function sphutaAt(planet, ahargana, chakra, src) {
     return planet === 'rahu' ? r : (r + 180) % 360;
   }
   const r = taraMandaSphuta(planet, { ahargana, chakra, source: src });
-  return taraChain(planet, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src }).sphuta;
+  return r.sphutaDeg;
 }
 
 /** स्पष्ट गति (डिग्री/दिन) — N+०.५ और N−०.५ का अंतर */
@@ -116,8 +115,7 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
                   rahu: rahuMean, ketu: normalizeDegrees(rahuMean + 180) };
   for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
     const r = taraMandaSphuta(p, { ahargana, chakra, source: src });
-    const t = taraChain(p, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src });
-    udaya[p] = t.sphuta;
+    udaya[p] = r.sphutaDeg;
   }
 
   // --- अक्षांश-सुधार: उदय-अंतर (घटी) ---

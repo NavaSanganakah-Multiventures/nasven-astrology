@@ -132,22 +132,38 @@ export function dwitiyaShighraPhala(planet, opts) {
   assertFinite('madhyamaRavi', madhyamaRavi);
   assertFinite('madhyamaGraha', madhyamaGraha);
   const mean = normalizeDegrees(madhyamaGraha);
+  const kendra1 = shighraKendra(planet, { madhyamaRavi, madhyamaGraha: mean }).kendra;
+  return taraFromBaseAndKendra(planet, mean, madhyamaRavi, kendra1);
+}
 
-  const k1 = shighraKendra(planet, { madhyamaRavi, madhyamaGraha: mean });
-  const sh1 = shighraPhala(planet, k1.kendra).phala;
+/**
+ * खेमराज मुद्रित पृ.36, 40–44: बुध/शुक्र का पहले से साधित मध्यम
+ * केन्द्र ही प्रथम शीघ्रकेन्द्र है। संस्कार लगाने का मध्यम आधार मध्यम रवि है।
+ * पुराने longitude-आधारित API से अलग, ताकि केन्द्र और देशांतर न मिलें।
+ */
+export function sphutaTaraFromMeanCenter(planet, { madhyamaRavi, madhyamaKendra } = {}) {
+  assertPlanet(planet);
+  if (!ANTASSTHA_TARA.includes(planet)) throw new Error('मध्यम केन्द्र वाला पथ केवल बुध/शुक्र के लिए है');
+  assertFinite('madhyamaRavi', madhyamaRavi);
+  assertFinite('madhyamaKendra', madhyamaKendra);
+  return taraFromBaseAndKendra(planet, normalizeDegrees(madhyamaRavi), madhyamaRavi, normalizeDegrees(madhyamaKendra));
+}
+
+function taraFromBaseAndKendra(planet, mean, madhyamaRavi, kendra1) {
+  const sh1 = shighraPhala(planet, kendra1).phala;
   const withHalf = normalizeDegrees(mean + sh1 / 2);
 
   const manda = mandaPhalaTara(planet, withHalf);
   const mandaSanskrta = normalizeDegrees(mean + manda.phala);
 
   // दृक्केन्द्र = प्रथम शीघ्रकेन्द्र − मन्दफल (पृ.96 की टीका)
-  const k2 = normalizeDegrees(k1.kendra - manda.phala);
+  const k2 = normalizeDegrees(kendra1 - manda.phala);
   const sh2 = shighraPhala(planet, k2).phala;
   const sphuta = normalizeDegrees(mandaSanskrta + sh2);
 
   return {
     planet, mean, madhyamaRavi: normalizeDegrees(madhyamaRavi),
-    kendra1: k1.kendra, shighra1: sh1, withHalf,
+    kendra1, shighra1: sh1, withHalf,
     mandaKendra: manda.kendra, mandaPhala: manda.phala, mandaSanskrta,
     kendra2: k2, shighra2: sh2,
     sphuta, dms: degreesToDms(sphuta), rashi: rashiOf(sphuta),
