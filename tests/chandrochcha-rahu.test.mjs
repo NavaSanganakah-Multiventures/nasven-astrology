@@ -1,21 +1,21 @@
-// चन्द्रोच्च व राहु — ग्रहलाघव, मुद्रित पन्ना 33
+// चन्द्रोच्च व राहु — पुष्ट खेमराज मुद्रित पृ.12–13 के उदाहरण नीचे हैं; पुराने गति मान regression हैं।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { madhyamaChandraUchcha, madhyamaRahu, CHANDROCHCHA_GATI_DEG, RAHU_GATI_DEG } from '../src/madhyamadhikara/chandrochcha-rahu.mjs';
 import { kshepakaDegrees } from '../src/madhyamadhikara/kshepaka.mjs';
 
-test('पृ.33 — राहु का नियम (१/१९ + १/४५ कला) पुस्तक की गति ०।३।१०।४८ से मिलता है', () => {
+test('पुराना गति regression — राहु का नियम (१/१९ + १/४५ कला) पुस्तक की गति ०।३।१०।४८ से मिलता है', () => {
   const printed = 3 / 60 + 10 / 3600 + 48 / 216000;   // ०।३।१०।४८
   assert.ok(Math.abs(RAHU_GATI_DEG - printed) < 2e-6, `rule ${RAHU_GATI_DEG} vs printed ${printed}`);
 });
 
-test('पृ.33 — चन्द्रोच्च की गति (१/९ + १/७० कला) ≈ ०.१११३५ अंश/दिन', () => {
+test('मुद्रित पृ.12 — चन्द्रोच्च की नियमगत गति (१/९ + १/७० कला) ≈ ०.१११३५ अंश/दिन', () => {
   assert.ok(Math.abs(CHANDROCHCHA_GATI_DEG - 0.111349) < 1e-5, String(CHANDROCHCHA_GATI_DEG));
 });
 
-test('चन्द्रोच्च — अहर्गण × नियम = प्रति-दिन गति (बड़े अहर्गण पर भी)', () => {
+test('चन्द्रोच्च — दो भागों की पूर्ण विकला के बाद सतत नियम से अंतर दो विकला से कम', () => {
   for (const A of [100, 3328, 50000]) {
-    assert.ok(Math.abs(madhyamaChandraUchcha(A).totalDeg / A - CHANDROCHCHA_GATI_DEG) < 1e-12);
+    assert.ok(Math.abs(madhyamaChandraUchcha(A).totalDeg - A * CHANDROCHCHA_GATI_DEG) < 2 / 3600);
   }
 });
 
@@ -46,4 +46,17 @@ test('राहु — नियम: (क्षेपक − ध्रुव×�
 test('सुरक्षा — अमान्य अहर्गण पर स्पष्ट त्रुटि', () => {
   assert.throws(() => madhyamaChandraUchcha(-1), /ahargana/);
   assert.throws(() => madhyamaRahu({ ahargana: NaN }), /ahargana/);
+});
+
+// मूल खेमराज 1925 मुद्रित पृ.12–13 (PDF पृ.28–29) का सीधा उदाहरण।
+import { madhyamaFromParts, aharganajaRahu } from '../src/madhyamadhikara/dhruva.mjs';
+test('पृ.12–13 — चन्द्रोच्च 1521, चक्र 8; मुद्रित अंतिम जोड़ से अलग सही अंक', () => {
+  const born = madhyamaChandraUchcha(1521);
+  assert.deepEqual(born.dms, { rashi: 5, amsha: 19, kala: 21, vikala: 43 });
+  const m = madhyamaFromParts({ aharganaBornDeg: born.totalDeg, planet: 'chandraUchcha', chakra: 8 });
+  assert.deepEqual(m.dms, { rashi: 10, amsha: 14, kala: 54, vikala: 43 });
+});
+test('पृ.13 — राहु 1521, चक्र 8: अहर्गणोत्पन्न और मध्यम राहु', () => {
+  assert.deepEqual(aharganajaRahu(1521).dms, { rashi: 9, amsha: 9, kala: 23, vikala: 3 });
+  assert.deepEqual(madhyamaRahu({ ahargana: 1521, chakra: 8 }).dms, { rashi: 1, amsha: 14, kala: 21, vikala: 3 });
 });
