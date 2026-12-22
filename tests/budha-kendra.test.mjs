@@ -6,11 +6,11 @@ test('पृ.14 — अहर्गण १५२१ × ३ = ४५६३ (प�
   assert.equal(budhaKendra(1521).A, 4563);
 });
 
-test('अंशादि = A ÷ २८ और कलादि = A ÷ ३८ (पुस्तक का क्रम: जोड़ना व घटाना)', () => {
+test('मुद्रित पृ.14–15: 4563 ÷ 28 और मूल 1521 ÷ 38 कला, पूर्ण विकला', () => {
   const r = budhaKendra(1521);
-  assert.ok(Math.abs(r.amshaDeg - 4563 / 28) < 1e-9);
-  assert.ok(Math.abs(r.kalaDeg - 4563 / 38 / 60) < 1e-9);
-  assert.ok(Math.abs(r.rawDeg - (4563 + 4563 / 28 - 4563 / 38 / 60)) < 1e-9);
+  assert.ok(Math.abs(r.amshaDeg - (162 + 57 / 60 + 51 / 3600)) < 1e-9);
+  assert.ok(Math.abs(r.kalaDeg - (40 / 60 + 1 / 3600)) < 1e-9);
+  assert.deepEqual(r.dms, { rashi: 1, amsha: 15, kala: 17, vikala: 50 });
 });
 
 test('परिणाम ०–३६० में और परिमित', () => {

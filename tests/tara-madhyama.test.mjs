@@ -44,10 +44,11 @@ test('बुधकेन्द्र की गति ३.१०६७ अंश
   assert.ok(Math.abs(BUDHA_KENDRA_GATI_DEG - 3.1067043) < 1e-6, String(BUDHA_KENDRA_GATI_DEG));
 });
 
-test('ज्ञात अंतर — बुधकेन्द्र कला-पद के दो पाठ (A/३८ बनाम अहर्गण/३८) unresolved (debug 2026-12)', { todo: '1925 पृ.14 बनाम MLBD पृ.37 का पाठ-विवाद: कौन-सा सही है, पन्ना दोबारा पढ़कर तय करना है; production (taraJanya) A/३८ लेती है, यह फ़ंक्शन अहर्गण/३८ — अहर्गण ३३२८ पर Δ≈२.९°' }, () => {
-  assert.fail('TODO: बुधकेन्द्र कला-पद का पाठ-निर्णय (पन्ना पुनः-पठन)');
+test('पुष्ट खेमराज पृ.14–15: सभी बुधकेन्द्र API का एक ही फल', () => {
+  const r = madhyamaBudhaKendra(1521);
+  assert.deepEqual(r.dms, { rashi: 1, amsha: 15, kala: 17, vikala: 50 });
+  assert.ok(Math.abs(r.kalaDeg - (40 / 60 + 1 / 3600)) < 1e-9);
 });
-
 test('सुरक्षा — अमान्य अहर्गण पर स्पष्ट त्रुटि', () => {
   assert.throws(() => madhyamaMangala(-1), /ahargana/);
   assert.throws(() => madhyamaBudhaKendra(NaN), /ahargana/);
