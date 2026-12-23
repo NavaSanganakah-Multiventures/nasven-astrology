@@ -1,6 +1,6 @@
-// Grahalaghava 1925 Khemraj 232-page scan, printed pp.107–113, shlokas 2–8.
+// Grahalaghava 1925 Khemraj 232-page scan, printed pp.107–117, shlokas 2–12.
 // Source-specific month-count eclipse pathway. Angles whole vikala, time whole pala.
-import {assertInteger} from '../core/validate.mjs';
+import {assertInteger,assertBoolean} from '../core/validate.mjs';
 const CIRCLE=1296000, SIGN=108000, DAY=3600, WEEK=25200;
 const mod=(n,m)=>((n%m)+m)%m;
 const v=(r,d,k=0,w=0)=>r*SIGN+d*3600+k*60+w;
@@ -26,7 +26,7 @@ export function eclipseMasaganaKhemraj({shaka,elapsedMonths}={}){
  */
 export function eclipseMonthOffsetsKhemraj({cycle,sunKshepakaExample=false}={}){
   assertInteger('cycle',cycle,{min:0});
-  if(typeof sunKshepakaExample!=='boolean')throw new Error('example flag must be boolean');
+  assertBoolean('sunKshepakaExample',sunKshepakaExample);
   const {dhruva:d,kshepaka:k}=MASAGANA_CONSTANTS;
   return {sun:mod(k.sun-(sunKshepakaExample?7:0)-cycle*d.sun,CIRCLE),
     vyangya:mod(k.vyangya+cycle*d.vyangya,CIRCLE),
@@ -38,7 +38,7 @@ export function eclipseMonthMeanKhemraj({masagana,cycle,sunKshepakaExample=false
   assertInteger('masagana',masagana,{min:0});
   const m=masagana, r=m%14, offsets=eclipseMonthOffsetsKhemraj({cycle,sunKshepakaExample});
   const born={sun:mod(m*SIGN-whole(2*m*SIGN/67),CIRCLE),
-    vyangya:mod(m*SIGN+(m-whole(m/3))*3600+whole(m*60/4),CIRCLE),
+    vyangya:mod(m*SIGN+m*2400+whole(m*60/4),CIRCLE),
     vritta:mod(r*SIGN-whole(r*SIGN/7)+whole(m*3600/10),CIRCLE),
     vara:mod(whole(3*r*DAY/2)+whole(10*m*DAY/327),WEEK)};
   const mean={};for(const key of Object.keys(born))mean[key]=mod(born[key]+offsets[key],key==='vara'?WEEK:CIRCLE);
@@ -83,6 +83,8 @@ export function eclipseMonthPhalaKhemraj({vrittaVikala,sunMeanVikala}={}){
     signedCombinedVikala:lunar.signedPhala+solar,
     haarVikala:v(0,30,20)+(vritta>=3*SIGN&&vritta<9*SIGN?1:-1)*v(0,0,lunar.next*10)};
 }
+// Keep the source-style sign separate: take whole magnitude, then apply sign.
+// For a fraction with negative direction, truncate magnitude, not toward negative infinity.
 function signedWhole(n){return Math.sign(n)*whole(Math.abs(n))||0;}
 /** p117: time correction: phala*10/haar in ghati, opposite chara and 3/4 signed yojana in pala. */
 export function eclipseMonthTimeKhemraj({mean,combinedVikala,haarVikala,signedCharaVikala,signedYojana}={}){

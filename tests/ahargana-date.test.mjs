@@ -1,7 +1,7 @@
 // तारीख़ → अहर्गण (दिन-गणना) — Director का निर्णय: 2026-12-03 → ३२६
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aharganaFromDate, YUGA_DATE_UTC, DAYS_PER_CHAKRA } from '../src/core/ahargana-date.mjs';
+import { aharganaFromDate, YUGA_DATE_UTC, DAYS_PER_CHAKRA, BASE_DATE_UTC, BASE_CHAKRA, BASE_AHARGANA } from '../src/core/ahargana-date.mjs';
 import { varaFromAhargana } from '../src/core/ahargana-shaka.mjs';
 
 test('युग-दिन ही अहर्गण १ है', () => {
@@ -40,8 +40,10 @@ test('अनुबंध: Date UTC-दिन से पढ़ा जाता �
   assert.equal(aharganaFromDate(new Date('2026-12-03T23:59:59Z')).ahargana, 326);
 });
 
-test('वार से मिलान — ३२६ बुध, ३२७ गुरु', () => {
-  assert.equal(varaFromAhargana(326).vara, 'बुध');
+test('तारीख़-वार: ३ दिसंबर २०२६ गुरुवार; पुराना helper तारीख़ का मानक नहीं', () => {
+  assert.equal(aharganaFromDate(new Date(Date.UTC(2026, 11, 3))).weekday, 'गुरुवार');
+  assert.equal(aharganaFromDate(new Date(Date.UTC(2026, 11, 4))).weekday, 'शुक्रवार');
+  assert.equal(varaFromAhargana(326).vara, 'बुध'); // legacy-only compatibility
   assert.equal(varaFromAhargana(327).vara, 'गुरु');
 });
 
@@ -55,4 +57,53 @@ test('चक्र-सीमा — ४०१६वें दिन अहर्
 test('सुरक्षा — अमान्य तारीख़ और युग से पहले की तारीख़', () => {
   assert.throws(() => aharganaFromDate('2026-12-03'), /अमान्य तारीख़/);
   assert.throws(() => aharganaFromDate(new Date('1500-01-01T00:00:00Z')), /युग/);
+});
+
+// Director के अनुमोदित 2000 आधार और 22-12-2026 के पंचांग से मिलान।
+test('1 जनवरी 2000: चक्र 43, अहर्गण 2541, शनिवार', () => {
+  assert.equal(BASE_CHAKRA, 43);
+  assert.equal(BASE_AHARGANA, 2541);
+  assert.deepEqual(aharganaFromDate(new Date(BASE_DATE_UTC)), {
+    days: 175229, chakra: 43, ahargana: 2541, weekday: 'शनिवार', weekdayCorrection: 0,
+  });
+});
+test('22 दिसंबर 2026: चक्र 46, अहर्गण 345, मंगलवार', () => {
+  assert.deepEqual(aharganaFromDate(new Date(Date.UTC(2026, 11, 22))), {
+    days: 185081, chakra: 46, ahargana: 345, weekday: 'मंगलवार', weekdayCorrection: 0,
+  });
+});
+test('2004 में चक्र की सीमा और वार लगातार बदलते हैं', () => {
+  const expected = [[14,43,4015,'बुधवार'], [15,44,0,'गुरुवार'], [16,44,1,'शुक्रवार']];
+  for (const [day, chakra, ahargana, weekday] of expected) {
+    const r = aharganaFromDate(new Date(Date.UTC(2004, 0, day)));
+    assert.deepEqual({chakra:r.chakra, ahargana:r.ahargana, weekday:r.weekday}, {chakra, ahargana, weekday});
+  }
+});
+test('लीप दिन 2000 में है और 2100 में नहीं; दिन-गणना लगातार है', () => {
+  const feb28 = aharganaFromDate(new Date(Date.UTC(2000, 1, 28)));
+  const feb29 = aharganaFromDate(new Date(Date.UTC(2000, 1, 29)));
+  const march1 = aharganaFromDate(new Date(Date.UTC(2000, 2, 1)));
+  assert.equal(feb29.days - feb28.days, 1);
+  assert.equal(march1.days - feb29.days, 1);
+  const a = aharganaFromDate(new Date(Date.UTC(2100, 1, 28)));
+  const b = aharganaFromDate(new Date(Date.UTC(2100, 2, 1)));
+  assert.equal(b.days - a.days, 1);
+});
+
+// सभी UTC कैलेंडर-दिनों की पुराने युग-आधारित अंकगणित से बराबरी जाँचें।
+test('1520–2100: प्रत्येक UTC तारीख़ पर पुराने दिन-गणना मार्ग और कैलेंडर वार से समानता', () => {
+  const ms = 86400000;
+  const names = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+  for (let time = Date.UTC(1520, 2, 30); time <= Date.UTC(2100, 11, 31); time += ms) {
+    const date = new Date(time);
+    const days = (time - Date.UTC(1520, 2, 30)) / ms + 1;
+    const context = date.toISOString();
+    let result;
+    assert.doesNotThrow(() => { result = aharganaFromDate(date); }, `अहर्गण गणना असफल: ${context}`);
+    assert.equal(result.days, days, context);
+    assert.equal(result.chakra, Math.floor(days / 4016), context);
+    assert.equal(result.ahargana, days % 4016, context);
+    assert.equal(result.weekday, names[date.getUTCDay()], context);
+    assert.equal(result.weekdayCorrection, 0, context);
+  }
 });

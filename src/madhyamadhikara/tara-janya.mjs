@@ -1,9 +1,9 @@
-// ताराओं का अहर्गणोत्पन्न (जन्य) रूप — ग्रहलाघव 1925, मुद्रित पृ.14–15
+// ताराओं का अहर्गणोत्पन्न (जन्य) रूप — ग्रहलाघव 1925, मुद्रित पृ.14–17 (PDF पृ.30–33)
 //
 // हर ग्रह का अपना गुणक/भाजक है (यह पृ.14 के श्लोक १२ से साफ हुआ):
 //
 //  मङ्गल (पृ.14):  A = अहर्गण × १० ; अंशादि = A ÷ १९ ; कलादि = A ÷ ७३ ; जन्य = अंशादि − कलादि
-//  बुध  (पृ.14):  A = अहर्गण × ३  ; अंशादि = A ÷ २८ ; कलादि = A ÷ ३८ ; जन्य = A + अंशादि − कलादि
+//  बुध  (मुद्रित पृ.14–15): A = अहर्गण × ३; अंशादि = A ÷ २८; कलादि = मूल अहर्गण ÷ ३८; जन्य = A + अंशादि − कलादि
 //  गुरु (पृ.15):  अंशादि = अहर्गण ÷ १२ ; कलादि = अहर्गण ÷ ७० ; जन्य = अंशादि − कलादि
 //  शुक्र (पृ.16): A = अहर्गण × ३ ; अंशादि = A ÷ ५ **और** A ÷ १८१ (दोनों जोड़ना) ; जन्य = योग
 //  शनि  (पृ.16): अंशादि = अहर्गण ÷ ३० ; कलादि = अहर्गण ÷ १५६ ; जन्य = अंशादि **+** कलादि
@@ -27,7 +27,7 @@ import { degreesToDms, rashiOf } from '../core/units.mjs';
  */
 export const JANYA_RULES = {
   mangala: { mul: 10, deg: 19, kala: 73, degSign: +1, kalaSign: -1 },   // पृ.14
-  budha:   { mul: 3,  deg: 28, kala: 38, degSign: +1, kalaSign: -1, extraMul: true }, // पृ.14 — A भी जुड़ता है
+  budha:   { mul: 3,  deg: 28, kala: 38, degSign: +1, kalaSign: -1, extraMul: true, unscaledKala: true }, // पृ.14–15 — A भी जुड़ता है
   guru:    { mul: 1,  deg: 12, kala: 70, degSign: +1, kalaSign: -1 },   // पृ.15
   shukra:  { mul: 3,  deg: [5, 181], kala: null, degSign: +1, kalaSign: 0 }, // पृ.16 — दो अंश-भाजक
   shani:   { mul: 1,  deg: 30, kala: 156, degSign: +1, kalaSign: +1 },       // पृ.16 — कला **जोड़ना**
@@ -44,14 +44,17 @@ export function taraJanya(planet, ahargana) {
   assertNonNegative('ahargana', ahargana);
   const A = ahargana * r.mul;
   const degs = Array.isArray(r.deg) ? r.deg : [r.deg];
-  const amsha = degs.reduce((acc, d) => acc + A / d, 0);   // एक या दो अंश-भाजक
-  const kalaDeg = r.kala ? A / r.kala / 60 : 0;
-  const base = r.extraMul ? A : 0;                    // बुध में A स्वयं भी जुड़ता है
-  const raw = base + r.degSign * amsha + r.kalaSign * kalaDeg;
+  // मुद्रित उदाहरणों की तरह प्रत्येक भाग में पूर्ण विकला लें।
+  const amshaVikala = degs.reduce((acc, d) => acc + Math.floor(A * 3600 / d), 0);
+  const kalaNumerator = r.unscaledKala ? ahargana : A; // बुध: मूल 1521 ÷ 38, न कि 4563 ÷ 38।
+  const kalaVikala = r.kala ? Math.floor(kalaNumerator * 60 / r.kala) : 0;
+  const base = r.extraMul ? A : 0;
+  const amsha = amshaVikala / 3600;
+  const kalaDeg = kalaVikala / 3600;
+  const raw = (base * 3600 + r.degSign * amshaVikala + r.kalaSign * kalaVikala) / 3600;
   const deg = normalizeDegrees(raw);
   return { A, amshaDeg: amsha, kalaDeg, rawDeg: raw, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
 }
 
 export const JANYA_PLANETS = Object.keys(JANYA_RULES);
-export const STATUS = 'PARTIAL';   // पाँचों जन्य-सूत्र पुस्तक से, पर बुध का कला-पद A/३८ बनाम अहर्गण/३८ विवादित है
-// (debug 2026-12: tara-madhyama.mjs का पृ.37-पाठ अहर्गण/३८ कहता है — ३३२८ पर २.९° अंतर; पन्ना पुनः-पठन बाकी)
+export const STATUS = 'IMPLEMENTED'; // केवल अहर्गणोत्पन्न भाग: मुद्रित पृ.14–17 के उदाहरणों से पुष्ट।

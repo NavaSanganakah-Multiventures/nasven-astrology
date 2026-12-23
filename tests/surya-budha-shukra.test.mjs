@@ -1,15 +1,16 @@
-// मध्यम सूर्य/बुध/शुक्र — ग्रहलाघव, मुद्रित पन्ना 28–29 का हल किया उदाहरण (अहर्गण ३३२८)
+// पुराना 3328 regression: इसे प्रमाणित 232-पृष्ठ खेमराज उदाहरण का प्रमाण न मानें।
+// मुद्रित 10–11 का सत्यापित उदाहरण tests/solar-khemraj.test.mjs में है।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { madhyamaSuryaBudhaShukra, madhyamaFromGati, divideToDms, divideToKalaVikala, SURYA_GATI_DEG } from '../src/madhyamadhikara/surya-budha-shukra.mjs';
 
 const r = madhyamaSuryaBudhaShukra(3328);
 
-test('पृ.28 — ३३२८ ÷ ७० = ४७ अंश ३२ कला ३४ विकला', () => {
+test('पुराना regression — ३३२८ ÷ ७० = ४७ अंश ३२ कला ३४ विकला', () => {
   assert.deepEqual(r.steps.q1, { amsha: 47, kala: 32, vikala: 34 });
 });
 
-test('पृ.28 — ३३२८।०।० − ४७।३२।३४ = ३२८०।२७।२६', () => {
+test('पुराना regression — ३३२८।०।० − ४७।३२।३४ = ३२८०।२७।२६', () => {
   const a = r.steps.afterFirst;
   assert.equal(Math.floor(a), 3280);
   const m = (a - 3280) * 60;
@@ -17,25 +18,25 @@ test('पृ.28 — ३३२८।०।० − ४७।३२।३४ = ३�
   assert.ok(Math.abs((m - 27) * 60 - 26) < 0.01, String((m - 27) * 60));
 });
 
-test('पृ.28 — ३३२८ ÷ १५० = २२ कला ११ विकला', () => {
+test('पुराना regression — ३३२८ ÷ १५० = २२ कला ११ विकला', () => {
   assert.deepEqual(r.steps.q2, { kala: 22, vikala: 11 });
 });
 
-test('पृ.29 — अंतिम फल ३२८० अंश ५ कला १५ विकला', () => {
+test('पुराना regression — अंतिम फल ३२८० अंश ५ कला १५ विकला', () => {
   assert.equal(Math.floor(r.totalDeg), 3280);
   const m = (r.totalDeg - 3280) * 60;
   assert.equal(Math.floor(m), 5);
   assert.ok(Math.abs((m - 5) * 60 - 15) < 0.01, String((m - 5) * 60));
 });
 
-test('पृ.29 — ३२८० अंश = १०९ राशि, १०९ में १२ का भाग → ९ भगण, १ राशि', () => {
+test('पुराना regression — ३२८० अंश = १०९ राशि, १०९ में १२ का भाग → ९ भगण, १ राशि', () => {
   assert.equal(r.rashis, 109);
   assert.equal(r.bhagana, 9);
   assert.equal(r.rashi, 1);
   assert.equal(r.dms.amsha, 10);   // १० अंश
 });
 
-test('पृ.29 — दूसरी विधि: ३३२८ × ५९।८ = ३२७९ अंश ५५ कला ४४ विकला', () => {
+test('पुराना regression — दूसरी विधि: ३३२८ × ५९।८ = ३२७९ अंश ५५ कला ४४ विकला', () => {
   const g = madhyamaFromGati(3328, SURYA_GATI_DEG);
   assert.equal(Math.floor(g.totalDeg), 3279);
   const m = (g.totalDeg - 3279) * 60;
@@ -43,7 +44,7 @@ test('पृ.29 — दूसरी विधि: ३३२८ × ५९।८ =
   assert.ok(Math.abs((m - 55) * 60 - 44) < 0.01, String((m - 55) * 60));
 });
 
-test('दोनों विधियाँ एक-दूसरे के निकट हैं (पुस्तक का कथन)', () => {
+test('दोनों पुराने regression मार्ग एक-दूसरे के निकट हैं (ग्रंथ-सत्यापन नहीं)', () => {
   assert.ok(Math.abs(r.totalDeg - madhyamaFromGati(3328, SURYA_GATI_DEG).totalDeg) < 0.25);
 });
 

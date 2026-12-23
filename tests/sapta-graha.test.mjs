@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { saptaGraha, DAILY_GATI_DEG, SAPTA_GRAHA_NAMES } from '../src/sapta-graha.mjs';
+import { saptaGraha, sphutaGatiNumerical, DAILY_GATI_DEG, SAPTA_GRAHA_NAMES } from '../src/sapta-graha.mjs';
 import { UJJAIN_LON_DEG } from '../src/core/ishta.mjs';
 
 test('नौ पिंड (सात + राहु-केतु) निकलते हैं, ०–३६० में, नाम सही', () => {
@@ -77,4 +77,32 @@ test('परास-सुरक्षा — ghati/pal/अक्षांश स
 test('सुरक्षा — अमान्य इनपुट व source', () => {
   assert.throws(() => saptaGraha({ ahargana: NaN, chakra: 46 }), /अमान्य/);
   assert.throws(() => saptaGraha({ ahargana: 303, chakra: 46, source: 'mix' }), /अज्ञात source/);
+});
+
+// चक्र बदलने पर तारीख़-पथ वैध अहर्गण 0 देता है; सभी ग्रह निकलने चाहिए।
+test('नया चक्र, अहर्गण 0 — ऋणात्मक दिन के बिना नौ ग्रहों की गणना', () => {
+  const r = saptaGraha({ ahargana: 0, chakra: 46, ghati: 12 });
+  assert.equal(Object.keys(r.graha).length, 9);
+  for (const [p, g] of Object.entries(r.graha)) {
+    assert.ok(Number.isFinite(g.gatiDeg), p);
+    assert.ok(Number.isFinite(g.deg) && g.deg >= 0 && g.deg < 360, p);
+  }
+  assert.ok(Math.abs(((r.graha.ketu.deg - r.graha.rahu.deg + 360) % 360) - 180) < 1e-9);
+});
+
+test('अहर्गण 0 और 0.25 पर सीमा-सुरक्षित गति; ऋणात्मक मान अस्वीकार', () => {
+  for (const p of ['chandra','mangala','budha','guru','shukra','shani','rahu','ketu']) {
+    assert.ok(Number.isFinite(sphutaGatiNumerical(p, { ahargana: 0, chakra: 46 })), p);
+    assert.ok(Number.isFinite(sphutaGatiNumerical(p, { ahargana: 0.25, chakra: 46 })), p);
+  }
+  assert.throws(() => sphutaGatiNumerical('chandra', { ahargana: -1, chakra: 46 }), /ahargana/);
+});
+
+test('सामान्य अहर्गण 303 पर पूर्ववत् केन्द्रित एक-दिवसीय स्पष्ट गति', () => {
+  const a = saptaGraha({ ahargana: 302.5, chakra: 46 });
+  const b = saptaGraha({ ahargana: 303.5, chakra: 46 });
+  for (const p of ['chandra','mangala','budha','guru','shukra','shani','rahu','ketu']) {
+    const delta = ((b.graha[p].udayaDeg - a.graha[p].udayaDeg + 540) % 360) - 180;
+    assert.ok(Math.abs(sphutaGatiNumerical(p, { ahargana: 303, chakra: 46 }) - delta) < 1e-9, p);
+  }
 });

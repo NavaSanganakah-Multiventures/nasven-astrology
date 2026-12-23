@@ -31,7 +31,7 @@ export const CONSTANT_SOURCES = {
   'surya-apogee':    { book: 'पृ.38 का मन्दोच्च-क्रम', modern: 'फ़िट: ५५.९६° + ०.००००८८°/दिन' },
   'chandra-apogee':  { book: 'चन्द्रोच्च की अपनी गति (पृ.28)', modern: 'फ़िट: १५८.५०° + ०.१११°/दिन' },
   'chakra':          { book: 'ceil/floor((शक−१४४२)÷११) — पृ.5', modern: 'अहर्गण ÷ ४०१७.८५' },
-  'ayanamsha':       { book: null, modern: '२३.८५३१ + ०.०१३९६९/वर्ष' },
+  'ayanamsha':       { book: '1925 खेमराज मुद्रित पृ.22–23, श्लोक 21: (शक−444)/60 अंश', modern: '२३.८५३१ + ०.०१३९६९/वर्ष' },
   'epoch-longitudes':{ book: null, modern: 'आकाश से फ़िट किए गए' },
 };
 

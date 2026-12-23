@@ -10,30 +10,23 @@
 //       अब effective घटी = घटी − उदय-अन्तर से लगता है; क्रान्ति निरयण सूर्य से सधती है, approx —
 //       सायन-रूपांतरण (अयनांश) PLANNED है, इसलिए चर में ~0.3 घटी तक की त्रुटि संभव है)
 import { degreesToDms, rashiOf } from './core/units.mjs';
-import { normalizeDegrees, assertFinite } from './core/validate.mjs';
+import { normalizeDegrees, assertFinite, assertNonNegative } from './core/validate.mjs';
 import { madhyamaSuryaBudhaShukra } from './madhyamadhikara/surya-budha-shukra.mjs';
 import { madhyamaChandra } from './madhyamadhikara/chandra.mjs';
 import { madhyamaChandraUchcha, madhyamaRahu } from './madhyamadhikara/chandrochcha-rahu.mjs';
 import { madhyamaFromParts } from './madhyamadhikara/dhruva.mjs';
 import { taraMandaSphuta } from './madhyamadhikara/tara-manda.mjs';
-import { taraChain } from './madhyamadhikara/tara-chain.mjs';
 import { sphutaRavi, sphutaChandra, gatiPhala } from './sphutadhikara/manda.mjs';
 import { deshantaraKala, UJJAIN_LON_DEG } from './core/ishta.mjs';
 import { suryaKranti, udayaAntaraGhati, UJJAIN_LAT_DEG } from './core/akshansha.mjs';
 import { assertSource } from './core/source.mjs';
 
-// पुस्तक (पृ.18) की दैनिक मध्यम गतियाँ — कला/विकला में
-export const DAILY_GATI_DEG = {
-  surya: 59 / 60 + 8 / 3600,
-  chandra: 13 + 10 / 60 + 34 / 3600,
-  mangala: 31 / 60 + 26 / 3600,
-  budha: 186 / 60 + 24 / 3600,   // बुधकेन्द्र
-  guru: 5 / 60,
-  shukra: 37 / 60,               // शुक्रकेन्द्र
-  shani: 2 / 60,
-  rahu: -(1 / 19 + 1 / (45 * 60)),   // राहु **वक्री** — ऋण गति (पृ.18: ३ कला ११ विकला/दिन)
-  ketu: -(1 / 19 + 1 / (45 * 60)),   // केतु राहु के साथ ही चलता है (सदा १८०° दूर)
-};
+// छपी हुई भुक्ति और संख्यात्मक स्पष्ट गति अलग हैं। पुराने export की कुंजियाँ सुरक्षित।
+import { DAILY_GATI_DEG as BOOK_DAILY_GATI_DEG } from './madhyamadhikara/daily-gati.mjs';
+export const DAILY_GATI_DEG = Object.freeze({
+  ...BOOK_DAILY_GATI_DEG,
+  ketu: BOOK_DAILY_GATI_DEG.rahu, // केतु = राहु + 180°; अलग मुद्रित गति नहीं
+});
 
 const NAMES = { surya: 'सूर्य', chandra: 'चन्द्र', mangala: 'मंगल', budha: 'बुध', guru: 'गुरु',
                 shukra: 'शुक्र', shani: 'शनि', rahu: 'राहु', ketu: 'केतु' };
@@ -59,17 +52,21 @@ function sphutaAt(planet, ahargana, chakra, src) {
     return planet === 'rahu' ? r : (r + 180) % 360;
   }
   const r = taraMandaSphuta(planet, { ahargana, chakra, source: src });
-  return taraChain(planet, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src }).sphuta;
+  return r.sphutaDeg;
 }
 
-/** स्पष्ट गति (डिग्री/दिन) — N+०.५ और N−०.५ का अंतर */
+/** स्पष्ट गति (डिग्री/दिन) — सामान्यतः N+०.५ और N−०.५ का अंतर।
+ * चक्र के आरम्भ में ऋणात्मक अहर्गण सम्भव नहीं; वहीं [0, 1] का एक-दिवसीय अन्तर लें।
+ * यह मूल ग्रंथ का नया गति-सूत्र नहीं, मौजूदा संख्यात्मक पद्धति की सीमा-जाँच है।
+ */
 export function sphutaGatiNumerical(planet, { ahargana, chakra, source } = {}) {
   const src = assertSource(source);
   if (!Object.prototype.hasOwnProperty.call(NAMES, planet)) throw new Error(`अज्ञात ग्रह: ${planet} (मान्य: ${Object.keys(NAMES).join(', ')})`);
-  assertFinite('ahargana', ahargana);
+  assertNonNegative('ahargana', ahargana);
   assertFinite('chakra', chakra);
-  const a = sphutaAt(planet, ahargana - 0.5, chakra, src);
-  const b = sphutaAt(planet, ahargana + 0.5, chakra, src);
+  const start = Math.max(0, ahargana - 0.5);
+  const a = sphutaAt(planet, start, chakra, src);
+  const b = sphutaAt(planet, start + 1, chakra, src);
   let d = b - a;
   if (d > 180) d -= 360;
   if (d < -180) d += 360;
@@ -116,8 +113,7 @@ export function saptaGraha({ ahargana, chakra, ghati = 0, pal = 0, latDeg = UJJA
                   rahu: rahuMean, ketu: normalizeDegrees(rahuMean + 180) };
   for (const p of ['mangala', 'budha', 'guru', 'shukra', 'shani']) {
     const r = taraMandaSphuta(p, { ahargana, chakra, source: src });
-    const t = taraChain(p, { madhyamaGraha: r.madhyamaDeg, madhyamaRavi: suMean.reducedDeg, source: src });
-    udaya[p] = t.sphuta;
+    udaya[p] = r.sphutaDeg;
   }
 
   // --- अक्षांश-सुधार: उदय-अंतर (घटी) ---
