@@ -1,4 +1,5 @@
-// सूर्यग्रहण — अधिकार 6 (ग्रहलाघव, 1925 खेमराज स्कैन)।
+// सूर्यग्रहण — अधिकार 6 (legacy transcription; इसके पृष्ठ-संदर्भ अनुमोदित 232-पृष्ठ प्रति के नहीं हैं)।
+// अनुमोदित खेमराज 1925 प्रति के पृ.97–105 हेतु src/suryagrahana/parva-khemraj.mjs देखें।
 // इस अध्याय में PDF पन्ना = मुद्रित पन्ना + १२; अध्याय मुद्रित पृ.194 (= PDF 206) से।
 //
 // श्लोक १–२ (पृ.194 = PDF 206):
@@ -226,7 +227,7 @@ export function lambana({ nataAmsa, vishlesha, paksa }) {
   const product = shakra * d;        // शक्र × दशमांश
   const dwidwayamsha = Math.abs(nataAmsa) / 22;
   const varga = dwidwayamsha * dwidwayamsha;
-  const hara = 12 + varga + (varga - 2) / 2;
+  const hara = 12 + varga + Math.max(0, varga - 2) / 2; // अनुमोदित खेमराज पृ.97: वर्ग > 2 पर ही अतिरिक्त आधा
   if (!(hara > 0)) throw new Error('हार धनात्मक होना चाहिए');
 
   const magnitude = product / hara;
