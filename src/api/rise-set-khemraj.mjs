@@ -19,6 +19,7 @@ export function solarRiseSetKhemraj({localNoonPala,dayLengthPala}={}){
  if(localNoonPala>=DAY||dayLengthPala<=0||dayLengthPala>=DAY)throw new Error('ordinary civil day and day length 0 < pala < 3600 required');
  const dayHalfPala=dayLengthPala/2;
  const sunrisePala=localNoonPala-dayHalfPala,sunsetPala=localNoonPala+dayHalfPala;
+ if(sunrisePala<0||sunsetPala>=DAY)throw new Error('solar endpoints must both lie in the supplied civil day');
  return {dayHalfPala,dayLengthPala,nightLengthPala:DAY-dayLengthPala,sunrisePala,sunsetPala,sunrise:clock(sunrisePala),sunset:clock(sunsetPala)};
 }
 
@@ -35,20 +36,22 @@ export function nightlyGrahaIntervalKhemraj({shaka,measuredPalabha,sunNirayanaDe
  const start=normalizeDegrees(sunNirayanaDeg+ayanamsha+180);
  const end=normalizeDegrees(drikkarmaGrahaNirayanaDeg+ayanamsha+(event==='set'?180:0));
  const startSign=Math.floor(start/30),endSign=Math.floor(end/30);
- const bhogyaPala=(30-start%30)*udaya[startSign]/30;
- const bhuktaPala=(end%30)*udaya[endSign]/30;
+ let bhogyaPala=null,bhuktaPala=null;
  const intermediateUdayaPala=[];
- let rawPala,method;
+ let rawPala,method,sameSignDifferencePala=null,dayComplementPala=null;
  if(startSign===endSign){
    method='same-sign';
-   const difference=(end-start)*udaya[startSign]/30;
-   rawPala=difference<0?DAY+difference:difference;
+   sameSignDifferencePala=(end-start)*udaya[startSign]/30;
+   dayComplementPala=sameSignDifferencePala<0?DAY:0;
+   rawPala=dayComplementPala+sameSignDifferencePala;
  }else{
    method='bhogya-intermediate-bhukta';
+   bhogyaPala=(30-start%30)*udaya[startSign]/30;
+   bhuktaPala=(end%30)*udaya[endSign]/30;
    for(let i=(startSign+1)%12;i!==endSign;i=(i+1)%12) intermediateUdayaPala.push(udaya[i]);
    rawPala=bhogyaPala+bhuktaPala+intermediateUdayaPala.reduce((a,b)=>a+b,0);
  }
- return {event,method,ayanamsha,udaya,startSayanaDeg:start,endSayanaDeg:end,bhogyaPala,bhuktaPala,intermediateUdayaPala,rawPala,basePala:Math.round(rawPala)};
+ return {event,method,ayanamsha,udaya,startSayanaDeg:start,endSayanaDeg:end,bhogyaPala,bhuktaPala,intermediateUdayaPala,sameSignDifferencePala,dayComplementPala,rawPala,basePala:Math.round(rawPala)};
 }
 
 /** pp158–159, shloka24: +9 pala for Moon rise, -9 for set, then 2 pala/ghati.

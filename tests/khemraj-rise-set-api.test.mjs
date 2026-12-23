@@ -30,7 +30,12 @@ test('source interval wrap, equal endpoints, same-sign before/after',()=>{
   assert.ok(r.basePala>=0&&r.basePala<=3600);
  }
  assert.equal(nightlyGrahaIntervalKhemraj({...args,drikkarmaGrahaNirayanaDeg:359}).basePala,0);
- assert.ok(nightlyGrahaIntervalKhemraj({...args,drikkarmaGrahaNirayanaDeg:358.8}).rawPala>3500);
+ const wrap=nightlyGrahaIntervalKhemraj({...args,drikkarmaGrahaNirayanaDeg:358.8});
+ assert.ok(wrap.rawPala>3500);assert.equal(wrap.method,'same-sign');
+ assert.equal(wrap.bhogyaPala,null);assert.equal(wrap.bhuktaPala,null);
+ assert.equal(wrap.rawPala,wrap.dayComplementPala+wrap.sameSignDifferencePala);
+ const forward=nightlyGrahaIntervalKhemraj({...args,drikkarmaGrahaNirayanaDeg:359.2});
+ assert.equal(forward.rawPala,forward.sameSignDifferencePala);
 });
 test('combined rise/set candidates retain source scope and handle midnight rollover',()=>{
  const r=riseSetKhemraj({...base,localNoonPala:1800,dayLengthPala:1986,sunsetSunNirayanaDeg:d(1,6,14,33),eastCorrectedMoonNirayanaDeg:d(4,3,0,4),westCorrectedMoonNirayanaDeg:d(4,3,0,4)});
@@ -41,6 +46,8 @@ test('combined rise/set candidates retain source scope and handle midnight rollo
 test('reject unavailable input instead of default sunrise/location or invalid horizon',()=>{
  assert.throws(()=>solarRiseSetKhemraj({dayLengthPala:1800}),/परिमित/);
  assert.throws(()=>solarRiseSetKhemraj({localNoonPala:1800,dayLengthPala:3600}),/ordinary/);
+ assert.throws(()=>solarRiseSetKhemraj({localNoonPala:100,dayLengthPala:1800}),/civil day/);
+ assert.throws(()=>solarRiseSetKhemraj({localNoonPala:2700,dayLengthPala:1800}),/civil day/);
  assert.throws(()=>nightlyGrahaIntervalKhemraj({...base,sunNirayanaDeg:0,event:'rise'}),/परिमित/);
  assert.throws(()=>nightlyGrahaIntervalKhemraj({...base,sunNirayanaDeg:0,drikkarmaGrahaNirayanaDeg:0,event:'unknown'}),/event/);
 });
