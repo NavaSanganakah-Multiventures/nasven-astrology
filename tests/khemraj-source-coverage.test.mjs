@@ -28,3 +28,18 @@ test('chapter evidence map points to real local evidence and legacy TODOs',()=>{
     assert.ok(line.split('|').length>=7,`Missing scope/limits: ${line}`);
   }
 });
+
+test('historical Markdown inventory counts stay consistent with its labelled snapshot',()=>{
+  const inventory=readFileSync(join(root,'docs/01-functions.md'),'utf8');
+  const rows=inventory.split('\n').filter(line=>/^\| \d+-\d+ \|/.test(line));
+  const counts={IMPLEMENTED:0,PARTIAL:0,PLANNED:0};
+  for(const row of rows){
+    const status=row.split('|').at(-2).trim().split(' ')[0];
+    assert.ok(Object.hasOwn(counts,status),`Unexpected inventory status: ${status}`);
+    counts[status]++;
+  }
+  for(const [status,count] of Object.entries(counts)){
+    assert.ok(inventory.includes(`${status} **${count}**`),`Wrong historical ${status} count`);
+  }
+  assert.ok(inventory.includes(`(कुल ${rows.length})`));
+});

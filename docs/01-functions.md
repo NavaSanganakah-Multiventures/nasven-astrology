@@ -5,7 +5,7 @@
 `evidence`: **page-read** = नियम उस पन्ने पर पढ़ा; **chapter-scope** = अधिकार का नाम/सीमा पढ़ी, नियम नहीं।
 स्थिति: **IMPLEMENTED** = कोड + पुस्तक के उदाहरण/नियम से टेस्ट पास; **PARTIAL** = कोड है पर कुछ बाकी; **PLANNED** = कोड नहीं।
 
-ऐतिहासिक snapshot: IMPLEMENTED **43**, PARTIAL **11**, PLANNED **38** (कुल 92)
+ऐतिहासिक snapshot: IMPLEMENTED **44**, PARTIAL **10**, PLANNED **38** (कुल 92)
 
 ## 1. मध्यमाधिकार
 
