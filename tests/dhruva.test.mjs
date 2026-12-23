@@ -1,28 +1,27 @@
-// ध्रुव × चक्र व अहर्गणोत्पन्न राहु — 1925 खेमराज, मुद्रित पृ.28 का राहु-उदाहरण
+// 1925 खेमराज: ध्रुव पृ.8, क्षेपक पृ.9, राहु पृ.13; पुराने मिश्रित संस्करण के अंकों का वर्गीकरण अलग।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dhruvaTimesChakra, aharganajaRahu, dhruva, madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
-import { dmsToDegrees } from '../src/core/units.mjs';
+import { madhyamaChandraUchcha } from '../src/madhyamadhikara/chandrochcha-rahu.mjs';
 
-test('पृ.28 — राहु का ध्रुव ७।२।५० (श्लोक-सारणी) और क्षेपक ०।२७।३८ (खेमराज सारणी) अलग हैं', () => {
+test('पृ.8–9 — राहु का ध्रुव ७।२।५० (श्लोक-सारणी) और क्षेपक ०।२७।३८ (खेमराज सारणी) अलग हैं', () => {
   const d = dhruva('rahu');
   assert.deepEqual([d.rashi, d.amsha, d.kala, d.vikala], [7, 2, 50, 0]);
 });
 
-test('पृ.28 — राहु ध्रुव × चक्र ८ = ५६ राशि २२ अंश ४० कला → ३६० में घुमाकर ८।२२।४०', () => {
+test('पृ.13 — राहु ध्रुव × चक्र ८ = ५६ राशि २२ अंश ४० कला → ३६० में घुमाकर ८।२२।४०', () => {
   const r = dhruvaTimesChakra('rahu', 8);
   assert.ok(Math.abs(r.fullDeg - (56 * 30 + 22 + 40 / 60)) < 1e-9, String(r.fullDeg));
   assert.equal(r.rashi, 8);
-  assert.equal(r.dms.amsha, 22);   // पुस्तक ८।२३।४० छापती है — १ अंश की भूल (नीचे टिप्पणी)
+  assert.equal(r.dms.amsha, 22);
   assert.ok(Math.abs(r.dms.kala - 40) <= 1, String(r.dms.kala));
 });
 
-test('ज्ञात अंतर — पृ.28 का छपा ८।२३।४० गणित से १ अंश बढ़ा है', { todo: '७।२।५० × ८ = ५६।२२।४० → mod ३६० = ८।२२।४०; पुस्तक ८।२३।४० छापती है (उधार/छपाई की भूल)' }, () => {
-  const r = dhruvaTimesChakra('rahu', 8);
-  assert.equal(r.dms.amsha, 23);
+test('मूल पृ.13 (PDF29) में ध्रुव फल 8।22।40।0 ही छपा है, पुराना 8।23।40 मान प्रमाण नहीं', () => {
+  assert.deepEqual(dhruvaTimesChakra('rahu',8).dms,{rashi:8,amsha:22,kala:40,vikala:0});
 });
 
-test('पृ.28 — अहर्गणोत्पन्न राहु (अहर्गण १५२१): ८० अंश ३ कला + ३३ कला ४८ विकला → ३६० में से घटाकर ९।९।२३', () => {
+test('पृ.13 — अहर्गणोत्पन्न राहु (legacy continuous helper) (अहर्गण १५२१): ८० अंश ३ कला + ३३ कला ४८ विकला → ३६० में से घटाकर ९।९।२३', () => {
   // "एक स्थान में १९ का भाग दिया तो ८० अं० ३ क० ९ विकला … ४५ का भाग दिया तब ३३ कला ४८ विकला …
   //  दोनों लब्धियों को जोड़ा तब ८० अं. ३६ क. ५७ वि. … १२ राशियों में घटाया"
   const r = aharganajaRahu(1521);
@@ -32,15 +31,15 @@ test('पृ.28 — अहर्गणोत्पन्न राहु (अह
   assert.ok(Math.abs(r.dms.kala - 23) <= 1, String(r.dms.kala));
 });
 
-test('चन्द्र ध्रुव ०।३।४६।११ × चक्र ४१ = ५।४।३४ (अंश ३।४६।११ × ४१ = १५४.५६°)', () => {
+test('Legacy अंकगणित: चन्द्र ध्रुव ०।३।४६।११ × ४१ = ५।४।३३।३१', () => {
   const r = dhruvaTimesChakra('chandra', 41);
   assert.ok(Math.abs(r.reducedDeg - 154.5586) < 0.01, String(r.reducedDeg));
-  assert.equal(r.rashi, 5);
-  assert.equal(r.dms.amsha, 4);
+  assert.deepEqual(r.dms,{rashi:5,amsha:4,kala:33,vikala:31});
 });
 
-test('ज्ञात अंतर — चन्द्र के लिए छपा ५।१४।२३ गणित से नहीं मिलता', { todo: '३।४६।११ × ४१ = १५४।३३ (५।४।३३) आता है; MLBD पृ.30 का ५।१४।२३।३१ कहीं से नहीं बनता — 1925 संस्करण से मिलाना बाकी' }, () => {
-  assert.fail('TODO');
+test('मूल पृ.12 चन्द्र ध्रुव×8 = 1।0।9।28; 41-चक्र केवल अंकगणितीय regression', () => {
+  assert.deepEqual(dhruvaTimesChakra('chandra',8).dms,{rashi:1,amsha:0,kala:9,vikala:28});
+  assert.deepEqual(dhruvaTimesChakra('chandra',41).dms,{rashi:5,amsha:4,kala:33,vikala:31});
 });
 
 test('सुरक्षा — अमान्य चक्र पर त्रुटि', () => {
@@ -48,19 +47,11 @@ test('सुरक्षा — अमान्य चक्र पर त्र
   assert.throws(() => aharganajaRahu(NaN), /ahargana/);
 });
 
-test('पृ.28 — चन्द्रोच्च की पूरी कड़ी: ५।१९।२ − (ध्रुव×८) + क्षेपक ५।१७।३३ = १०।१४।४३ (पुस्तक)', () => {
-  // "अहर्गणोत्पन्न चन्द्रोच्च ५।१९।२।१।४३ में [ध्रुव×चक्र] घटाया तब ४।२७।२१।४३ … इसमें क्षेपकांक
-  //  ५।१७।३३।० जोड़े तब १०।१४।४३।५७ यह चन्द्रोच्च हुआ"
-  const r = madhyamaFromParts({ aharganaBornDeg: dmsToDegrees(5, 19, 2, 1), planet: 'chandraUchcha', chakra: 8 });
-  assert.equal(r.rashi, 10);
-  assert.equal(r.dms.amsha, 14);
-  // पुस्तक ४३ कला ५७ विकला छापती है; हमारा ३५ कला — अंतर ~९ विकला, क्योंकि पुस्तक हर भाग को
-  // काटकर (truncate) आगे बढ़ती है। सहनशीलता १५ विकला, और कारण यहीं लिखा है।
-  const kalaVikala = r.dms.kala + r.dms.vikala / 60;
-  // पुस्तक ४३ कला ५७ विकला छापती है; हमारा ३५ कला १ विकला — अंतर ~९ कला (०.१५°)।
-  // कारण: पुस्तक हर भाग को काटकर (truncate) आगे बढ़ती है, और उसका ध्रुव×चक्र २१।४० है जबकि
-  // ९।२।४५ × ८ = २२।०। सहनशीलता १० कला, और कारण यहीं लिखा है।
-  assert.ok(Math.abs(kalaVikala - (43 + 57 / 60)) < 10, String(kalaVikala));
+test('मूल पृ.12–13 चन्द्रोच्च, मुद्रित अन्तिम 43।54 के उलटे अंक से वास्तविक गणित अलग', () => {
+  const born=madhyamaChandraUchcha(1521);
+  assert.deepEqual(born.dms,{rashi:5,amsha:19,kala:21,vikala:43});
+  const r=madhyamaFromParts({aharganaBornDeg:born.totalDeg%360,planet:'chandraUchcha',chakra:8});
+  assert.deepEqual(r.dms,{rashi:10,amsha:14,kala:54,vikala:43});
 });
 
 test('पूरी कड़ी में ध्रुव और क्षेपक दोनों लगते हैं (एक भी छोड़ने पर फल बदल जाता है)', () => {
@@ -70,8 +61,8 @@ test('पूरी कड़ी में ध्रुव और क्षेप
   assert.ok(Math.abs(full.reducedDeg - noKshepaka.reducedDeg) > 160, 'क्षेपक छोड़ने पर फल बदलना चाहिए');
 });
 
-// --- 1925 खेमराज, मुद्रित पृ.23 का ध्रुव-कोष्ठक (नौ ग्रह) ---
-test('पृ.23 (1925 खेमराज) — ध्रुव-सारणी के नौ मान जैसे छपे हैं', () => {
+// --- 1925 खेमराज, मुद्रित पृ.8 (PDF24) का ध्रुव-कोष्ठक (नौ ग्रह) ---
+test('पृ.8 (PDF24, 1925 खेमराज) — ध्रुव-सारणी के नौ मान जैसे छपे हैं', () => {
   const printed = {
     surya: [0, 1, 49, 11], chandra: [0, 3, 46, 11], chandraUchcha: [9, 2, 45, 0],
     rahu: [7, 2, 50, 0], mangala: [1, 25, 32, 0], budhaKendra: [4, 3, 27, 0],
