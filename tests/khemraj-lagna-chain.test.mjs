@@ -6,6 +6,8 @@ const base={shaka:1534,measuredPalabha:5.75};
 const close=(a,b,eps=1e-8)=>assert.ok(Math.abs(a-b)<eps,`${a} versus ${b}`);
 test('p55–58: Kashi source inputs, 630 pala; printed longitude discrepancy recorded',()=>{
  const r=lagnaSadhanaKhemraj({...base,sunNirayana:d(1,5,52,40),ishtaPala:630});
+ assert.deepEqual(r.charaKhandas,[57,46,19]);
+ assert.deepEqual(r.rawCharaKhandas,[57.5,46,19+10/60]);
  assert.deepEqual(r.udaya,[221,253,304,342,345,335,335,345,342,304,253,221]);
  assert.equal(r.udaya.reduce((a,b)=>a+b,0),3600);
  close(r.ayanamsha,d(0,18,10));close(r.sunSayana,d(1,24,2,40));
@@ -23,7 +25,7 @@ test('p59 inverse printed lagna with actual p57 Sun yields approximately 630 pal
  close(r.ishtaPala,630,0.25);
 });
 test('round trip: local sunrise, same-sign, boundary, multiple signs, wrap and near full day',()=>{
- for(const sunNirayana of [0,28,290,358]) for(const ishtaPala of [0,1,40,300,630,1799,3599]){
+ for(const sunNirayana of [0,28,290,358]) for(const ishtaPala of [0,1,40,40.5,300,630,1799,3599]){
   const args={...base,sunNirayana};
   const r=lagnaSadhanaKhemraj({...args,ishtaPala});
   const back=ishtaFromLagnaKhemraj({...args,lagnaNirayana:r.lagnaNirayana});

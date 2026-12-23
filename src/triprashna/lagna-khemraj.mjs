@@ -12,15 +12,17 @@ function inputs({sunNirayana,shaka,measuredPalabha}={}) {
   assertFinite('तात्कालिक स्पष्ट निरयण रवि',sunNirayana);
   assertNonNegative('मापी हुई पलभा',measuredPalabha);
   const ayanamsha=ayanamshaFromShaka(shaka).degrees;
-  const khanda=charaKhanda(measuredPalabha).map(k=>k.angula+k.vikala/60);
-  const udaya=udayaFromCharaKhandas(khanda);
+  const rawKhandas=charaKhanda(measuredPalabha).map(k=>k.angula+k.vikala/60);
+  const charaKhandas=rawKhandas.map(Math.floor);
+  const udaya=udayaFromCharaKhandas(charaKhandas);
   const sunSayana=normalizeDegrees(sunNirayana+ayanamsha);
   const bhogyaPala=sunBhogyaKala({sunNirayana,ayanamsha,udaya});
-  return {ayanamsha,charaKhandas:khanda,udaya,sunSayana,bhogyaPala};
+  return {ayanamsha,rawCharaKhandas:rawKhandas,charaKhandas,udaya,sunSayana,bhogyaPala};
 }
 
 /** पृ.56–59, श्लोक 2–4: स्थानीय इष्टकाल (कुल पल) से सायन व निरयण लग्न।
  * उत्तरी अक्षांश/विषुवत्-रेखा की ग्रंथ-प्रमाणित स्थानीय उदय परिपाटी।
+ * इष्टकाल में अंशात्मक पल भी मान्य (विपल/प्रतिविपल और उलटी गणना के लिये)।
  * भोग्यकाल और अंतिम फल में दशमलव गणित रखते हैं; केवल चरखण्ड के पूर्ण पल।
  */
 export function lagnaSadhanaKhemraj({sunNirayana,shaka,measuredPalabha,ishtaPala}={}) {
