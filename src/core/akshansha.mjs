@@ -9,7 +9,7 @@
 //   १° चर = १/६ घटी (३६०° = ६० घटी)
 //
 // लंका अक्षांश ० → चर ० → उदय ठीक ६ घटी पर। उज्जैन २३.१८° उ → चर ~१–२ घटी।
-import { assertNonNegative, assertFinite } from './validate.mjs';
+import { assertNonNegative, assertFinite, normalizeDegrees } from './validate.mjs';
 
 export const LANKA_LAT_DEG = 0;             // लंका — भूमध्यरेखा पर
 export const UJJAIN_LAT_DEG = 23.176;       // उज्जैन का अक्षांश
@@ -62,8 +62,8 @@ export function udayaAntaraGhati(latDeg, krantiDeg) {
 //   जाँच: १२ × tan(२९.६१७°) = ६.८२ अंगुल — पन्ने का ६.४७ से भिन्न, इसलिए वहाँ कोई और संस्कार है;
 //   नीचे केवल **मूल परिभाषा** लगाई गई है और अंतर टेस्ट में दर्ज है।
 //
-// चरखंड (पृ.44): पलभा से तीन चरखंड बनते हैं — पलभा × १०, × ८, × ३, तीनों ÷ १०,
-//   फिर ÷ ६० करके अंगुल-विकला। ये उत्तरायण/विषुव/दक्षिणायन के तीन मान हैं।
+// 1925 खेमराज, मुद्रित पृ.21, श्लोक 19: पलभा × 10, × 8, × 10/3.
+// ये तीन चरखंड हैं, अगले श्लोक में सायन कर भुज के राशि-खंड पर लगते हैं।
 export const ANGULA_PER_PALABHA = 12;        // शंकु १२ अंगुल
 
 /** पलभा — विषुव पर शंकु-छाया (अंगुल में) = १२ × tan(अक्षांश) */
@@ -74,14 +74,40 @@ export function palabhaAngula(latDeg) {
 }
 
 /**
- * चरखंड — पलभा के तीन अनुपात (पृ.44: ×१०, ×८, ×३, तीनों ÷१०, फिर ÷६० अंगुल-विकला में)।
- * @param {number} palभाAngula पलभा (अंगुल में)
+ * चरखंड — मुद्रित पृ.21 (PDF 37)। पलभा अंगुल में।
+ * वापसी की पुरानी संरचना रखी है: angula और vikala में खंड का मान।
  */
 export function charaKhanda(palabhaAngula) {
   if (typeof palabhaAngula !== 'number' || !Number.isFinite(palabhaAngula)) {
     throw new Error(`अमान्य पलभा: ${palabhaAngula}`);
   }
-  const khandas = [10, 8, 3].map((mult) => (palabhaAngula * mult) / 10);
-  const toAngulaVikala = (v) => ({ angula: Math.floor(v), vikala: (v - Math.floor(v)) * 60 });
+  const khandas = [10, 8, 10 / 3].map(mult => palabhaAngula * mult);
+  const toAngulaVikala = v => ({ angula: Math.floor(v), vikala: (v - Math.floor(v)) * 60 });
   return khandas.map(toAngulaVikala);
+}
+
+/**
+ * पृ.22–23, श्लोक 20: सायन रवि का भुज लेकर उसके राशि-खंड में
+ * पूर्व चरखंडों का योग + वर्तमान खंड × शेष अंश / 30।
+ * मुद्रित उदाहरण में पूर्वखंड और फल के पूर्णांक लिये गये हैं; इसलिए दोनों
+ * मान अलग उपलब्ध हैं। उत्तरगोल में उदय-संस्कार ऋण, दक्षिणगोल में धन।
+ * पलभा स्वयं मापी हुई अंगुल में दें; आधुनिक अक्षांश अनुमान अनिवार्य नहीं।
+ */
+export function charaFromSayana(sunSayanaDeg, measuredPalabha) {
+  assertFinite('sunSayanaDeg', sunSayanaDeg);
+  assertNonNegative('पलभा', measuredPalabha);
+  const sun = normalizeDegrees(sunSayanaDeg);
+  const bhuja = sun <= 90 ? sun : sun <= 180 ? 180 - sun : sun <= 270 ? sun - 180 : 360 - sun;
+  const segment = Math.min(2, Math.floor(bhuja / 30));
+  const parts = charaKhanda(measuredPalabha).map(k => k.angula + k.vikala / 60);
+  const previous = parts.slice(0, segment);
+  const partial = parts[segment] * (bhuja - segment * 30) / 30;
+  const magnitudePala = previous.reduce((a, b) => a + b, 0) + partial;
+  // मुद्रित उदाहरण का पूर्ण पल/विकला ग्रहण करने का क्रम।
+  const sourcePala = previous.reduce((a, b) => a + Math.floor(b), 0) + Math.floor(partial * 60 + 1e-9) / 60;
+  const wholePala = Math.floor(sourcePala);
+  const sign = sun < 180 ? -1 : 1;
+  return { bhuja, segment, magnitudePala, sourcePala, wholePala, sign,
+    signedPala: wholePala === 0 ? 0 : sign * wholePala,
+    suryaCorrectionDeg: wholePala === 0 ? 0 : sign * wholePala / 3600 };
 }
