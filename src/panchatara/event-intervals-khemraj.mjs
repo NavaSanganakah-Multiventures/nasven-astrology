@@ -10,7 +10,7 @@ const DAYS=Object.freeze({
   shani:Object.freeze([38,105,135,105]),
 });
 function cycle(planet){
-  if(!Object.hasOwn(DAYS,planet))throw new Error(`अज्ञात ग्रह: ${planet}`);
+  if(!Object.prototype.hasOwnProperty.call(DAYS,planet))throw new Error(`अज्ञात ग्रह: ${planet}`);
   return {order:planet==='budha'||planet==='shukra'?INNER_ORDER:OUTER_ORDER,days:DAYS[planet]};
 }
 /** ज्ञात घटना से अगले चक्र को छपे दिन-अन्तरों में लौटाएँ (पहली घटना के बाद)। */
