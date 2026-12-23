@@ -14,3 +14,20 @@ test('relative signed motion and equal speed',()=>{
  assert.equal(grahaYutiTimeKhemraj({firstVikala:0,secondVikala:3600,firstSpeedVikala:1200,secondSpeedVikala:-600}).signedIntervalPala,7200);
  assert.equal(grahaYutiTimeKhemraj({firstVikala:0,secondVikala:3600,firstSpeedVikala:600,secondSpeedVikala:600}).state,'undefined');
 });
+
+test('last-quarter Krishna uses remaining tithi, not absolute 30-tithi number',()=>{
+ const moon=shringonnatiMoonKhemraj({sunVikala:v(1,0),tithiPala:3600,paksha:'krishna'});
+ assert.deepEqual(moon,{observation:'sunrise',elongationVikala:v(0,12),moonVikala:v(0,18)});
+ assert.doesNotThrow(()=>shringonnatiMoonKhemraj({sunVikala:0,tithiPala:28800,paksha:'krishna'}));
+ for(const tithiPala of [0,28801,20*3600,NaN])assert.throws(()=>shringonnatiMoonKhemraj({sunVikala:0,tithiPala,paksha:'krishna'}),/tithiPala/);
+});
+test('conjunction now, coincident equal motion, and nonzero sub-pala sign',()=>{
+ const args={firstVikala:100,secondVikala:100,firstSpeedVikala:7200,secondSpeedVikala:0};
+ assert.deepEqual(grahaYutiTimeKhemraj(args),{signedIntervalPala:0,state:'now',firstAtYutiVikala:100,secondAtYutiVikala:100});
+ assert.equal(grahaYutiTimeKhemraj({...args,secondSpeedVikala:7200}).state,'coincident');
+ const future=grahaYutiTimeKhemraj({...args,secondVikala:101});
+ const past=grahaYutiTimeKhemraj({...args,secondVikala:99});
+ assert.equal(future.signedIntervalPala,0);assert.equal(future.state,'future');
+ assert.equal(past.signedIntervalPala,0);assert.equal(past.state,'past');
+ assert.throws(()=>grahaYutiTimeKhemraj({...args,firstSpeedVikala:NaN}),/firstSpeedVikala/);
+});
