@@ -11,21 +11,21 @@ test('पृ.39 — शीघ्र-केन्द्र ३ रा. ४ अं
   assert.ok(Math.abs(r.kendra1 - D(3, 4, 18, 29)) < 0.001, String(r.kendra1));
 });
 
-test('पृ.40 — आधे शीघ्र सहित ९ रा. १३ अं. १५ क. २० वि. = ३१६.७४४°', () => {
+test('पृ.40 — आधे शीघ्र सहित 10|16|44|40', () => {
   const r = taraChain('mangala', BOOK);
-  // हमारा पहला शीघ्र पुस्तक के छपे १६।५९।२७ से ~१०' कम है (छपाई/पढ़ने का अंतर, docs/08)
-  assert.ok(Math.abs(r.withHalf - D(10, 16, 44, 40)) < 0.25, String(r.withHalf));
+  // निरन्तर दशमलव अन्तर्वेशन, मुद्रित पूर्ण-विकला क्रम से एक विकला के भीतर।
+  assert.ok(Math.abs(r.withHalf - D(10, 16, 44, 40)) * 3600 < 2, String(r.withHalf));
 });
 
-test('पृ.40 — मन्दफल ३ अं. १३ क. ३२ वि. = ३.२२६° (धन)', { todo: 'पृ.40 का ३१६.७४४ पुरानी दिशा (मन्दोच्च − ग्रह) से १६३.२५६ देता था; पृ.38/53 की दिशा (ग्रह − मन्दोच्च) से १९६.७४४। दोनों पन्नों में टकराव — Director से पूछना है' }, () => {
+test('पृ.40 — मन्दफल ३ अं. १३ क. ३२ वि. = ३.२२६° (धन)', () => {
   const r = taraChain('mangala', BOOK);
-  assert.ok(Math.abs(r.mandaPhala - D(0, 3, 13, 32)) < 0.005, String(r.mandaPhala));
+  assert.ok(Math.abs(r.mandaPhala - D(0, 3, 13, 32)) * 3600 < 2, String(r.mandaPhala));
   assert.ok(r.mandaPhala > 0);
 });
 
-test('पृ.40 — मन्द-संस्कृत १० रा. ३ अं. ८ क. ४५ वि. = ३०३.१४६°', { todo: 'ऊपर वाली दिशा-टकराव पर निर्भर' }, () => {
+test('पृ.40 — मन्द-संस्कृत १० रा. ३ अं. ८ क. ४५ वि. = ३०३.१४६°', () => {
   const r = taraChain('mangala', BOOK);
-  assert.ok(Math.abs(r.mandaSanskrta - D(10, 3, 8, 45)) < 0.01, String(r.mandaSanskrta));
+  assert.ok(Math.abs(r.mandaSanskrta - D(10, 3, 8, 45)) * 3600 < 2, String(r.mandaSanskrta));
 });
 
 test('पाँचों ग्रह कड़ी चला सकते हैं और स्पष्ट ०–३६० में आता है', () => {
