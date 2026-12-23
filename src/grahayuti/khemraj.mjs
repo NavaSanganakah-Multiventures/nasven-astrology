@@ -3,7 +3,7 @@ import {assertInteger} from '../core/validate.mjs';
 const C=1296000,mod=n=>((n%C)+C)%C,sw=n=>Math.sign(n)*Math.floor(Math.abs(n))||0;
 const BIMBA=Object.freeze({mangala:[5,21],budha:[6,12],guru:[7,16],shukra:[9,24],shani:[5,3]});
 export function grahaYutiBimbaKhemraj({planet,shighraKarnaVikala}={}){
- if(!Object.hasOwn(BIMBA,planet))throw new Error('unknown tara');
+ if(!Object.prototype.hasOwnProperty.call(BIMBA,planet))throw new Error('unknown tara');
  assertInteger('shighraKarnaVikala',shighraKarnaVikala,{min:1});
  const [factor,divisor]=BIMBA[planet],correctionKala=sw((39600-shighraKarnaVikala)*factor/(divisor*60));
  const bimbaPratiAngula=Math.floor((factor*60+correctionKala)/3);
@@ -14,8 +14,12 @@ export function grahaYutiTimeKhemraj({firstVikala,secondVikala,firstSpeedVikala,
  for(const [k,n] of Object.entries({firstVikala,secondVikala,firstSpeedVikala,secondSpeedVikala}))assertInteger(k,n);
  const diff=mod(secondVikala-firstVikala+C/2)-C/2,relative=firstSpeedVikala-secondSpeedVikala;
  if(relative===0)return {signedIntervalPala:null,state:diff===0?'coincident':'undefined',firstAtYutiVikala:null,secondAtYutiVikala:null};
- const signedIntervalPala=sw(diff*3600/relative);
- return {signedIntervalPala,state:signedIntervalPala>0?'future':signedIntervalPala<0?'past':'now',
+ // The source outputs whole pala with position displacements in whole vikala.
+ // Keep the time direction from the exact quotient even when under one pala;
+ // 'now' means exact coincidence in longitude, not a truncated nonzero interval.
+ const exactIntervalPala=diff*3600/relative;
+ const signedIntervalPala=sw(exactIntervalPala);
+ return {signedIntervalPala,state:exactIntervalPala>0?'future':exactIntervalPala<0?'past':'now',
  firstAtYutiVikala:mod(firstVikala+sw(firstSpeedVikala*signedIntervalPala/3600)),secondAtYutiVikala:mod(secondVikala+sw(secondSpeedVikala*signedIntervalPala/3600))};
 }
 export function grahaYutiSeparationKhemraj({firstSharaPratiAngula,secondSharaPratiAngula,firstBimbaPratiAngula,secondBimbaPratiAngula}={}){
