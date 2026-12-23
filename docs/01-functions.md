@@ -71,10 +71,10 @@
 
 | id | फंक्शन | पुस्तक का नाम | काम | पन्ना | evidence | स्थिति |
 |---|---|---|---|---|---|---|
-| 4-01 | `ayanamsha` | अयनांश | अयनांश का मान (पुस्तक के उदाहरण में २३°२४′ प्रयुक्त) | 113 | page-read | PARTIAL |
-| 4-02 | `sayanaNirayana` | सायन↔निरयण | सायन स्पष्ट में से अयनांश घटाकर निरयण | 113 | page-read | IMPLEMENTED |
+| 4-01 | `ayanamshaFromShaka` / `calculateAyanamshaKhemraj` | अयनांश | शक − 444 = कला; पृ.23 उदाहरण 18°10′ | 22–23 | example-tested | IMPLEMENTED (पुष्ट शक इनपुट) |
+| 4-02 | `convertLongitudeKhemraj` | सायन↔निरयण | शक-आधारित अयनांश जोड़/घटाकर रूपांतरण | 22–23 | example-tested | IMPLEMENTED |
 | 4-03 | `ishtaKala` | इष्टकाल | सूर्योदय से इष्ट समय तक का घटी-पल (+ `sunBhogyaKala`) | 121 | page-read | IMPLEMENTED |
-| 4-04 | `dinamana` | दिनमान | दिन का मान (घटी) | 113 | page-read | IMPLEMENTED |
+| 4-04 | `dinamana` / `dayNightKhemraj` | दिनमान/रात्रिमान | सायन रवि और मापी पलभा से पूर्ण चर पल; दिनार्ध व रात्र्यर्ध | 23–24 | example-tested | IMPLEMENTED (उत्तरस्थ स्थान) |
 | 4-05 | `udayaManam` | उदयमान | राशियों के उदयमान (मेषादि के घटे) | 113 | page-read | PARTIAL |
 | 4-06 | `lagnaSadhana` | लग्न-साधन | इष्टकाल + उदयमान से लग्न (भोग्य से छोटा/बड़ा दोनों शाखाएँ) | 121 | page-read | IMPLEMENTED |
 | 4-07 | `chhayaSadhana` | छाया-साधन | शङ्कु/छाया से समय व दिशा (त्रिप्रश्न का शेष भाग) | 113 | chapter-scope | PLANNED |
