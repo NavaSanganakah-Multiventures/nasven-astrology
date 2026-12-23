@@ -32,7 +32,8 @@ export function eclipseMonthPossibilityKhemraj(vyangyaVikala){
   return {bhujaVikala:bhuja,south,lunarPossible:bhuja<v(0,15),
     solarPossible:bhuja<(south?v(0,8):v(0,15))};
 }
-/** p121: lunar grasa from haar and vyangya bhuj, negative means no eclipse. */
+/** p121: lunar grasa from haar and vyangya bhuj. `possible` denotes positive
+ * pre-quantization overlap, even if the whole-pratiangula output is zero. */
 export function eclipseMonthLunarGrasaKhemraj({haarVikala,vyangyaVikala}={}){
   assertInteger('haarVikala',haarVikala,{min:v(0,3,20)});assertInteger('vyangyaVikala',vyangyaVikala);
   const diff=whole((haarVikala-v(0,3,20))*4/9)-fold(vyangyaVikala);
@@ -40,6 +41,7 @@ export function eclipseMonthLunarGrasaKhemraj({haarVikala,vyangyaVikala}={}){
 }
 /** p122, p126: solar grasa from signed nata and bhuj. North positive.
  * nata is derived from kranti and latitude using the source's prior methods.
+ * `possible` denotes positive pre-quantization overlap, even when rounded down to zero.
  */
 export function eclipseMonthSolarGrasaKhemraj({nataVikala,vyangyaVikala}={}){
   assertInteger('nataVikala',nataVikala);assertInteger('vyangyaVikala',vyangyaVikala);
@@ -51,6 +53,8 @@ export function eclipseMonthSolarGrasaKhemraj({nataVikala,vyangyaVikala}={}){
 /** p123: traditional textual grahana-swami, unnormalized complete revolution count. */
 export function eclipseMonthSwamiKhemraj({masagana,cycle}={}){
   assertInteger('masagana',masagana,{min:0});assertInteger('cycle',cycle,{min:0});
+  // Preserve the fractional third-month degree (p110), as in eclipseMonthMeanKhemraj.
+  // m - m/3 degrees = m*2400 vikala; flooring m/3 first is a different rule.
   const vy=masagana*SIGN+masagana*2400+whole(masagana*60/4)+cycle*v(7,1,12)+v(11,7,18);
   const revolutions=whole(vy/CIRCLE),remainder=mod(2*revolutions+(mod(vy,CIRCLE)>=CIRCLE/2?1:0)+cycle,7);
   return {revolutions,remainder,swami:['ब्रह्मा','चन्द्र','इन्द्र','कुबेर','वरुण','अग्नि','यम'][remainder]};
