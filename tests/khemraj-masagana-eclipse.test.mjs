@@ -43,7 +43,11 @@ test('pp115–116 phala and haar source worked values',()=>{
 });
 test('p117 three corrections and vara: 13;12 −1;24 +0;48 =12;36',()=>{
   const m=eclipseMonthMeanKhemraj({cycle:8,masagana:57,sunKshepakaExample:true}).mean;
-  const r=eclipseMonthTimeKhemraj({mean:m,combinedVikala:v(1,8,3,57),haarVikala:v(0,28,50),signedCharaVikala:84,signedYojana:64});
+  // v(r,d,k,w) uses rashi, amsha, kala, vikala: haar = 28°50′, NOT 28′50″.
+ const phala=v(1,8,3,57),haar=v(0,28,50);
+ assert.equal(phala,137037);assert.equal(haar,103800);
+ assert.equal(Math.floor(phala*10*60/haar),792);
+ const r=eclipseMonthTimeKhemraj({mean:m,combinedVikala:phala,haarVikala:haar,signedCharaVikala:84,signedYojana:64});
   assert.deepEqual(r,{firstPala:792,charaPala:-84,deshPala:48,correctionPala:756,vara:p(5,32,44),sun:v(7,0,10,55),vyangya:v(5,25,20,51)});
 });
 test('p110: masagana 58 preserves fractional third-month degree before final vikala',()=>{
