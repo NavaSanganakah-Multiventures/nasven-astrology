@@ -21,7 +21,9 @@ export function ishtaDayKhemraj(input){
     shaka:input.shaka,measuredPalabha:input.measuredPalabha,ishtaPala,
     sunMeanDeg:sourceDay.stages.luminaries.sun.mean.reducedDeg
   });
-  // All independent solar mean pathways must agree at this source instant.
+  // Tara reconstructs mean Sun from ahargana/chakra; compare it with luminaries.
+  // Lagna shares the luminaries seed and correction helpers: these two checks
+  // guard composition consistency, not independent mathematical verification.
   if(Math.abs(luminaries.sun.mean.deg-tara.sunMean.deg)>1e-9||
      Math.abs(luminaries.sun.mean.deg-lagna.sun.moved.deg)>1e-9||
      Math.abs(luminaries.sun.deg-lagna.sun.deg)>1e-9){
