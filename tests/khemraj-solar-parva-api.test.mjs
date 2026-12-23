@@ -40,3 +40,18 @@ test('explicit rounding, non-reportable eclipse and unsupported input',()=>{
   assert.throws(()=>solarParvaKhemraj({...input,sharaRounding:undefined}),/sharaRounding/);
   assert.throws(()=>solarParvaKhemraj({...input,date:'2000-01-01'}),/Unsupported input/);
 });
+
+test('nearest sub-pratyangula shara preserves the unrounded hemisphere',()=>{
+  const f={...input,lagnaVikala:input.sunVikala+3*108000};
+  const south=solarParvaKhemraj({...f,nodeVikala:f.sunVikala+30});
+  const north=solarParvaKhemraj({...f,nodeVikala:f.sunVikala-30});
+  assert.equal(south.lambana.signedLambanaPala,0);
+  assert.equal(south.shara.truncatedPratiAngula,0);
+  assert.equal(south.shara.signedPratiAngula,-1);
+  assert.equal(south.shara.direction,'दक्षिण');
+  assert.equal(north.shara.signedPratiAngula,1);
+  assert.equal(north.shara.direction,'उत्तर');
+  const truncated=solarParvaKhemraj({...f,nodeVikala:f.sunVikala+30,sharaRounding:'truncated'});
+  assert.equal(truncated.shara.signedPratiAngula,0);
+  assert.equal(truncated.shara.direction,'शून्य');
+});

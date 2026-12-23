@@ -39,7 +39,10 @@ export function solarParvaKhemraj(input){
   const nati=solarNatiKhemraj(correctedNata.nataVikala);
   const shara=eclipseSharaKhemraj({sunDeg:corrected.correctedVyangyaVikala/3600,nodeDeg:0});
   const sharaMagnitude=sharaRounding==='nearest'?Math.round(shara.bhuja*11/7*60):shara.sharaPratiAngula;
-  const signedSharaPratiAngula=shara.direction==='दक्षिण'?-sharaMagnitude:sharaMagnitude;
+  // The helper's direction is zero when its truncated magnitude is zero.
+  // Derive direction from the unrounded corrected angle for nearest rounding.
+  const sharaDirection=sharaMagnitude===0?'शून्य':corrected.correctedVyangyaVikala<CIRCLE/2?'उत्तर':'दक्षिण';
+  const signedSharaPratiAngula=sharaDirection==='दक्षिण'?-sharaMagnitude:sharaMagnitude;
   const magnitude=solarEclipseMagnitudeKhemraj({sunSpeedVikala,moonSpeedVikala,
     sharaPratiAngula:signedSharaPratiAngula,natiPratiAngula:nati.signedNatiPratiAngula});
   const contactAt=sign=>{
@@ -61,7 +64,7 @@ export function solarParvaKhemraj(input){
   // Keep signed offsets, never wrap them as if observed on this civil date.
   return {source:'grahalaghava-khemraj-1925',scope:'explicit source amanta and recalculated contact estimates, not civil date or visibility',
     amantaPala,tribhona,nata,lambana,corrected,correctedNata,nati,
-    shara:{bhuja:shara.bhuja,direction:shara.direction,truncatedPratiAngula:shara.sharaPratiAngula,
+    shara:{bhuja:shara.bhuja,direction:sharaDirection,truncatedPratiAngula:shara.sharaPratiAngula,
       signedPratiAngula:signedSharaPratiAngula,rounding:sharaRounding},
     magnitude,contacts,contactStages};
 }
