@@ -10,10 +10,10 @@ test('printed p13 source example 1521/chakra8, all intermediate whole-vikala val
   assert.equal(r.kalaPartVikala,v(0,0,33,48));
   assert.equal(r.sumVikala,v(0,80,36,57));
   assert.deepEqual(r.born.dms,d(9,9,23,3));
-  assert.deepEqual(r.dhruva.dms,d(7,2,50,0));
+  assert.deepEqual(r.dhruva.dms,d(7,2,50,0),'original printed p8/PDF24 dhruva table');
   assert.deepEqual(r.dhruvaCycle.dms,d(8,22,40,0));
   assert.deepEqual(r.afterDhruva.dms,d(0,16,43,3));
-  assert.deepEqual(r.kshepaka.dms,d(0,27,38,0));
+  assert.deepEqual(r.kshepaka.dms,d(0,27,38,0),'original printed p9/PDF25 kshepaka table');
   assert.deepEqual(r.rahu.dms,d(1,14,21,3));
   assert.equal(r.rahu.speedVikala,-191,'p17–18 printed daily motion 3 kala 11 vikala retrograde');
   assert.deepEqual(r.ketu.dms,d(7,14,21,3));

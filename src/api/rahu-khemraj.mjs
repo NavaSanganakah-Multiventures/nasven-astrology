@@ -1,5 +1,7 @@
 // Khemraj 1925 printed p13 (PDF29), shloka 11. Full vikala division,
-// original dhruva (p8) and kshepaka (p9), no osculating/modern true-node model.
+// original dhruva (printed p8/PDF24) and kshepaka (printed p9/PDF25).
+// Existing historic table aliases contain these same independently checked values.
+// No osculating/modern true-node model.
 import {assertInteger} from '../core/validate.mjs';
 import {degreesToDms} from '../core/units.mjs';
 import {dhruva} from '../madhyamadhikara/dhruva.mjs';
