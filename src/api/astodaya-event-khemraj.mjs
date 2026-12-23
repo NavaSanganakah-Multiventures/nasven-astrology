@@ -38,8 +38,15 @@ export function astodayaEventRefinementKhemraj(input){
  const udaya=udayaFromCharaKhandas(charaKhandas);
  const eventUdayaPala=udaya[sign(lower)],sunUdayaPala=udaya[sign(mod(sunVikala+shift))];
  const ishtaPala=Math.floor((upper-lower)*eventUdayaPala/S);
- const threshold=planet==='chandra'||planet==='shukra'?correctedAstodayaThresholdKhemraj({planet,baseKalamshaVikala,
-   udayaPala:udaya[sign(mod(planetVikala+ayanamshaVikala))],signedDrikkarmaVikala:drikkarma.signedDrikkarmaVikala}):null;
+ const correctedThreshold=planet==='chandra'||planet==='shukra';
+ // p154 western shift is explicit for time; p155 does not establish
+ // which rising duration to use if raw/corrected signs diverge, or west.
+ // Only the east same-sign threshold is independently demonstrated.
+ const planetSayanaSign=sign(mod(planetVikala+ayanamshaVikala));
+ if(correctedThreshold&&(direction==='west'||planetSayanaSign!==sign(mod(corrected+ayanamshaVikala))))
+  throw new Error('Moon/Venus threshold requires independently supported eastern same-sign correction');
+ const threshold=correctedThreshold?correctedAstodayaThresholdKhemraj({planet,baseKalamshaVikala,
+   udayaPala:udaya[planetSayanaSign],signedDrikkarmaVikala:drikkarma.signedDrikkarmaVikala}):null;
  const thresholdVikala=threshold?.wholeKalaVikala??baseKalamshaVikala;
  const kalamsha=astodayaEventKalamshaKhemraj({ishtaPala,thresholdVikala,event});
  const interval=astodayaEventIntervalKhemraj({differenceVikala:kalamsha.deltaVikala,udayaPala:sunUdayaPala,planetSpeedVikala,sunSpeedVikala});

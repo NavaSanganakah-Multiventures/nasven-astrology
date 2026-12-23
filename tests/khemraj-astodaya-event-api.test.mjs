@@ -22,3 +22,13 @@ test('reject missing, inappropriate or unsupported event inputs',()=>{
  assert.throws(()=>astodayaEventRefinementKhemraj({...venus,planetVikala:v(9,1)}),/same-sign/);
  assert.throws(()=>astodayaEventRefinementKhemraj({...venus,date:'2000-01-01'}),/Unsupported input/);
 });
+
+test('unverified western Moon/Venus and sign-crossing threshold rejected; western fixed threshold uses opposite-sign rise',()=>{
+ assert.throws(()=>astodayaEventRefinementKhemraj({...venus,direction:'west'}),/eastern same-sign/);
+ const crossed={...venus,planetVikala:v(11,11,40)};
+ assert.throws(()=>astodayaEventRefinementKhemraj(crossed),/eastern same-sign/);
+ const west=astodayaEventRefinementKhemraj({...venus,planet:'budha',direction:'west'});
+ assert.equal(west.eventUdayaPala,335);
+ assert.equal(west.sunUdayaPala,335);
+ assert.equal(west.threshold,null);
+});
