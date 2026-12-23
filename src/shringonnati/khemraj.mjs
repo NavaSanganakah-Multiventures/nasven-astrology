@@ -1,6 +1,10 @@
 // Khemraj 1925 printed pp.175–178: traditional crescent orientation.
 import {assertInteger} from '../core/validate.mjs';
 const circle=1296000,mod=n=>((n%circle)+circle)%circle;
+// p175–176: tithi distance from new Moon, not an absolute paksha/30-tithi index.
+// Shukla: elapsed since Pratipada; Krishna: remaining tithi up to Amavasya.
+// The source observes the first/last quarter (up to 8 tithis). Zero is excluded
+// because the valana formula divides by 2*t and the crescent is not visible.
 function tithi(t){assertInteger('tithiPala',t,{min:1,max:28800});return t/3600;}
 export function shringonnatiMoonKhemraj({sunVikala,tithiPala,paksha}={}){
  assertInteger('sunVikala',sunVikala);const t=tithi(tithiPala);
