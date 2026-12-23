@@ -1,8 +1,4 @@
-// मध्यम चन्द्र की पूरी साधना — ग्रहलाघव, मुद्रित पन्ना 30
-//
-// पन्ना 30 का उदाहरण: (अहर्गणोत्पन्न चन्द्र) − (चन्द्र ध्रुव × चक्र) + (चन्द्र क्षेपक) = मध्यम चन्द्र
-// छपे अंक: ९।२१।५३।३६ − ५।१४।२३।३१ + १।११।१९।६ = ४।१८।२६।५५
-// पर ये अंक आपस में नहीं मिलते (नीचे todo देखें) — इसलिए अभी केवल जोड़-घटाव की संरचना जाँची जाती है।
+// स्रोत पृ.12 (PDF28) का मध्यम चन्द्र; पुराने 3328/41 मिश्रित संस्करण के अंकों का ऐतिहासिक audit अलग।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chandraSadhana } from '../src/madhyamadhikara/chandra-sadhana.mjs';
@@ -21,11 +17,9 @@ test('क्षेपक हटाने पर फल ४१ अंश घट �
   assert.ok(Math.abs((a.total - b.total) - 41) < 1e-9);
 });
 
-test('ज्ञात अंतर — पृ.30 के छपे अंक आपस में नहीं मिलते', { todo: '९।२१।५३।३६ − ५।१४।२३ + १।११।१९।६ से ४।१८।२६।५५ नहीं आता; और ध्रुव × ४१ = ५।१४।२३ भी ०।३।४६।११ से नहीं बनता — पन्ना दोबारा पढ़ना है' }, () => {
-  const A = dmsToDegrees(9, 21, 53, 36), D = dmsToDegrees(0, 5, 14, 23), K = dmsToDegrees(1, 11, 19, 6);
-  const r = chandraSadhana({ aharganaChandraDeg: A, dhruvaChakraDeg: D, kshepakaDeg: K });
-  assert.equal(r.rashi, 4);
-  assert.equal(r.dms.amsha, 18);
+test('मूल पृ.12 अहर्गणोत्पन्न 8।1।13।52 − ध्रुव 1।0।9।28 + क्षेपक 11।19।6।0 = मध्यम 6।20।10।24', () => {
+  const r=chandraSadhana({aharganaChandraDeg:dmsToDegrees(8,1,13,52),dhruvaChakraDeg:dmsToDegrees(1,0,9,28),kshepakaDeg:dmsToDegrees(11,19,6,0)});
+  assert.deepEqual(r.dms,{rashi:6,amsha:20,kala:10,vikala:24});
 });
 
 test('सुरक्षा — अमान्य इनपुट पर स्पष्ट त्रुटि', () => {

@@ -61,9 +61,10 @@ test('पुराना regression — दूसरा घटाव २३ क�
   assert.notEqual(Math.floor(with150), 23);
 });
 
-test('ज्ञात अंतर — पृ.30 का अंतिम अंक ४३८५१।५३।३६ में एक अंश की भूल है', { todo: 'पुस्तक ने कला-विकला घटाते समय अंश उधार नहीं लिया; सही ४३८५०।५३।३६ है' }, () => {
-  const r = mc(3328);
-  assert.equal(Math.floor(r.totalDeg), 43851);
+test('3328 legacy regression: actual full-vikala arithmetic, not a 1925 printed example', () => {
+  const r=mc(3328);
+  assert.equal(Math.round(r.totalDeg*3600),43850*3600+53*60+53);
+  assert.deepEqual(r.dms,{rashi:9,amsha:20,kala:53,vikala:53});
 });
 
 // --- प्रमाणित 232-पृष्ठ खेमराज 1925, मुद्रित पृ.12 (PDF पृ.28) का उदाहरण ---

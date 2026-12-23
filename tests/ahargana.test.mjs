@@ -1,8 +1,9 @@
-// ग्रहलाघव के अपने उदाहरण — अहर्गण (मुद्रित पन्ना 12, विधि पन्ना 343)
-// हर टेस्ट के ऊपर पुस्तक का वह वाक्य है जिससे अंक लिए गए हैं।
+// Legacy compatibility fixtures from mixed editions; their page references are not current 1925 source evidence.
+// Original source dates and Monday=0 weekday are tested separately in aharganaKhemraj.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chakraShesha, ahargana, vara, adhimasaRaw } from '../src/core/ahargana.mjs';
+import { aharganaKhemraj } from '../src/core/ahargana-khemraj.mjs';
 
 test('पृ.12 — शक 1555 चैत्र शुक्ल प्रतिपदा: चक्र 10, शेष 3', () => {
   const r = chakraShesha(1555);          // "शकः १५५५ ... १४४२ हीनितः ११३ । एकादशभिर्भक्ते लब्धं चक्रं १० शेषं ३"
@@ -48,10 +49,15 @@ test('15-12-2026 (Director-corrected तिथि), अहर्गण ३३८
   assert.equal(r.vara, 'रवि');
 });
 
-test('ज्ञात अंतर — पृ.12/13 के पुराने तीन वार-वाक्य इस नियम से एक दिन हटकर आते हैं', { todo: 'शक १५५५, १५३०, १५७४ के वाक्य पृ.14–15 के नियम से एक दिन बाद देते हैं; पन्ने दोबारा देखने बाकी' }, () => {
-  assert.equal(vara(10, 1095).vara, 'शुक्र');   // नियम से गुरु
-  assert.equal(vara(8, 266).vara, 'शनि');       // नियम से शुक्र
-  assert.equal(vara(12, 32).vara, 'भौम');       // नियम से सोम
+test('1925 pp4–6 Monday=0 source weekday differs from untouched legacy vara selector', () => {
+  const a=aharganaKhemraj({shaka:1555,gataMasa:0,gataTithi:0,adhikaAdjustment:-1,expectedVaraIndex:4});
+  const b=aharganaKhemraj({shaka:1530,gataMasa:7,gataTithi:0,adhikaAdjustment:1,expectedVaraIndex:5});
+  assert.equal(a.ahargana,1095);assert.equal(a.vara,'शुक्रवार');
+  assert.equal(b.ahargana,266);assert.equal(b.vara,'शनिवार');
+  // Legacy labels intentionally remain unchanged until a reviewed API migration.
+  assert.deepEqual(vara(10,1095),{remainder:4,vara:'बुध'});
+  assert.deepEqual(vara(8,266),{remainder:5,vara:'गुरु'});
+  assert.deepEqual(vara(12,32),{remainder:1,vara:'रवि'});
 });
 
 test('पृ.12 — शक 1574 चैत्र शुक्ल प्रतिपदा: चक्र 12, अहर्गण 32', () => {
