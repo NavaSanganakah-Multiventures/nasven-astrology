@@ -17,6 +17,8 @@ test('दिगंश: छोटे दिन में दक्षिण; क�
   const r=digamshaKhemraj({dinamanaGhati:30,yantraDeg:15});
   assert.equal(r.direction,'दक्षिण');
   assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:90}),/यन्त्रजोन्नतांश/);
+  // Near 90° is still in domain but the whole-vikala koti rounds to zero.
+  assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:90-1e-8}),/कोटि की क्रान्ति शून्य/);
 });
 test('पृ.81–82: मंगल के पहले से दृक्-संस्कृत input से भुज, छाया और कोटि',()=>{
   const r=nalikaBhujaKotiKhemraj({signedKrantiDeg:-d(0,3,1,33),karnaAngula:30+26/60,akshaKarnaAngula:13+19/60,palabhaAngula:5+45/60});
