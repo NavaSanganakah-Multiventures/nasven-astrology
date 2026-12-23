@@ -2,13 +2,14 @@
 import {assertInteger} from '../core/validate.mjs';
 import {panchangaLunarGrasaKhemraj,panchangaLunarBimbaKhemraj,panchangaSolarGrasaKhemraj,panchangaSolarBimbaKhemraj} from '../panchanga/eclipse-khemraj.mjs';
 const CIRCLE=1296000;
-function requireKeys(input,keys){
+function validateKeys(input,required,optional=[]){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
- for(const k of Object.keys(input))if(!keys.includes(k))throw new Error('Unsupported input: '+k);
+ for(const k of Object.keys(input))if(!required.includes(k)&&!optional.includes(k))throw new Error('Unsupported input: '+k);
+ for(const k of required)if(!Object.hasOwn(input,k))throw new Error('Missing required input: '+k);
 }
 function duration(name,value){
  if(Number.isSafeInteger(value)){assertInteger(name,value,{min:1});return {totalPala:value,source:'stated duration'};}
- requireKeys(value,['elapsedPala','remainingPala']);
+ validateKeys(value,['elapsedPala','remainingPala']);
  const {elapsedPala,remainingPala}=value;
  for(const [k,x] of Object.entries({elapsedPala,remainingPala}))assertInteger(`${name}.${k}`,x,{min:0,max:Number.MAX_SAFE_INTEGER});
  const totalPala=elapsedPala+remainingPala;
@@ -20,7 +21,7 @@ function duration(name,value){
  * No civil-date conversion, contact search or eclipse visibility.
  */
 export function panchangaEclipseKhemraj(input){
- requireKeys(input,['phase','sunVikala','nodeVikala','tithi','nakshatra','correctedNataVikala']);
+ validateKeys(input,['phase','sunVikala','tithi','nakshatra'],['nodeVikala','correctedNataVikala']);
  const {phase,sunVikala,nodeVikala,tithi,nakshatra,correctedNataVikala}=input;
  if(!['purnima','amavasya'].includes(phase))throw new Error('phase must be purnima or amavasya');
  assertInteger('sunVikala',sunVikala,{min:0,max:CIRCLE-1});
@@ -28,11 +29,13 @@ export function panchangaEclipseKhemraj(input){
  let vyangyaVikala=null;
  if(phase==='purnima'){
   if(Object.hasOwn(input,'correctedNataVikala'))throw new Error('correctedNataVikala applies only to amavasya');
+  if(!Object.hasOwn(input,'nodeVikala'))throw new Error('Missing required input: nodeVikala');
   assertInteger('nodeVikala',nodeVikala,{min:0,max:CIRCLE-1});
   // p127 Sun minus Rahu; no fabricated elapsed/remaining split for stated totals.
   vyangyaVikala=((sunVikala-nodeVikala)%CIRCLE+CIRCLE)%CIRCLE;
  }else{
   if(Object.hasOwn(input,'nodeVikala'))throw new Error('nodeVikala not used by the solar corrected-nata rule');
+  if(!Object.hasOwn(input,'correctedNataVikala'))throw new Error('Missing required input: correctedNataVikala');
   assertInteger('correctedNataVikala',correctedNataVikala,{min:0,max:CIRCLE/2});
  }
  const methods={};

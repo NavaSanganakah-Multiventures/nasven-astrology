@@ -28,3 +28,12 @@ test('reject ambiguous durations, inappropriate ingredients and external civil i
  assert.throws(()=>panchangaEclipseKhemraj({...lunar,phase:'amavasya'}),/nodeVikala/);
  assert.throws(()=>panchangaEclipseKhemraj({...lunar,tithi:0}),/tithi/);
 });
+
+test('identify missing required common, duration and phase-specific inputs',()=>{
+ const {sunVikala,...noSun}=lunar;
+ assert.throws(()=>panchangaEclipseKhemraj(noSun),/Missing required input: sunVikala/);
+ assert.throws(()=>panchangaEclipseKhemraj({...lunar,tithi:{elapsedPala:100}}),/Missing required input: remainingPala/);
+ const {nodeVikala,...noNode}=lunar;
+ assert.throws(()=>panchangaEclipseKhemraj(noNode),/Missing required input: nodeVikala/);
+ assert.throws(()=>panchangaEclipseKhemraj({...noNode,phase:'amavasya'}),/Missing required input: correctedNataVikala/);
+});

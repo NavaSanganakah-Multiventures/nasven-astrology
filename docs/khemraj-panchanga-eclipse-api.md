@@ -15,3 +15,5 @@ const lunar=panchangaEclipseKhemraj({phase:'purnima',sunVikala:1*108000+6*3600+3
 पृ.132 सूर्य: `phase:'amavasya'`, स्पष्ट रवि8।5।26।20, `correctedNataVikala:1*3600+56*60+45`, `tithi:64*60+49`, `nakshatra:65*60+56`। तिथि ग्रास7;20, नक्षत्र ग्रास7;12 (मुद्रित7;14, पर operands 7;12); सूर्यबिम्ब11;15। सूर्य के लिए स्पष्ट नतांश स्वतंत्र source input है (राहु अलग से नहीं)। दोनों विधि अलग हैं, उनका औसत आधुनिक correction नहीं।
 
 यह ज्ञात पर्वान्त और पहले से निकले पञ्चाङ्ग के आधार पर पुस्तक का अनुमानित ग्रास/बिम्ब है। स्वतः Gregorian तारीख, संपर्क समय, वास्तविक दृश्यता या ग्रहण खोज नहीं।
+
+साझा अनिवार्य fields: phase, sunVikala, tithi, nakshatra; पूर्णिमा में nodeVikala, अमावस्या में correctedNataVikala भी अनिवार्य। अवधि के object में दोनों parts अनिवार्य हैं। अनुपस्थित field का नाम error में आता है।
