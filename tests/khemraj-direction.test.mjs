@@ -19,6 +19,7 @@ test('दिगंश: छोटे दिन में दक्षिण; क�
   assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:90}),/यन्त्रजोन्नतांश/);
   // Near 90° is still in domain but the whole-vikala koti rounds to zero.
   assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:90-1e-8}),/कोटि की क्रान्ति शून्य/);
+  assert.throws(()=>digamshaKhemraj({dinamanaGhati:60,yantraDeg:80}),/स्थूल क्रान्ति 24 अंश से अधिक नहीं/);
 });
 test('पृ.81–82: मंगल के पहले से दृक्-संस्कृत input से भुज, छाया और कोटि',()=>{
   const r=nalikaBhujaKotiKhemraj({signedKrantiDeg:-d(0,3,1,33),karnaAngula:30+26/60,akshaKarnaAngula:13+19/60,palabhaAngula:5+45/60});
@@ -36,5 +37,5 @@ test('invalid finite inputs rejected at shared assertNonNegative boundary',()=>{
  assert.throws(()=>digamshaKhemraj({dinamanaGhati:NaN,yantraDeg:30}),/dinamanaGhati/);
  assert.throws(()=>digamshaKhemraj({dinamanaGhati:30,yantraDeg:Infinity}),/yantraDeg/);
  assert.throws(()=>nalikaBhujaKotiKhemraj({signedKrantiDeg:1,karnaAngula:Infinity,akshaKarnaAngula:12,palabhaAngula:0}),/karnaAngula/);
- assert.throws(()=>digamshaKhemraj({dinamanaGhati:60,yantraDeg:80}),/क्रान्ति/);
+
 });
