@@ -46,10 +46,10 @@ export function madhyamaGraha({ ahargana, gati, planet, chakra = 0, table = 'khe
            dhruvaDeg, kshepakaDeg };
 }
 
-/** देशान्तर संस्कार — पृ.24: "अपने देशीय खमध्य व रेखादेशीय खमध्यों के अन्तर योजन में ६ का भाग" */
+/** देशान्तर संस्कार — 1925 खेमराज मुद्रित पृ.9 (PDF25), श्लोक 9: "अपने देशीय खमध्य व रेखादेशीय खमध्यों के अन्तर योजन में ६ का भाग" */
 export function deshantaraSamskara(yojanaAntara) {
   assertFinite('yojanaAntara', yojanaAntara);
-  return yojanaAntara / 6;   // कला में संस्कार; पश्चिम में धन, पूर्व में ऋण (पृ.24)
+  return yojanaAntara / 6;   // कला में संस्कार; पश्चिम में धन, पूर्व में ऋण (मुद्रित पृ.9, PDF25)
 }
 
 export const STATUS = 'PARTIAL';
