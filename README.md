@@ -8,7 +8,7 @@
 
 - काशी का मध्यम रवि/चन्द्र से स्पष्ट रवि/चन्द्र, गति और पंचाङ्ग का [संयुक्त प्रमाण](docs/45-khemraj-kashi-chain.md)।
 - पाँच तारा ग्रह की [मूल सारणी](docs/40-khemraj-panchatara-table.md), [केन्द्र](docs/41-khemraj-inner-centers.md) और [गति](docs/42-khemraj-tara-gati-events.md) के मुद्रित उदाहरण।
-- [लग्न](docs/khemraj-lagna-chain.md), [अयनांश](docs/khemraj-ayanamsha-api.md), [सूर्योदय/अस्त](docs/khemraj-rise-set-api.md) के source-input आधारित JS प्रवेश-बिंदु। Gregorian तारीख, स्थानीय सूर्योदय, दिन के चन्द्र उदय-अस्त एवं पूर्ण सप्तग्रह कड़ी की स्वतंत्र पुष्टि अभी बाकी है।
+- [लग्न](docs/khemraj-lagna-chain.md), [अयनांश](docs/khemraj-ayanamsha-api.md), [सूर्योदय/अस्त](docs/khemraj-rise-set-api.md) के source-input आधारित JS प्रवेश-बिंदु। [स्रोत दिवस नवग्रह-पंचांग](docs/khemraj-source-day-api.md) और [इष्टकालीन नवग्रह, पंचांग, लग्न](docs/khemraj-ishta-day-api.md) के संयुक्त गणना प्रवेश-बिंदु भी हैं। Gregorian तारीख/स्थानीय घड़ी का स्वतः रूपांतरण, सभी ग्रहों का एक सत्यापित civil instant और दिन के चन्द्र उदय-अस्त की स्वतंत्र पुष्टि बाकी है।
 
 ## ऐतिहासिक v1 सूची (वर्तमान स्रोत कवरेज नहीं)
 
