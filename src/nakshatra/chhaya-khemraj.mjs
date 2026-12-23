@@ -57,7 +57,8 @@ export function starNightTimeKhemraj({bhogyaPala,bhuktaPala,intermediateUdayaPal
  return bhogyaPala+bhuktaPala+intermediateUdayaPala.reduce((a,x)=>a+assertInteger('udayaPala',x,{min:0}),0);
 }
 /** p174: rise lagna = local rise dhruva; set lagna = local set dhruva + 6 signs. */
-export function starRiseSetLagnaKhemraj(args){
+export function starRiseSetLagnaKhemraj(args={}){
+ if(args===null||typeof args!=='object'||Array.isArray(args))throw new Error('star rise/set arguments must be an object');
  const r=localStarDhruvaKhemraj(args);
  return {riseLagnaVikala:r.riseDhruvaVikala,setLagnaVikala:mod(r.setDhruvaVikala+CIRCLE/2,CIRCLE)};
 }
