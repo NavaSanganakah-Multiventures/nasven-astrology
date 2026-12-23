@@ -43,10 +43,13 @@ export function raviChandraPanchangaKhemraj(input){
   if(Math.abs(signedYojana)>Number.MAX_SAFE_INTEGER/10)throw new Error('signedYojana exceeds safe vikala arithmetic');
 
   // Explicitly choose the approved printed kshepaka table, not the legacy alias.
-  const mean=(born,planet)=>madhyamaFromParts({
-    aharganaBornDeg:normalizeDegrees(born),planet,chakra,source:'book',
-    kshepakaDeg:kshepakaDegrees(planet)
-  });
+  const mean=(born,planet)=>{
+    const kshepakaDeg=kshepakaDegrees(planet,'khemraj');
+    const stages=madhyamaFromParts({aharganaBornDeg:normalizeDegrees(born),planet,chakra,source:'book',kshepakaDeg});
+    // The general helper labels explicit values as external; here the value comes
+    // directly from our approved printed table, not from the API caller.
+    return {...stages,kshepakaTable:'khemraj',kshepakaSource:'printed p9 (PDF25), shloka 8'};
+  };
   const sunMean=mean(madhyamaSuryaBudhaShukra(ahargana).totalDeg,'surya');
   const moonMean=mean(madhyamaChandra(ahargana).totalDeg,'chandra');
   const moonApogee=mean(madhyamaChandraUchcha(ahargana).totalDeg,'chandraUchcha');

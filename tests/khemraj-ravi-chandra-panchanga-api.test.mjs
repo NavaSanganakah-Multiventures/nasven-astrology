@@ -12,6 +12,10 @@ test('Khemraj pp10–13, 20–28: Kashi source chain through explicit public JS 
   assert.deepEqual(r.sun.mean.dms,d(1,4,13,42));
   assert.deepEqual(r.moon.mean.dms,d(6,20,10,24));
   assert.deepEqual(r.moon.apogee.dms,d(10,14,54,43));
+  for(const mean of [r.sun.mean,r.moon.mean,r.moon.apogee]){
+    assert.equal(mean.kshepakaTable,'khemraj');
+    assert.equal(mean.kshepakaSource,'printed p9 (PDF25), shloka 8');
+  }
   assert.deepEqual(r.sun.manda.dms,d(1,5,44,10));
   assert.equal(r.ayanamsha.kala,1090);
   assert.equal(r.chara.sourcePala,93+39/60);
