@@ -35,3 +35,9 @@ test('p171 Rahu eight-star range from Punarvasu through Chitra, 1-based',()=>{
  assert.equal(lunarShakataSourceRuleKhemraj(6),false);assert.equal(lunarShakataSourceRuleKhemraj(7),true);
  assert.equal(lunarShakataSourceRuleKhemraj(14),true);assert.equal(lunarShakataSourceRuleKhemraj(15),false);
 });
+
+test('rise and set lagna rejects missing or invalid arguments clearly',()=>{
+ assert.throws(()=>starRiseSetLagnaKhemraj(),/unknown source star/);
+ assert.throws(()=>starRiseSetLagnaKhemraj(null),/arguments must be an object/);
+ assert.throws(()=>starRiseSetLagnaKhemraj([]),/arguments must be an object/);
+});
