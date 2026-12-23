@@ -48,6 +48,19 @@ test('p117 three corrections and vara: 13;12 −1;24 +0;48 =12;36',()=>{
 });
 test('p110: masagana 58 preserves fractional third-month degree before final vikala',()=>{
  const r=eclipseMonthMeanKhemraj({masagana:58,cycle:8});
- assert.equal(r.born.vyangya,(58*108000+Math.floor((58-58/3)*3600)+Math.floor(58*60/4))%1296000);
+ assert.equal(r.born.vyangya,(58*108000+58*2400+58*15)%1296000);
  assert.equal(r.born.vyangya,11*108000+8*3600+54*60+30);
+ assert.equal(r.mean.vyangya,(r.born.vyangya+r.offsets.vyangya)%1296000);
+ const s=eclipseMonthMeanKhemraj({masagana:59,cycle:8});
+ assert.equal(s.born.vyangya,(59*108000+59*2400+59*15)%1296000);
+ assert.equal(s.mean.vyangya,(s.born.vyangya+s.offsets.vyangya)%1296000);
+});
+
+test('signed whole time corrections retain magnitude symmetry',()=>{
+ const mean={sun:0,vyangya:0,vritta:0,vara:0};
+ const a=eclipseMonthTimeKhemraj({mean,combinedVikala:1,haarVikala:7,signedCharaVikala:0,signedYojana:1});
+ const b=eclipseMonthTimeKhemraj({mean,combinedVikala:-1,haarVikala:7,signedCharaVikala:0,signedYojana:-1});
+ assert.equal(a.firstPala,85);assert.equal(b.firstPala,-85);
+ assert.equal(a.deshPala,0);assert.equal(b.deshPala,0);
+ assert.throws(()=>eclipseMonthOffsetsKhemraj({cycle:8,sunKshepakaExample:'true'}),/sunKshepakaExample/);
 });
