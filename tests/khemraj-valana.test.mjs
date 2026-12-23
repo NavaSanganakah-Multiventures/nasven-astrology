@@ -30,3 +30,20 @@ test('valana input bounds and signed explicit aksha interpolation',()=>{
  assert.equal(akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala:13111,palabhaPratiAngula:345,madhyanataPala:-138}),-251);
  assert.equal(akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala:0,palabhaPratiAngula:345,madhyanataPala:0}),0);
 });
+
+test('explicit source model limits: polar day, night, sign and omitted totality',()=>{
+ for(const kind of ['solar','lunar']){
+  assert.throws(()=>eclipseMadhyanataKhemraj({midPala:10,dayLengthPala:0,kind}),/dayLengthPala/);
+  assert.throws(()=>eclipseMadhyanataKhemraj({midPala:10,dayLengthPala:3600,kind}),/dayLengthPala/);
+ }
+ const args={interpolatedValanaVikala:13111,palabhaPratiAngula:345};
+ assert.equal(akshaValanaFromInterpolationKhemraj({...args,madhyanataPala:1}),251);
+ assert.equal(akshaValanaFromInterpolationKhemraj({...args,madhyanataPala:138}),251);
+ assert.equal(akshaValanaFromInterpolationKhemraj({...args,madhyanataPala:0}),0);
+ const pos=valananghriKhemraj({ayanaPratiAngula:0,akshaPratiAngula:91});
+ const neg=valananghriKhemraj({ayanaPratiAngula:0,akshaPratiAngula:-91});
+ assert.equal(neg.signedPratiAngula,-pos.signedPratiAngula);
+ const partial={grasaPratiAngula:100,khandaPratiAngula:200};
+ assert.equal(eclipseGrasanghriKhemraj(partial).khagrasaAnghriPratiAngula,null);
+ assert.equal(eclipseGrasanghriKhemraj({...partial,khagrasaPratiAngula:0}).khagrasaAnghriPratiAngula,null);
+});
