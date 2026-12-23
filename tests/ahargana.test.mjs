@@ -52,7 +52,9 @@ test('15-12-2026 (Director-corrected तिथि), अहर्गण ३३८
 test('1925 pp4–6 Monday=0 source weekday differs from untouched legacy vara selector', () => {
   const a=aharganaKhemraj({shaka:1555,gataMasa:0,gataTithi:0,adhikaAdjustment:-1,expectedVaraIndex:4});
   const b=aharganaKhemraj({shaka:1530,gataMasa:7,gataTithi:0,adhikaAdjustment:1,expectedVaraIndex:5});
+  assert.equal(a.aharganaRaw,1094);assert.equal(a.weekdayCorrection,1);
   assert.equal(a.ahargana,1095);assert.equal(a.vara,'शुक्रवार');
+  assert.equal(b.aharganaRaw,267);assert.equal(b.weekdayCorrection,-1);
   assert.equal(b.ahargana,266);assert.equal(b.vara,'शनिवार');
   // Legacy labels intentionally remain unchanged until a reviewed API migration.
   assert.deepEqual(vara(10,1095),{remainder:4,vara:'बुध'});
