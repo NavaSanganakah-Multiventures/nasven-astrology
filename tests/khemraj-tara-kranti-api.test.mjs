@@ -26,3 +26,9 @@ test('explicit comparison separate, inner mean centre required and outer rejects
  assert.throws(()=>taraKrantiKhemraj({...input,shaka:1534,planet:'budha'}),/meanShighraCenterVikala/);
  assert.throws(()=>taraKrantiKhemraj({...input,shaka:1534,date:'2020-01-01'}),/Unsupported input/);
 });
+
+test('invalid planet and shaka fail before any downstream graha or source calculation',()=>{
+ assert.throws(()=>taraKrantiKhemraj({planet:'surya',shaka:1534}),/planet must/);
+ for(const shaka of [undefined,1534.5,Infinity,Number.MAX_SAFE_INTEGER+1])
+  assert.throws(()=>taraKrantiKhemraj({planet:'mangala',shaka}),/shaka must/);
+});

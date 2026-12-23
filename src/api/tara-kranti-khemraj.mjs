@@ -17,6 +17,8 @@ export function taraKrantiKhemraj(input){
  const keys=['planet','shaka','mandaVikala','spashtaVikala','secondCenterVikala','meanShighraCenterVikala','comparisonKarnaVikala'];
  for(const k of Object.keys(input))if(!keys.includes(k))throw new Error('Unsupported input: '+k);
  const {planet,shaka,mandaVikala,spashtaVikala,secondCenterVikala,meanShighraCenterVikala,comparisonKarnaVikala}=input;
+ if(!['mangala','budha','guru','shukra','shani'].includes(planet))throw new Error('planet must be one of the five tara grahas');
+ if(!Number.isSafeInteger(shaka))throw new Error('shaka must be a safe integer');
  for(const [k,n] of Object.entries({mandaVikala,spashtaVikala,secondCenterVikala}))assertInteger(k,n,{min:0,max:CIRCLE-1});
  const inner=['budha','shukra'].includes(planet);
  if(inner)assertInteger('meanShighraCenterVikala',meanShighraCenterVikala,{min:0,max:CIRCLE-1});
