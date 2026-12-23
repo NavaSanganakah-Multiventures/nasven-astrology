@@ -18,3 +18,11 @@ test('explicit unsupported epoch/cycle cases and source input validation',()=>{
  assert.throws(()=>purvaShakaAharganaKhemraj({...args,gataTithi:30}));
  assert.throws(()=>purvaShakaMadhyamaKhemraj({chakra:1.5,dhruvaVikala:0,kshepakaVikala:0,aharganotpannaVikala:0}));
 });
+
+test('generic born angle must be normalized; Sun wrapper removes complete revolutions',()=>{
+ assert.throws(()=>purvaShakaMadhyamaKhemraj({chakra:1,dhruvaVikala:0,kshepakaVikala:0,aharganotpannaVikala:1296000}),/aharganotpannaVikala/);
+ const r=purvaShakaSuryaKhemraj({shaka:1440,gataMasa:0,gataTithi:0});
+ assert.ok(r.ahargana>366);
+ assert.ok(r.aharganotpannaVikala>=0 && r.aharganotpannaVikala<1296000);
+ assert.equal(r.grahaVikala,(r.originVikala-r.aharganotpannaVikala+1296000)%1296000);
+});

@@ -24,10 +24,10 @@ export function purvaShakaAharganaKhemraj({shaka,gataMasa,gataTithi}={}){
  return {years,chakra,shesha,madhyamaMasagana,adhikaMasa,masagana,madhyamaAhargana,kshayaDina,ahargana,varaIndex,vara:VARAS[varaIndex]};
 }
 /** p209 shloka3: source dhruva×chakra + kshepaka − aharganotpanna graha, then normalized.
- * All angles in integer vikala, no implicit modern constants; correct source values supplied explicitly.
+ * All angles in normalized integer vikala, no implicit modern constants; correct source values supplied explicitly.
  */
 export function purvaShakaMadhyamaKhemraj({chakra,dhruvaVikala,kshepakaVikala,aharganotpannaVikala}={}){
- i('chakra',chakra,0);i('dhruvaVikala',dhruvaVikala,0,CIRCLE-1);i('kshepakaVikala',kshepakaVikala,0,CIRCLE-1);i('aharganotpannaVikala',aharganotpannaVikala,0);
+ i('chakra',chakra,0);i('dhruvaVikala',dhruvaVikala,0,CIRCLE-1);i('kshepakaVikala',kshepakaVikala,0,CIRCLE-1);i('aharganotpannaVikala',aharganotpannaVikala,0,CIRCLE-1);
  const dhruvaChakraVikala=check(chakra*dhruvaVikala);
  const originVikala=mod(check(dhruvaChakraVikala+kshepakaVikala),CIRCLE);
  const grahaVikala=mod(check(originVikala-aharganotpannaVikala),CIRCLE);
@@ -36,8 +36,8 @@ export function purvaShakaMadhyamaKhemraj({chakra,dhruvaVikala,kshepakaVikala,ah
 /** p209 actual Sun example: source dhruva0|1|49|11 and kshepaka11|19|41|0. */
 export function purvaShakaSuryaKhemraj({shaka,gataMasa,gataTithi}={}){
  const day=purvaShakaAharganaKhemraj({shaka,gataMasa,gataTithi});
- // Source pp10–11 verified aharganotpanna Sun helper; round existing full-vikala output only for unit conversion.
- const aharganotpannaVikala=check(Math.round(madhyamaSuryaBudhaShukra(day.ahargana).totalDeg*3600));
+ // Source pp10–11 verified aharganotpanna Sun helper; convert to full vikala then remove complete revolutions.
+ const aharganotpannaVikala=mod(check(Math.round(madhyamaSuryaBudhaShukra(day.ahargana).totalDeg*3600)),CIRCLE);
  const r=purvaShakaMadhyamaKhemraj({chakra:day.chakra,dhruvaVikala:3600+49*60+11,kshepakaVikala:11*108000+19*3600+41*60,aharganotpannaVikala});
  return {...day,aharganotpannaVikala,...r};
 }
