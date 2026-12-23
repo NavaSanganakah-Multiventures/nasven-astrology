@@ -3,20 +3,24 @@
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { degreesToDms } from '../src/core/units.mjs';
-import { madhyamaSuryaBudhaShukra } from '../src/madhyamadhikara/surya-budha-shukra.mjs';
-import { madhyamaChandra } from '../src/madhyamadhikara/chandra.mjs';
-import { madhyamaChandraUchcha } from '../src/madhyamadhikara/chandrochcha-rahu.mjs';
-import { madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
 import { sphutaRaviKhemraj,sphutaChandraKhemraj } from '../src/sphutadhikara/manda-khemraj.mjs';
+const baseDependencies=[
+  ['../src/madhyamadhikara/surya-budha-shukra.mjs',49],
+  ['../src/madhyamadhikara/chandra.mjs',50],
+  ['../src/madhyamadhikara/chandrochcha-rahu.mjs',50],
+  ['../src/madhyamadhikara/dhruva.mjs',49]
+];
 const dependencies=[
   ['../src/core/ayanamsha.mjs',52],
   ['../src/sphutadhikara/ravi-chandra-samskara.mjs',52],
   ['../src/panchanga/limbs-khemraj.mjs',53],
   ['../src/core/akshansha.mjs',52]
 ];
-for(const [path,pr] of dependencies){
+for(const [path,pr] of [...baseDependencies,...dependencies]){
   try{await access(new URL(path,import.meta.url));}catch{throw new Error(`संयुक्त परीक्षण के लिये पहले PR #${pr} का स्रोत स्थानीय overlay में चाहिये: ${path}`);}
 }
+const [{madhyamaSuryaBudhaShukra},{madhyamaChandra},{madhyamaChandraUchcha},{madhyamaFromParts}]=
+  await Promise.all(baseDependencies.map(([path])=>import(path)));
 const [{ayanamshaFromShaka},{triphalaChandra,raviSphutaGatiKhemraj,chandraSphutaGatiKhemraj},{panchangaLimbsKhemraj},{charaFromSayana}]=
   await Promise.all(dependencies.map(([path])=>import(path)));
 if(typeof charaFromSayana!=='function')throw new Error('संयुक्त परीक्षण के लिये PR #52 का नया चर-सूत्र चाहिए');
@@ -26,9 +30,9 @@ const mean=(born,planet)=>madhyamaFromParts({aharganaBornDeg:born%360,planet,cha
 const su=mean(madhyamaSuryaBudhaShukra(ahargana).totalDeg,'surya');
 const mo=mean(madhyamaChandra(ahargana).totalDeg,'chandra');
 const cu=mean(madhyamaChandraUchcha(ahargana).totalDeg,'chandraUchcha');
-assert.deepEqual(su.dms,parts(1,4,13,42),'PR49 मध्यम रवि');
-assert.deepEqual(mo.dms,parts(6,20,10,24),'PR50 मध्यम चन्द्र');
-assert.deepEqual(cu.dms,parts(10,14,54,43),'PR50 चन्द्रोच्च');
+assert.deepEqual(su.dms,parts(1,4,13,42),'संयुक्त परीक्षण के लिये PR #49 का संशोधित मध्यम रवि चाहिए');
+assert.deepEqual(mo.dms,parts(6,20,10,24),'संयुक्त परीक्षण के लिये PR #50 का संशोधित मध्यम चन्द्र चाहिए');
+assert.deepEqual(cu.dms,parts(10,14,54,43),'संयुक्त परीक्षण के लिये PR #50 का संशोधित चन्द्रोच्च चाहिए');
 const ravi=sphutaRaviKhemraj(su.reducedDeg);
 const ayana=ayanamshaFromShaka(shaka).degrees;
 const chara=charaFromSayana(ravi.totalDeg+ayana,5+45/60);
