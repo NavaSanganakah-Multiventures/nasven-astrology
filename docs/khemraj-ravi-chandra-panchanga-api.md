@@ -1,9 +1,9 @@
 # रवि, चन्द्र और पंचाङ्ग का संयुक्त स्रोत-आधारित JavaScript API
 
-प्रमाण: [1925 खेमराज, रामस्वरूप भारद्वाज, 232-पृष्ठ प्रति](https://archive.org/details/grah-laghav-1925-khemraj-publications), मुद्रित पृ.10–13, 20–31 (PDF26–29, 36–47)। पहले [काशी के संयुक्त प्रमाण](45-khemraj-kashi-chain.md) में जो अलग helper श्रृंखला थी, उसे अब reuse करने योग्य API बनाया है। यह नया सूत्र नहीं है।
+प्रमाण: [1925 खेमराज, रामस्वरूप भारद्वाज, 232-पृष्ठ प्रति](https://archive.org/details/grah-laghav-1925-khemraj-publications), मुद्रित पृ.10–13, 20–31 (PDF26–29, 36–47)। पहले [काशी के संयुक्त प्रमाण](45-khemraj-kashi-chain.md) में जो अलग helper श्रृंखला थी, उसे अब reuse करने योग्य API बनाया है। यह नया सूत्र नहीं है। नीचे का उदाहरण `docs/` से चलाने के लिए है।
 
 ```js
-import {raviChandraPanchangaKhemraj} from './src/api/ravi-chandra-panchanga-khemraj.mjs';
+import {raviChandraPanchangaKhemraj} from '../src/api/ravi-chandra-panchanga-khemraj.mjs';
 
 const r = raviChandraPanchangaKhemraj({
   shaka: 1534, chakra: 8, ahargana: 1521,
