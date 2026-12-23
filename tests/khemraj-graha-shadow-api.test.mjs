@@ -31,3 +31,24 @@ test('explicit geometry, source horizon boundary, and incompatible measurements'
  assert.throws(()=>grahaNightFromShadowKhemraj({...inverse,nataDirection:'unknown'}),/east or west/);
  assert.throws(()=>grahaNightFromShadowKhemraj({...inverse,moon:false}),/applies only/);
 });
+
+test('source horizon and nonpositive haar return no shadow; inconsistent elapsed still rejected',()=>{
+ const at=elapsedPala=>grahaShadowFromElapsedKhemraj({...forward,elapsedParts:{bhogyaPala:elapsedPala+9,bhuktaPala:0,intermediateUdayaPala:[]}});
+ for(const elapsed of [0,1948]){
+  const r=at(elapsed);assert.equal(r.shadow,null);assert.equal(r.shadowUnavailableReason,'source horizon');
+ }
+ assert.equal(at(1947).shadowUnavailableReason,'nonpositive source haar');
+ assert.throws(()=>at(1949),/below horizon/);
+});
+test('inverse mean haar does not require positive quantized transit haar',()=>{
+ const large=grahaNightFromShadowKhemraj({...inverse,geometry:{signedSharaPratiAngula:0,palabhaPratiAngula:60000,signedCharaPala:0},shadowPratiAngula:2880000});
+ assert.equal(large.geometry.charaPala,0);
+ assert.ok(Math.abs(large.signedNataPala)<=900);
+});
+test('lunar correction, polar day/night, missing measurement and unsafe numeric inputs',()=>{
+ assert.equal(grahaNightFromShadowKhemraj({...inverse,estimatedNightPala:570}).night.nightElapsedPala,604);
+ for(const sign of [-1,1])assert.throws(()=>grahaShadowFromElapsedKhemraj({...forward,geometry:{signedSharaPratiAngula:sign*1440,palabhaPratiAngula:60,signedCharaPala:sign*899}}),/finite day and night/);
+ const {shadowPratiAngula,...missing}=inverse;
+ assert.throws(()=>grahaNightFromShadowKhemraj(missing),/exactly one/);
+ for(const x of [NaN,1.5,Number.MAX_SAFE_INTEGER])assert.throws(()=>grahaShadowFromElapsedKhemraj({...forward,geometry:{...geometry,palabhaPratiAngula:x}}),/palabhaPratiAngula/);
+});

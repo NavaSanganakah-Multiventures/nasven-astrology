@@ -3,8 +3,10 @@
 import {assertInteger} from '../core/validate.mjs';
 import {grahaShadowVisibilityKhemraj,grahaElapsedFromRisingKhemraj,grahaDayLengthKhemraj,grahaNataKhemraj,grahaElapsedFromNataKhemraj,reflectedGrahaShadowKhemraj,grahaRiseRelativeSunsetKhemraj,grahaNightElapsedKhemraj,nightlyEventTimeKhemraj} from '../astodaya/night-khemraj.mjs';
 import {akshaKarnaKhemraj} from '../triprashna/time-shadow-khemraj.mjs';
-import {haarFromNataKhemraj,shadowDividendKhemraj,shadowFromHaarKhemraj,nataFromShadowKhemraj} from '../triprashna/haar-shadow-khemraj.mjs';
+import {madhyamaHaarKhemraj,haarFromNataKhemraj,shadowDividendKhemraj,shadowFromHaarKhemraj,nataFromShadowKhemraj} from '../triprashna/haar-shadow-khemraj.mjs';
 const C=1296000,DAY=3600;
+// Numeric safety bound: measured pratiangula squared must fit a safe integer.
+const MAX_PALABHA=Math.floor(Math.sqrt(Number.MAX_SAFE_INTEGER));
 function keys(input,required,optional=[]){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(!required.includes(k)&&!optional.includes(k))throw new Error('Unsupported input: '+k);
@@ -16,7 +18,7 @@ function sourceGeometry(input){
  const {signedSharaPratiAngula,palabhaPratiAngula,signedCharaPala}=input;
  assertInteger('signedCharaPala',signedCharaPala,{min:-899,max:899});
  // Source shadow dividend requires a strictly positive measured palabha.
- assertInteger('palabhaPratiAngula',palabhaPratiAngula,{min:1,max:Number.MAX_SAFE_INTEGER});
+ assertInteger('palabhaPratiAngula',palabhaPratiAngula,{min:1,max:MAX_PALABHA});
  const maxSafeShara=Math.floor(Number.MAX_SAFE_INTEGER/palabhaPratiAngula);
  assertInteger('signedSharaPratiAngula',signedSharaPratiAngula,{min:-maxSafeShara,max:maxSafeShara});
  const day=grahaDayLengthKhemraj(input);
@@ -51,9 +53,18 @@ export function grahaShadowFromElapsedKhemraj(input){
  if(!grahaShadowVisibilityKhemraj({eastCorrectedGrahaVikala,lagnaVikala}))return {source:'grahalaghava-khemraj-1925',sourceGeometryVisible:false,shadow:null};
  const elapsedPala=grahaElapsedFromRisingKhemraj({grahaBhogyaPala:elapsedParts.bhogyaPala,lagnaBhuktaPala:elapsedParts.bhuktaPala,intermediateUdayaPala:elapsedParts.intermediateUdayaPala,moon});
  const signedNataPala=grahaNataKhemraj({elapsedPala,dayLengthPala:g.day.dayLengthPala});
- const haar=haarFromNataKhemraj({charaPala:g.charaPala,nataGhati:Math.abs(signedNataPala)/60,akshaKarnaAngula:g.akshaKarnaAngula,uttaraGola:g.uttaraGola});
+ const common={source:'grahalaghava-khemraj-1925',sourceGeometryVisible:true,geometry:g,elapsedPala,signedNataPala};
+ if(elapsedPala===0||elapsedPala===g.day.dayLengthPala)return {...common,haar:null,shadow:null,shadowUnavailableReason:'source horizon'};
+ let haar;
+ try{
+  haar=haarFromNataKhemraj({charaPala:g.charaPala,nataGhati:Math.abs(signedNataPala)/60,akshaKarnaAngula:g.akshaKarnaAngula,uttaraGola:g.uttaraGola});
+ }catch(e){
+  // Do not suppress unrelated input/arithmetic errors.
+  if(!(e instanceof Error)||!e.message.startsWith('हार धनात्मक नहीं'))throw e;
+  return {...common,haar:null,shadow:null,shadowUnavailableReason:'nonpositive source haar'};
+ }
  const shadow=shadowFromHaarKhemraj({dividend:g.dividend.dividend,haar:haar.haar});
- return {source:'grahalaghava-khemraj-1925',sourceGeometryVisible:true,geometry:g,elapsedPala,signedNataPala,haar,shadow};
+ return {...common,haar,shadow};
 }
 /** pp162–164 inverse from measured shadow (or reflected distance and eye height),
  * explicit east/west nata and source rise-time components, to night elapsed.
@@ -74,8 +85,8 @@ export function grahaNightFromShadowKhemraj(input){
  }
  assertInteger('shadowPratiAngula',measuredShadowPratiAngula,{min:0,max:Number.MAX_SAFE_INTEGER});
  const g=sourceGeometry(geometry);
- // Mean haar does not depend on nata; use the same source helper at transit.
- const madhyamaHaar=haarFromNataKhemraj({charaPala:g.charaPala,nataGhati:0,akshaKarnaAngula:g.akshaKarnaAngula,uttaraGola:g.uttaraGola}).madhyamaHaar;
+ // Mean haar does not depend on nata or a valid quantized transit haar.
+ const madhyamaHaar=madhyamaHaarKhemraj({charaPala:g.charaPala,uttaraGola:g.uttaraGola});
  const nata=nataFromShadowKhemraj({shadowAngula:measuredShadowPratiAngula/60,dividend:g.dividend.dividend,madhyamaHaar,akshaKarnaAngula:g.akshaKarnaAngula});
  const signedNataPala=(nataDirection==='west'?1:-1)*Math.round(nata.nataGhati*60)||0;
  if(Math.abs(signedNataPala)>g.day.halfDayPala)throw new Error('Inferred nata lies outside source day');
