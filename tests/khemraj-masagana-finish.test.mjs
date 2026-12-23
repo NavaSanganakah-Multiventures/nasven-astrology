@@ -44,3 +44,14 @@ test('p126 solar bimba from source haar 30;40 and Sun center 28;06;17',()=>{
   assert.equal(r.sunPratiAngula,10*60+29);
   assert.equal(r.moonPratiAngula,10*60+46);
 });
+
+test('positive sub-unit grasa keeps source geometric possibility distinct from integer magnitude',()=>{
+ const lunar=eclipseMonthLunarGrasaKhemraj({haarVikala:v(0,3,20)+3,vyangyaVikala:0});
+ assert.deepEqual(lunar,{grasaPratiAngula:0,possible:true});
+ const solar=eclipseMonthSolarGrasaKhemraj({nataVikala:0,vyangyaVikala:v(0,7)-1});
+ assert.equal(solar.grasaPratiAngula,0);assert.equal(solar.possible,true);
+});
+test('p110 fractional third-month term preserves the swami revolution boundary',()=>{
+ assert.deepEqual(eclipseMonthSwamiKhemraj({masagana:26,cycle:4}),{revolutions:5,remainder:0,swami:'ब्रह्मा'});
+ // floor(m/3) would produce remainder 1 here; use the fractional source term consistently.
+});
