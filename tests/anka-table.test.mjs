@@ -86,8 +86,8 @@ test('मान्य चरण (१५°, १०°, ५°) सही संख�
   assert.ok(Math.abs(phalaFromTable(45, new Array(19).fill(100), 5).phala - 10) < 1e-9);   // १००/१०
 });
 
-// --- ०°–१८०° वाली शीघ्र-सारणियाँ (पुस्तक पृ.50) ---
-test('पाँचों शीघ्र-सारणियाँ पृ.50 के कोष्ठक से — १३ खाने, ०°–१८०°', () => {
+// --- ०°–१८०° वाली शीघ्र-सारणियाँ (स्वीकृत पुस्तक पृ.32–35) ---
+test('पाँचों शीघ्र-सारणियाँ पृ.32–35 के श्लोक व कोष्ठक से — १३ खाने, ०°–१८०°', () => {
   for (const [p, t] of Object.entries(SHIGHRA_ANKA)) {
     assert.equal(t.length, 13, p);
     assert.equal(t[0], 0, `${p}: पहला ०`);
@@ -96,12 +96,12 @@ test('पाँचों शीघ्र-सारणियाँ पृ.50 क�
   }
 });
 
-test('सारणियों के शिखर पुस्तक जैसे: मङ्गल ४०.०°, बुध २१.२°, गुरु १०.८°, शुक्र ४८.३°, शनि ५.७°', () => {
+test('सारणियों के शिखर पुस्तक जैसे: मङ्गल ४०.०°, बुध २१.२°, गुरु १०.८°, शुक्र ४६.१°, शनि ५.७°', () => {
   const peak = p => Math.max(...SHIGHRA_ANKA[p]) / 10;
   assert.equal(peak('mangala'), 40.0);
   assert.equal(peak('budha'), 21.2);
   assert.equal(peak('guru'), 10.8);
-  assert.equal(peak('shukra'), 48.3);
+  assert.equal(peak('shukra'), 46.1);
   assert.equal(peak('shani'), 5.7);
 });
 

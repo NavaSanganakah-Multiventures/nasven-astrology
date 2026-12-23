@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { taraJanya, JANYA_PLANETS } from '../src/madhyamadhikara/tara-janya.mjs';
 
-test('तीन ग्रहों के जन्य-सूत्र जुड़े हैं', () => {
+test('पाँच ग्रहों के जन्य-सूत्र जुड़े हैं', () => {
   assert.deepEqual(JANYA_PLANETS.sort(), ['budha', 'guru', 'mangala', 'shani', 'shukra']);
 });
 
@@ -44,4 +44,15 @@ test('पृ.16 का शनि-उदाहरण: १५२१ ÷ ३० = �
 test('सुरक्षा — अज्ञात ग्रह व अमान्य अहर्गण', () => {
   assert.throws(() => taraJanya('rahu', 1521), /नहीं जुड़ा/);
   assert.throws(() => taraJanya('guru', -1), /ahargana/);
+});
+
+test('पुष्ट मुद्रित पृ.14–17 के पांचों अहर्गणोत्पन्न उदाहरण, अहर्गण 1521', () => {
+  const expected = {
+    mangala: { rashi: 2, amsha: 17, kala: 3, vikala: 13 },
+    budha: { rashi: 1, amsha: 15, kala: 17, vikala: 50 },
+    guru: { rashi: 4, amsha: 6, kala: 23, vikala: 17 },
+    shukra: { rashi: 7, amsha: 7, kala: 48, vikala: 35 },
+    shani: { rashi: 1, amsha: 20, kala: 51, vikala: 45 },
+  };
+  for (const [planet, dms] of Object.entries(expected)) assert.deepEqual(taraJanya(planet, 1521).dms, dms, planet);
 });

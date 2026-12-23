@@ -4,8 +4,12 @@ import {sthulaKrantiKhemraj,bhujaFromSthulaKrantiKhemraj} from './kranti-khemraj
 const q3600=n=>Math.floor(n*3600+1e-9)/3600;
 const q60=n=>Math.floor(n*60+1e-9)/60;
 function positive(name,v){assertFinite(name,v);if(v<=0)throw new Error(`${name} धनात्मक चाहिए`);return v;}
+function validBounds(dinardhaGhati,parakhyaDeg){
+  positive('dinardhaGhati',dinardhaGhati);positive('parakhyaDeg',parakhyaDeg);
+  if(dinardhaGhati>30||parakhyaDeg>24)throw new Error('दिनार्ध या पराख्य परास से बाहर');
+}
 function angles(unnataGhati,dinardhaGhati,parakhyaDeg){
-  assertNonNegative('unnataGhati',unnataGhati);positive('dinardhaGhati',dinardhaGhati);positive('parakhyaDeg',parakhyaDeg);
+  assertNonNegative('unnataGhati',unnataGhati);validBounds(dinardhaGhati,parakhyaDeg);
   if(unnataGhati>dinardhaGhati||parakhyaDeg>24)throw new Error('उन्नतकाल या पराख्य परास से बाहर');
   const bhuja=q3600(unnataGhati*90/dinardhaGhati);
   const kranti=sthulaKrantiKhemraj(bhuja).magnitude;
@@ -20,7 +24,7 @@ export function karnaFromUnnataKhemraj({unnataGhati,dinardhaGhati,parakhyaDeg}={
 }
 /** श्लोक 18, पृ.73–74: इष्टकर्ण से उन्नतकाल। */
 export function unnataFromKarnaKhemraj({karnaAngula,dinardhaGhati,parakhyaDeg}={}){
-  positive('karnaAngula',karnaAngula);positive('dinardhaGhati',dinardhaGhati);positive('parakhyaDeg',parakhyaDeg);
+  positive('karnaAngula',karnaAngula);validBounds(dinardhaGhati,parakhyaDeg);
   const kranti=q3600(q3600(6912/karnaAngula)/parakhyaDeg);
   const bhuja=bhujaFromSthulaKrantiKhemraj(kranti);
   return {kranti,bhuja,unnataGhati:q3600(bhuja*dinardhaGhati/90)};
@@ -33,7 +37,7 @@ export function yantraFromUnnataKhemraj({unnataGhati,dinardhaGhati,parakhyaDeg}=
 }
 /** श्लोक 20, पृ.75: यन्त्रजोन्नतांश से उन्नतकाल; पूर्व/पश्चिम कपाल अलग। */
 export function unnataFromYantraKhemraj({yantraDeg,dinardhaGhati,parakhyaDeg}={}){
-  assertNonNegative('yantraDeg',yantraDeg);positive('dinardhaGhati',dinardhaGhati);positive('parakhyaDeg',parakhyaDeg);
+  assertNonNegative('yantraDeg',yantraDeg);validBounds(dinardhaGhati,parakhyaDeg);
   if(yantraDeg>90)throw new Error('यन्त्रजोन्नतांश अधिकतम 90 अंश');
   const yantraKranti=sthulaKrantiKhemraj(yantraDeg).magnitude;
   const kranti=q3600(q3600(yantraKranti*24)/parakhyaDeg);
@@ -57,6 +61,7 @@ export function yantraFromKarnaKhemraj(karnaAngula){
 /** श्लोक 23, पृ.77–78: दिग्भुज; उत्तर धन, दक्षिण ऋण। */
 export function digBhujaKhemraj({krantiDeg,akshaKarnaAngula,shadowKarnaAngula,palabhaAngula}={}){
   assertFinite('krantiDeg',krantiDeg);positive('akshaKarnaAngula',akshaKarnaAngula);positive('shadowKarnaAngula',shadowKarnaAngula);assertNonNegative('palabhaAngula',palabhaAngula);
+  if(Math.abs(krantiDeg)>24)throw new Error('क्रान्ति परास से बाहर');
   const magnitude=q60(Math.abs(krantiDeg)*akshaKarnaAngula*shadowKarnaAngula/350);
   const madhyamaBhuja=Math.sign(krantiDeg)*magnitude;
   const signedAngula=madhyamaBhuja-2*palabhaAngula;

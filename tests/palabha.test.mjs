@@ -12,12 +12,12 @@ test('पलभा = १२ × tan(अक्षांश) — लंका प�
   assert.ok(Math.abs(palabhaAngula(45) - 12) < 1e-9);
 });
 
-test('चरखंड — पलभा के ×१०, ×८, ×३ अनुपात (पृ.44)', () => {
-  const k = charaKhanda(6);       // पलभा ६ अंगुल
-  assert.equal(k.length, 3);
-  assert.ok(Math.abs(k[0].angula + k[0].vikala / 60 - 6) < 1e-9);    // ×१०/१०
-  assert.ok(Math.abs(k[1].angula + k[1].vikala / 60 - 4.8) < 1e-9);  // ×८/१०
-  assert.ok(Math.abs(k[2].angula + k[2].vikala / 60 - 1.8) < 1e-9);  // ×३/१०
+test('चरखंड — खेमराज पृ.21 का काशी उदाहरण: पलभा 5 अंगुल 45 प्रत्यंगुल', () => {
+  const k = charaKhanda(5 + 45 / 60);
+  const values = k.map(x => x.angula + x.vikala / 60);
+  assert.ok(Math.abs(values[0] - 57.5) < 1e-9);
+  assert.ok(Math.abs(values[1] - 46) < 1e-9);
+  assert.ok(Math.abs(values[2] - (19 + 10 / 60)) < 1e-9);
 });
 
 test('सुरक्षा — अमान्य अक्षांश/पलभा', () => {

@@ -1,28 +1,13 @@
-// बुधकेन्द्र — ग्रहलाघव 1925, मुद्रित पृ.14 (श्लोक १२)
-//
-// शब्दश: "अहर्गणको ३ तीनसे गुणा करके जो गुणन फल हो उसको अंशात्मक माने, उसमें २८ का भाग दिया तब जो
-// लब्धि मिले उसको अंशादि माने, वह उस पूर्वोक्त गुणन फलमें युक्त कर देय और उसमें ३८ का भाग देकर जो
-// कलादि लब्धि मिले उसको घटा देय जो शेष रहे सो अहर्गणोत्पन्न बुधकेन्द्र होता है ॥१२॥"
-//
-//   A = अहर्गण × ३
-//   अंशादि = A ÷ २८  (डिग्री, जोड़ना)
-//   कलादि  = A ÷ ३८  (कला, घटाना)
-//   जन्य बुधकेन्द्र = A + अंशादि − कलादि
-//
-// पुस्तक का उदाहरण: अहर्गण १५२१ → A = ४५६३ ✓ ("अहर्गण १५२१ को ३ से गुणा किया तब ४५६३ अंशात्मक हुए")
-import { normalizeDegrees, assertNonNegative } from '../core/validate.mjs';
-import { degreesToDms, rashiOf } from '../core/units.mjs';
+// बुधकेन्द्र — खेमराज 1925, रामस्वरूप भारद्वाज, मुद्रित पृ.14–15 (PDF 30–31)。
+// 1521 × 3 = 4563; 4563/28 = 162।57।51; 1521/38 = 40 कला 1 विकला।
+// अहर्गणोत्पन्न बुधकेन्द्र 1।15।17।50; अंतिम कला-पद में मूल अहर्गण ही लगता है।
+// एक ही मूल गणना taraJanya में है; यह पुराने API का संगत wrapper है।
+import { taraJanya } from './tara-janya.mjs';
 
 export const BUDHA_KENDRA_GUNAK = { gunaka: 3, amshaDivisor: 28, kalaDivisor: 38 };
 
 export function budhaKendra(ahargana) {
-  assertNonNegative('ahargana', ahargana);
-  const A = ahargana * BUDHA_KENDRA_GUNAK.gunaka;
-  const amsha = A / BUDHA_KENDRA_GUNAK.amshaDivisor;
-  const kalaDeg = A / BUDHA_KENDRA_GUNAK.kalaDivisor / 60;
-  const raw = A + amsha - kalaDeg;
-  const deg = normalizeDegrees(raw);
-  return { A, amshaDeg: amsha, kalaDeg, rawDeg: raw, deg, dms: degreesToDms(deg), rashi: rashiOf(deg) };
+  return taraJanya('budha', ahargana);
 }
 
-export const STATUS = 'PARTIAL';   // विधि पढ़ी; पुस्तक के अंतिम अंक से मिलान बाकी (OCR कमज़ोर)
+export const STATUS = 'IMPLEMENTED'; // केवल अहर्गणोत्पन्न बुधकेन्द्र, मुद्रित उदाहरण से पुष्ट।
