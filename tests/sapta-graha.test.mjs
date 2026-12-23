@@ -97,3 +97,12 @@ test('अहर्गण 0 और 0.25 पर सीमा-सुरक्षि
   }
   assert.throws(() => sphutaGatiNumerical('chandra', { ahargana: -1, chakra: 46 }), /ahargana/);
 });
+
+test('सामान्य अहर्गण 303 पर पूर्ववत् केन्द्रित एक-दिवसीय स्पष्ट गति', () => {
+  const a = saptaGraha({ ahargana: 302.5, chakra: 46 });
+  const b = saptaGraha({ ahargana: 303.5, chakra: 46 });
+  for (const p of ['chandra','mangala','budha','guru','shukra','shani','rahu','ketu']) {
+    const delta = ((b.graha[p].udayaDeg - a.graha[p].udayaDeg + 540) % 360) - 180;
+    assert.ok(Math.abs(sphutaGatiNumerical(p, { ahargana: 303, chakra: 46 }) - delta) < 1e-9, p);
+  }
+});
