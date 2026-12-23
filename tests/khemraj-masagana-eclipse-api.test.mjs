@@ -57,3 +57,18 @@ test('p122 east before noon subtracts, west after noon adds source correction',(
  assert.equal(masaganaSolarNataKhemraj({...args,amantaPala:1009}).correctionVikala,450);
  assert.equal(masaganaSolarNataKhemraj({...args,amantaPala:1008}).correctionVikala,0);
 });
+
+test('derived location validation and independent synthetic month seed with nonzero vara',()=>{
+ const {solarNataVikala,...seed}=solar;
+ const location={dayHalfPala:1008,latitudeVikala:91602};
+ assert.throws(()=>masaganaEclipseKhemraj({...lunar,solarNataLocation:location}),/solarNataLocation applies only/);
+ for(const dayHalfPala of [0,1800,1008.5])assert.throws(()=>masaganaEclipseKhemraj({...seed,solarNataLocation:{...location,dayHalfPala}}),/dayHalfPala/);
+ for(const latitudeVikala of [324000,-324000,91602.5])assert.throws(()=>masaganaEclipseKhemraj({...seed,solarNataLocation:{...location,latitudeVikala}}),/latitudeVikala/);
+ // Synthetic source month, not a second independently printed eclipse. Vara
+ // 5330 includes one entire 3600-pala day. Noon offset 1730-1008 =722.
+ const r=masaganaEclipseKhemraj({...seed,elapsedMonths:4,solarNataLocation:location});
+ assert.equal(r.time.vara,5330);assert.equal(r.solarNata.noonOffsetPala,722);
+ assert.equal(r.solarNata.correctionVikala,722*450);
+ assert.equal(masaganaEclipseKhemraj(lunar).solarNata,null);
+ assert.equal(masaganaEclipseKhemraj(solar).solarNata,null);
+});

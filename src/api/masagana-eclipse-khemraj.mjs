@@ -7,14 +7,18 @@ import {eclipseMasaganaKhemraj,eclipseMonthMeanKhemraj,eclipseMonthChalanaKhemra
 import {eclipseMonthTrueKhemraj,eclipseMonthBimbaKhemraj,eclipseMonthPossibilityKhemraj,eclipseMonthLunarGrasaKhemraj,eclipseMonthSolarGrasaKhemraj,eclipseMonthSwamiKhemraj,eclipseMonthMoonKhemraj} from '../masagana/eclipse-finish-khemraj.mjs';
 const KEYS=['shaka','elapsedMonths','phase','sunKshepakaExample','signedCharaVikala','signedYojana','solarNataVikala','solarNataLocation'];
 const CIRCLE=1296000;
+const SOURCE_DAY_PALA=3600;
 const mod=n=>((n%CIRCLE)+CIRCLE)%CIRCLE;
 /** p126: signed elapsed from noon (pala) /4 interpreted as rashi, so
  * 450 vikala per pala; add to source Sun, add source ayanamsha, then kranti
  * minus latitude (north-positive). Known source daytime only. */
 export function masaganaSolarNataKhemraj({shaka,sunVikala,amantaPala,dayHalfPala,latitudeVikala}={}){
   assertInteger('sunVikala',sunVikala,{min:0,max:CIRCLE-1});
-  assertInteger('dayHalfPala',dayHalfPala,{min:1,max:1799});
-  assertInteger('amantaPala',amantaPala,{min:0,max:2*dayHalfPala});
+  // 1800 pala of HALF-day is continuous 24h daylight, not equinox.
+  // The source sunrise–sunset model requires a positive night as well.
+  assertInteger('dayHalfPala',dayHalfPala,{min:1,max:SOURCE_DAY_PALA/2-1});
+  assertInteger('amantaPala',amantaPala,{min:0,max:SOURCE_DAY_PALA-1});
+  if(amantaPala>2*dayHalfPala)throw new Error('amantaPala outside supplied dayHalfPala daytime interval');
   assertInteger('latitudeVikala',latitudeVikala,{min:-323999,max:323999});
   const ayanamsha=calculateAyanamshaKhemraj({shaka});
   const noonOffsetPala=amantaPala-dayHalfPala;
@@ -22,6 +26,8 @@ export function masaganaSolarNataKhemraj({shaka,sunVikala,amantaPala,dayHalfPala
   const correctedSunVikala=mod(sunVikala+correctionVikala);
   const sayanaDeg=mod(correctedSunVikala+Math.round(ayanamsha.degrees*3600))/3600;
   const kranti=krantiKhemraj(sayanaDeg);
+  // krantiKhemraj already truncates to whole vikala. Round the degree
+  // representation back to its integer; do not truncate a second time.
   const nataVikala=Math.round(kranti.deg*3600)-latitudeVikala;
   return {noonOffsetPala,correctionVikala,correctedSunVikala,ayanamsha,kranti,nataVikala};
 }
@@ -54,13 +60,17 @@ export function masaganaEclipseKhemraj(input){
   const truePosition=eclipseMonthTrueKhemraj({sunVikala:time.sun,vyangyaVikala:time.vyangya,sunMandaPhalaVikala:phala.sunMandaPhalaVikala});
   const bimba=eclipseMonthBimbaKhemraj({haarVikala:phala.haarVikala,sunCenterVikala:phala.sunCenterVikala});
   const screening=eclipseMonthPossibilityKhemraj(truePosition.vyangya);
+  // vara is the source running pala count within a seven-day week.
+  // Modulo one 3600-pala sunrise day extracts the local amanta time.
   const solarNata=solar&&computed?masaganaSolarNataKhemraj({shaka,sunVikala:truePosition.sun,
-    amantaPala:time.vara%3600,dayHalfPala:solarNataLocation.dayHalfPala,latitudeVikala:solarNataLocation.latitudeVikala}):null;
+    amantaPala:time.vara%SOURCE_DAY_PALA,dayHalfPala:solarNataLocation.dayHalfPala,latitudeVikala:solarNataLocation.latitudeVikala}):null;
   const magnitude=solar?eclipseMonthSolarGrasaKhemraj({nataVikala:solarNata?.nataVikala??solarNataVikala,vyangyaVikala:truePosition.vyangya}):
     eclipseMonthLunarGrasaKhemraj({haarVikala:phala.haarVikala,vyangyaVikala:truePosition.vyangya});
   const moon=eclipseMonthMoonKhemraj({sunVikala:truePosition.sun,tithi:solar?30:15,haarVikala:phala.haarVikala});
   // Parvanta is exactly a tithi boundary; only nakshatra/yoga are the
   // p124/p126 stated outputs, not next tithi/karana from the limb helper.
+  // Use the source Sun and phase-derived Moon (not noon-adjusted
+  // Sun used solely in the solar nata construction).
   const {nakshatra,yoga}=panchangaLimbsKhemraj({sunDeg:truePosition.sun/3600,moonDeg:moon.moonVikala/3600,
     sunSpeedVikala:moon.sunSpeedVikala,moonSpeedVikala:moon.moonSpeedVikala});
   // p123 worked swami example concerns the purnima. Do not silently use its
