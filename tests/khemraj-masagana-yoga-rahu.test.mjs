@@ -25,3 +25,11 @@ test('strict source limit and validated source input; no actual observational cl
  assert.throws(()=>masaganaParvantaSunKhemraj({solarNakshatraPala:27*3600,rahuVikala:0}));
  assert.throws(()=>masaganaPurnantaRahuKhemraj({masagana:-1,chakra:8}));
 });
+
+test('Rahu rejects count overflow at the specific input boundary',()=>{
+ assert.throws(()=>masaganaPurnantaRahuKhemraj({masagana:0,chakra:Number.MAX_SAFE_INTEGER}),/chakra/);
+ assert.throws(()=>masaganaPurnantaRahuKhemraj({masagana:Number.MAX_SAFE_INTEGER,chakra:0}),/masagana/);
+ const chakra=Math.floor(Number.MAX_SAFE_INTEGER/(7*108000+2*3600+50*60));
+ assert.ok(Number.isSafeInteger(masaganaPurnantaRahuKhemraj({masagana:0,chakra}).cycleTermVikala));
+ assert.throws(()=>masaganaPurnantaRahuKhemraj({masagana:1000,chakra}),/masagana/);
+});
