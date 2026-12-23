@@ -1,0 +1,52 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ishtaDayKhemraj} from '../src/api/ishta-day-khemraj.mjs';
+import {dmsToDegrees} from '../src/core/units.mjs';
+const d=(rashi,amsha,kala,vikala)=>({rashi,amsha,kala,vikala});
+const kashi={shaka:1534,gataMasa:1,gataTithi:14,adhikaAdjustment:0,expectedVaraIndex:0,
+  measuredPalabha:5.75,signedYojana:-64};
+test('p84 source day and ishta, exact Sun/Moon/Rahu plus nine labelled grahas and Panchanga',()=>{
+  const r=ishtaDayKhemraj({...kashi,shaka:1542,gataMasa:8,expectedVaraIndex:2,ishtaPala:2291});
+  assert.equal(r.day.ahargana,636);
+  assert.equal(r.day.chakra,9);
+  assert.equal(r.grahas.surya.speedVikala,3671);
+  assert.equal(r.grahas.chandra.speedVikala,49430);
+  assert.deepEqual(r.grahas.surya.dms,d(8,0,9,26));
+  assert.deepEqual(r.grahas.chandra.dms,d(1,29,36,6));
+  assert.deepEqual(r.grahas.rahu.dms,d(7,28,23,26));
+  assert.deepEqual(r.grahas.ketu.dms,d(1,28,23,26));
+  assert.equal(r.grahas.rahu.speedVikala,-191);
+  assert.equal(r.grahas.ketu.speedVikala,-191);
+  assert.equal(Object.keys(r.grahas).length,9);
+  for(const p of Object.values(r.grahas))assert.ok(p.reference&&Number.isFinite(p.deg));
+  assert.equal(r.panchanga.vara,'बुधवार');
+  assert.equal(r.stages.tara.ahargana,636);
+  assert.deepEqual(r.stages.luminaries.sun.mean.dms,r.stages.tara.sunMean.dms);
+  assert.deepEqual(r.grahas.surya.dms,r.stages.lagna.sun.dms);
+  assert.equal(r.stages.luminaries.sun.chara.signedPala,114);
+});
+test('Kashi source p80–81 Mars and p57–61 daytime and nighttime Lagna',()=>{
+  const mars=ishtaDayKhemraj({...kashi,ishtaPala:3420});
+  assert.equal(mars.day.ahargana,1521);
+  assert.ok(Math.abs(mars.grahas.mangala.deg-dmsToDegrees(11,6,37,29))*3600<3);
+  const earlier=ishtaDayKhemraj({...kashi,ishtaPala:40});
+  assert.deepEqual(earlier.grahas.surya.dms,d(1,5,43,15));
+  assert.deepEqual(earlier.lagna.continuous.nirayanaDms,d(1,10,27,50));
+  const day=ishtaDayKhemraj({...kashi,ishtaPala:630});
+  assert.deepEqual(day.grahas.surya.dms,d(1,5,52,40));
+  assert.ok(Math.abs(day.lagna.continuous.lagnaNirayana-dmsToDegrees(3,6,1,21))*3600<6);
+  const night=ishtaDayKhemraj({...kashi,ishtaPala:3540});
+  assert.equal(night.lagna.night,true);
+  assert.deepEqual(night.grahas.surya.dms,d(1,6,39,7));
+  assert.deepEqual(night.lagna.printedNight.nirayanaDms,d(0,29,37,11));
+  assert.deepEqual(night.lagna.continuous.nirayanaDms,d(0,29,33,1));
+});
+test('zero elapsed retains both distinct lunar chara conventions; civil inputs not silently accepted',()=>{
+  const r=ishtaDayKhemraj({...kashi,ishtaPala:0});
+  assert.match(r.lunarMethod,/whole-chara/);
+  assert.deepEqual(r.stages.luminaries.sourceDay.grahas.chandra.dms,d(6,24,14,54));
+  assert.notEqual(r.grahas.chandra.deg,r.stages.luminaries.sourceDay.grahas.chandra.deg);
+  assert.deepEqual(r.grahas.surya.dms,r.stages.luminaries.sourceDay.grahas.surya.dms);
+  assert.throws(()=>ishtaDayKhemraj({...kashi,ishtaPala:0,date:'2026-12-23'}),/Unsupported input/);
+  assert.throws(()=>ishtaDayKhemraj({...kashi,ishtaPala:3600}),/ishtaPala/);
+});
