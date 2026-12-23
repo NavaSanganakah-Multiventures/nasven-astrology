@@ -31,3 +31,9 @@ test('conjunction now, coincident equal motion, and nonzero sub-pala sign',()=>{
  assert.equal(past.signedIntervalPala,0);assert.equal(past.state,'past');
  assert.throws(()=>grahaYutiTimeKhemraj({...args,firstSpeedVikala:NaN}),/firstSpeedVikala/);
 });
+
+test('invalid planet, paksha and negative bimba explicitly refused',()=>{
+ assert.throws(()=>grahaYutiBimbaKhemraj({planet:'unknown',shighraKarnaVikala:32000}),/unknown tara/);
+ assert.throws(()=>grahaYutiBimbaKhemraj({planet:'mangala',shighraKarnaVikala:5000000}),/negative bimba/);
+ assert.throws(()=>shringonnatiMoonKhemraj({sunVikala:0,tithiPala:3600,paksha:'invalid'}),/paksha/);
+});
