@@ -28,3 +28,11 @@ test('केन्द्र का चिह्न व सामान्यी�
   }
   assert.throws(()=>sphutaChandraKhemraj(10,undefined),/uchchaDeg/);
 });
+
+test('lunar inferred half-vikala tie rounds nonnegative divisor part upward',()=>{
+ const r=sphutaChandraKhemraj(0,6/3600);
+ assert.equal(r.quotientVikala,1);
+ assert.equal(r.productVikala,30);
+ assert.equal(r.productVikala/20,1.5);
+ assert.equal(r.divisorPartVikala,2);
+});
