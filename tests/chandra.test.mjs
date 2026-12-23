@@ -1,18 +1,18 @@
-// मध्यम चन्द्र — ग्रहलाघव, मुद्रित पन्ना 27
+// पुरानी गति और 3328 regression अलग; पुष्ट खेमराज 1925 उदाहरण मुद्रित पृ.12 नीचे है।
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { madhyamaChandra, chandraGatiFromRule, CHANDRA_GATI_DEG } from '../src/madhyamadhikara/chandra.mjs';
 
-test('पृ.27 — चन्द्र की मध्यमा गति १३।१०।३४।५१ = १३.१७६३४७ अंश', () => {
+test('पुराना गति मान — चन्द्र की मध्यमा गति १३।१०।३४।५१ = १३.१७६३४७ अंश', () => {
   assert.ok(Math.abs(CHANDRA_GATI_DEG - 13.176347) < 1e-5, String(CHANDRA_GATI_DEG));
 });
 
-test('पृ.27 — नियम (१४ − १४/१७ − १/१४० कला) से वही गति निकलती है', () => {
+test('पुराना regression — नियम (१४ − १४/१७ − १/१४० कला) से वही गति निकलती है', () => {
   assert.ok(Math.abs(chandraGatiFromRule() - CHANDRA_GATI_DEG) < 5e-5,
     `rule ${chandraGatiFromRule()} vs gati ${CHANDRA_GATI_DEG}`);
 });
 
-test('पृ.27 — बड़े अहर्गण पर भी प्रति-दिन गति वही रहती है', () => {
+test('पुराना regression — बड़े अहर्गण पर भी प्रति-दिन गति वही रहती है', () => {
   for (const A of [1000, 3328, 100000]) {
     const g = madhyamaChandra(A).totalDeg / A;
     assert.ok(Math.abs(g - CHANDRA_GATI_DEG) < 5e-5, `A=${A} g=${g}`);
@@ -45,7 +45,7 @@ test('सुरक्षा — rashi सदा 0–11 में रहता �
 // --- पृ.30 का हल किया उदाहरण (अहर्गण ३३२८), चन्द्र-साधन ---
 import { madhyamaChandra as mc } from '../src/madhyamadhikara/chandra.mjs';
 
-test('पृ.30 — ३३२८ × १४ = ४६५९२, और ४६५९२ ÷ १७ = २७४० अंश ४२ कला २१ विकला', () => {
+test('पुराना regression — ३३२८ × १४ = ४६५९२, और ४६५९२ ÷ १७ = २७४० अंश ४२ कला २१ विकला', () => {
   assert.equal(3328 * 14, 46592);                                   // "अहर्गण ३३२८ को १४ से गुणा करने से ४६५९२"
   const q = 46592 / 17;                                             // २७४०।४२।२१ (पुस्तक का अंक)
   assert.equal(Math.floor(q), 2740);
@@ -53,7 +53,7 @@ test('पृ.30 — ३३२८ × १४ = ४६५९२, और ४६५�
   assert.ok(Math.abs(((q - 2740) * 60 - 42) * 60 - 21) < 1, String(((q - 2740) * 60 - 42) * 60));
 });
 
-test('पृ.30 — दूसरा घटाव २३ कला ४५ विकला है (यानी भाजक १४०, १५० नहीं)', () => {
+test('पुराना regression — दूसरा घटाव २३ कला ४५ विकला है (यानी भाजक १४०, १५० नहीं)', () => {
   const with140 = 3328 / 140;                                       // २३।४५–४६ — पुस्तक का अंक २३।४५
   assert.equal(Math.floor(with140), 23);
   assert.ok(Math.abs((with140 - 23) * 60 - 45) < 2, String((with140 - 23) * 60));
@@ -66,25 +66,16 @@ test('ज्ञात अंतर — पृ.30 का अंतिम अं�
   assert.equal(Math.floor(r.totalDeg), 43851);
 });
 
-// --- 1925 खेमराज संस्करण (पृ.27) का हल किया उदाहरण, अहर्गण १५२१ ---
-test('पृ.27 (1925 खेमराज) — अहर्गण १५२१: १४×१५२१ = २१२९४; ÷१७ घटाकर; ÷१४० कला घटाकर २००४१ अंश १३ कला', () => {
-  // "अहर्गण १५२१ को १४ से गुणा किया तो २१२९४ … १७ भाग देने से … १२५२ अंश ३५ कला १७ विकला को घटाया …
-  //  २००४१ अंश २४ कला ४२ विकला शेष रहा … १४० भाग देकर … १० कला ५१ विकला … घटाया … २००४१।१३।५५"
-  assert.equal(14 * 1521, 21294);
+// --- प्रमाणित 232-पृष्ठ खेमराज 1925, मुद्रित पृ.12 (PDF पृ.28) का उदाहरण ---
+import { madhyamaFromParts } from '../src/madhyamadhikara/dhruva.mjs';
+test('पृ.12 — अहर्गण 1521: अहर्गणोत्पन्न चन्द्र 8।1।13।52', () => {
   const r = madhyamaChandra(1521);
-  assert.ok(Math.abs(r.totalDeg - 20041.2307) < 0.01, String(r.totalDeg));
-  const rem = r.totalDeg - 20041;
-  assert.equal(Math.floor(rem * 60), 13);                       // १३ कला
-  // विकला: हमारा ५०.५, और सही घटाव का फल ५१ है (नीचे टिप्पणी)। सहनशीलता १.५ विकला — कसी हुई।
-  const vikala = (rem * 60 - 13) * 60;
-  assert.ok(Math.abs(vikala - 51) < 1.5, String(vikala));
-  // पुस्तक यहाँ १३।५५ छापती है, पर २००४१।२४।४२ में से १०।५१ घटाने पर ४२−५१ के लिए एक कला उधार लेनी
-  // पड़ती है: १०२−५१ = ५१ विकला, और कला २३−१० = १३ → १३।५१। यानी पुस्तक का ५५ वही "उधार न लेने" की
-  // भूल है जो पृ.30 (MLBD) पर मिली थी। इसलिए यहाँ ५१ सही है, ५५ नहीं।
+  assert.equal(Math.round(r.totalDeg*3600),21294*3600-4509317-651);
+  assert.deepEqual(r.dms, { rashi: 8, amsha: 1, kala: 13, vikala: 52 });
+  assert.equal(r.rashis, 668);
 });
-
-test('पृ.27 (1925) — पुस्तक का "६ राशि" अंक OCR/छपाई की भूल है; सही ६६८ राशि = ८ राशि', () => {
+test('पृ.12 — चक्र 8, ध्रुव व क्षेपक संस्कार से मध्यम चन्द्र 6।20।10।24', () => {
   const r = madhyamaChandra(1521);
-  assert.equal(r.rashis, 668);          // कुल राशियाँ
-  assert.equal(r.rashi, 8);             // ६६८ mod १२
+  const result = madhyamaFromParts({ aharganaBornDeg: r.totalDeg % 360, planet: 'chandra', chakra: 8 });
+  assert.deepEqual(result.dms, { rashi: 6, amsha: 20, kala: 10, vikala: 24 });
 });
