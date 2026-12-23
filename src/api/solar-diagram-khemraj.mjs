@@ -34,6 +34,8 @@ export function solarDiagramKhemraj(input){
   assertInteger('ayanamshaVikala',ayanamshaVikala,{min:0,max:V-1});
   assertInteger('grasaPratiAngula',grasaPratiAngula,{min:60});
   const madhyanataPala=eclipseMadhyanataKhemraj({midPala,dayLengthPala,kind:'solar'});
+  if(midPala===0||midPala===dayLengthPala)throw new Error('Diagram midpoint must lie strictly inside daytime');
+  // Zero measured palabha is meaningful at the equator; aksha is then zero.
   const ayana=ayanaValanaKhemraj({sunDeg:sunVikala/3600,ayanamshaDeg:ayanamshaVikala/3600,kind:'solar'});
   const akshaPratiAngula=akshaValanaFromInterpolationKhemraj({interpolatedValanaVikala,palabhaPratiAngula,madhyanataPala});
   const valananghri=valananghriKhemraj({ayanaPratiAngula:ayana.signedPratiAngula,akshaPratiAngula});

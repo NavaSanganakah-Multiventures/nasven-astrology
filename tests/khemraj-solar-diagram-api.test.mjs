@@ -31,3 +31,16 @@ test('p98 source day to partial diagram preserves differing madhyanata rather th
  assert.equal(r.ishtaGrasaPratiAngula,156);
  assert.throws(()=>sourceSolarEclipseDiagramKhemraj({sourceInput:fixture,interpolatedValanaVikala:840,date:'2000-01-01'}),/Unsupported input/);
 });
+
+test('source diagram rejects total/annular and out-of-daytime contact branches',()=>{
+ // Synthetic source measurements exercise control flow only; not historical fixtures.
+ const args={sourceInput:fixture,interpolatedValanaVikala:840};
+ assert.throws(()=>sourceSolarEclipseDiagramKhemraj({...args,sourceInput:{...fixture,measuredPalabha:2,signedYojana:-240}}),/Total or annular/);
+ assert.throws(()=>sourceSolarEclipseDiagramKhemraj({...args,sourceInput:{...fixture,measuredPalabha:20,signedYojana:200}}),/Source contact outside daytime/);
+ assert.equal(sourceSolarEclipseDiagramKhemraj(args).ishtaGrasaPratiAngula,null);
+});
+test('strict daytime midpoint; zero measured palabha has zero aksha',()=>{
+ assert.throws(()=>solarDiagramKhemraj({...printed,midPala:printed.dayLengthPala}),/strictly inside daytime/);
+ assert.throws(()=>solarDiagramKhemraj({...printed,midPala:0}),/strictly inside daytime/);
+ assert.equal(solarDiagramKhemraj({...printed,palabhaPratiAngula:0}).akshaPratiAngula,0);
+});
