@@ -34,7 +34,10 @@ export function masaganaSuryaNakshatraKhemraj({nakshatraDhruvaPala,tithi}={}){
  const mean=parts(nakshatraDhruvaPala+tithi*260,27);
  const i=mean.index,base=SURYA_NAKSHATRA_CORRECTION_GHATI[i]*GHATI;
  const next=SURYA_NAKSHATRA_CORRECTION_GHATI[(i+1)%27]*GHATI;
- const interpolated=Math.trunc((next-base)*(mean.totalPala%UNIT)/UNIT);
+ // Source p200 obtains the whole pala of the magnitude, then applies direction.
+ const delta=next-base;
+ const magnitudePala=Math.floor(Math.abs(delta)*(mean.totalPala%UNIT)/UNIT);
+ const interpolated=Math.sign(delta)*magnitudePala;
  const correctionPala=base+interpolated;
  return {mean,correctionPala,corrected:parts(mean.totalPala+correctionPala,27)};
 }

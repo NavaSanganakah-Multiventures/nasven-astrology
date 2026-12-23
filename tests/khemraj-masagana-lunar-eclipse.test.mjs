@@ -23,3 +23,11 @@ test('wrap and signed deshantara, reject invalid and unsafe inputs',()=>{
  assert.throws(()=>masaganaTithiVaradiKhemraj({masagana:Number.MAX_SAFE_INTEGER,chakra:1}),/safe integer/);
  assert.throws(()=>masaganaSuryaNakshatraKhemraj({nakshatraDhruvaPala:27*3600,tithi:15}),/normalized/);
 });
+
+test('signed interpolation uses whole magnitude before direction, including decreasing transitions',()=>{
+ const fraction=30*60+15;
+ const down=masaganaSuryaNakshatraKhemraj({nakshatraDhruvaPala:fraction,tithi:0});
+ assert.equal(down.correctionPala,660-30);
+ const up=masaganaSuryaNakshatraKhemraj({nakshatraDhruvaPala:15*3600+fraction,tithi:0});
+ assert.equal(up.correctionPala,-540+30);
+});
