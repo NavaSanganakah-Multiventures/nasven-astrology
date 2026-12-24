@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {pataSelectedPartsKhemraj,sourcePataKhemraj} from '../src/api/source-pata-khemraj.mjs';
+import {pataSelectedPartsKhemraj,sourcePataKhemraj,pataMiddleGeometryKhemraj} from '../src/api/source-pata-khemraj.mjs';
 const v=(r,d,k=0,w=0)=>r*108000+d*3600+k*60+w;
 const p=(g,m)=>g*60+m;
 const input={kind:'vaidhriti',ayanamshaVikala:v(0,18,11),nakshatraDurationPala:p(62,55),previousYogaEndPala:p(30,1),meanSunSayanaVikala:v(1,20,32,31),meanRahuSayanaVikala:v(1,13,21,37)};
@@ -38,4 +38,30 @@ test('mixed signed and exhausted table intervals report explicit unavailability'
  assert.equal(mixed.contacts,null);assert.equal(mixed.unavailableReason,'nonpositive signed source parts');
  const exhausted=sourcePataKhemraj({...input,meanSunSayanaVikala:56*3600,meanRahuSayanaVikala:169*3600});
  assert.equal(exhausted.contacts,null);assert.equal(exhausted.unavailableReason,'additional three source parts required');
+});
+
+test('p196 moved Sun Moon Rahu, corrected shara, and final kranti difference exactly match',()=>{
+ const r=sourcePataKhemraj(input).middleGeometry;
+ assert.equal(r.sunMotionVikala,p(67,17)); // previous-page offset AND p196 day difference, not printed 67;10
+ assert.equal(r.sunSayanaVikala,v(1,21,39,48));
+ assert.equal(r.moonSayanaVikala,v(10,23,43,0));
+ assert.equal(r.rahuNirayanaVikala,v(0,25,7,3));
+ assert.equal(r.rahuSayanaVikala,v(1,13,18,3));
+ assert.equal(r.viraahuMoonVikala,v(9,10,24,57));
+ assert.equal(r.correctedSharaVikala,v(0,43,50,19));
+ assert.equal(r.signedLunarSharaVikala,-v(0,4,23,2));
+ assert.equal(r.sunKrantiVikala,v(0,18,30,57));
+ assert.equal(r.moonBareKrantiVikala,-v(0,13,50,10));
+ assert.equal(r.moonTrueKrantiVikala,-v(0,18,13,12));
+ assert.equal(r.magnitudeDifferenceVikala,v(0,0,17,45));
+});
+test('p196 literal printed chalan comparison is distinct; backward motion and invalid inputs',()=>{
+ const {previousYogaEndPala,...i}=input;
+ const calc=pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:p(67,10)});
+ assert.notEqual(calc.sunSayanaVikala,v(1,21,39,48));
+ const back=pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:-p(1,0)});
+ assert.equal(back.sunMotionVikala,-60);assert.ok(back.moonMotionVikala<0);
+ assert.ok(back.rahuMotionVikala>0);
+ assert.throws(()=>pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:NaN}),/signedMiddleOffsetPala/);
+ assert.throws(()=>pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:0,date:'2026-12-24'}),/Unsupported input/);
 });

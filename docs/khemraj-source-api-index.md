@@ -1,0 +1,26 @@
+# ग्रहलाघव 1925 — एकीकृत source-only JavaScript API
+
+src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 42 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain compatible. Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
+
+## Examples
+Save this example as an ES module in the `docs/` directory and run it with Node.js.
+
+    import { sourceDayKhemraj, ishtaDayKhemraj, calculateAyanamshaKhemraj } from '../src/api/khemraj.mjs';
+    const kashi = {
+      shaka: 1534, gataMasa: 1, gataTithi: 14,
+      adhikaAdjustment: 0, expectedVaraIndex: 0,
+      measuredPalabha: 5.75, signedYojana: -64
+    };
+    const day = sourceDayKhemraj(kashi);
+    const instant = ishtaDayKhemraj({ ...kashi, ishtaPala: 630 });
+    const ayan = calculateAyanamshaKhemraj({ shaka: 1948 }); // 25°04′ per p.22–23
+
+The independent printed Kashi day yields ahargana1521/chakra8, Sun1|5|42|37, Moon6|24|14|54, Purnima. Ishta convention uses elapsed source pala (not a civil clock); the separate lunar rounding conventions remain explicit. Ayanamsha is the book formula, not modern apparent precession.
+
+## Scope by domain
+- Source day, Panchanga, grahas, Rahu, pre-Shaka **means**: [source day](khemraj-source-day-api.md), [pre-Shaka](khemraj-purva-shaka-means-api.md).
+- Ayanamsha, location/time, lagna/ishta and rise/set: [ishta day](khemraj-ishta-day-api.md), [rise/set](khemraj-rise-set-api.md), [ayanamsha](khemraj-ayanamsha-api.md). Measured source palabha and longitude correction are not automatically inferred from a modern civil location.
+- Lunar/solar parva, diagrams, masagana and Panchanga eclipse: [chapter evidence](khemraj-source-coverage.md), [late Panchanga lunar eclipse](khemraj-source-panchanga-lunar-eclipse-api.md). Historical source conditions, not actual observed eclipses.
+- Tara declination, astodaya, shadow, star, crescent, yuti, pata: [chapter evidence](khemraj-source-coverage.md), [shadow](khemraj-graha-shadow-api.md), [star](khemraj-star-meridian-api.md), [crescent](khemraj-source-crescent-api.md), [yuti](khemraj-source-grahayuti-api.md), [pata](khemraj-source-pata-api.md). Explicit computed/printed comparisons, independent source geometry/kranti, and unsupported cases remain distinct.
+
+See [source coverage](khemraj-source-coverage.md) for printed pages, known numerical differences, and remaining work. Not a complete validated civil-date horoscope, not a predictive फलित system, and no claim of fully implementing all 16 chapters from export count alone.

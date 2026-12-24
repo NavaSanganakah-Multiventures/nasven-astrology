@@ -10,6 +10,10 @@
 - पाँच तारा ग्रह की [मूल सारणी](docs/40-khemraj-panchatara-table.md), [केन्द्र](docs/41-khemraj-inner-centers.md) और [गति](docs/42-khemraj-tara-gati-events.md) के मुद्रित उदाहरण।
 - [लग्न](docs/khemraj-lagna-chain.md), [अयनांश](docs/khemraj-ayanamsha-api.md), [सूर्योदय/अस्त](docs/khemraj-rise-set-api.md) के source-input आधारित JS प्रवेश-बिंदु। [स्रोत दिवस नवग्रह-पंचांग](docs/khemraj-source-day-api.md) और [इष्टकालीन नवग्रह, पंचांग, लग्न](docs/khemraj-ishta-day-api.md) के संयुक्त गणना प्रवेश-बिंदु भी हैं। Gregorian तारीख/स्थानीय घड़ी का स्वतः रूपांतरण, सभी ग्रहों का एक सत्यापित civil instant और दिन के चन्द्र उदय-अस्त की स्वतंत्र पुष्टि बाकी है।
 
+## एकीकृत गणना API
+
+src/api/khemraj.mjs से 42 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
+
 ## ऐतिहासिक v1 सूची (वर्तमान स्रोत कवरेज नहीं)
 
 नीचे केवल पुराने CSV की पंक्तियों की गणना है, सत्यापित 1925 implementation count नहीं। पुरानी सूची में अलग संस्करण के पृष्ठ और अब अप्रचलित स्थितियाँ हैं; इन्हें वर्तमान ग्रंथ-प्रमाण के रूप में प्रयोग न करें।
