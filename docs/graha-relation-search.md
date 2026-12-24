@@ -80,3 +80,33 @@ const r = experimentalDateGrahaRelationWindowsKhemraj({
 - `grahaReferences` हर selected ID का वास्तविक source अथवा fixed reference बताता है; पाँच ताराग्रहों का book-reference, सूर्य-चन्द्र के स्थानीय संस्कार और नोड के source references अलग हैं। कोई दोबारा अयनांश या चर/देशान्तर नहीं लगाया जाता। `sourceInputDateCount` distinct sampled source days की संख्या बताता है।
 - Output में `start`/`end` source date और ghati/pala, generic observed entry/exit brackets, clipping flags तथा दोनों ओर matching relations आते हैं। `startMs`/`endMs`/bracket ms केवल Gregorian label + source elapsed pala के labels हैं, वास्तविक UTC/IST clock timestamps नहीं। पहले/अंतिम दिन का match आंशिक हो सकता है; scan द्वारा छूटने योग्य छोटी windows और source-day boundaries की सीमाएँ पुराने wrapper जैसी हैं।
 - Regression में सभी 36 जोड़ियों के आरम्भ/अन्त ग्रहांश और reference सीधे source adapter से मिलते हैं, अलग-अलग तारीख के explicit inputs और matching/nonmatching brackets सत्यापित हैं, तथा पाँच Tara के लिए पुराने wrapper के windows अपरिवर्तित हैं। यह composition की जाँच है; स्वतंत्र मुद्रित Gregorian गोचर या civil-time पुष्टि नहीं। Source-only facade में experimental wrapper शामिल नहीं है।
+
+## Explicit स्रोत अहर्गण से संबंध का कालांतर (बिना Gregorian calendar)
+
+Director की सामान्य संबंध utility को मूल [source count/ishta API](khemraj-source-count-day-api.md) से भी सीधे जोड़ सकते हैं। यह अलग import है, ग्रहलाघव के नए सूत्र या source-only facade में नए खगोलीय function की गणना नहीं।
+
+```js
+import {sourceCountGrahaRelationsKhemraj,sourceCountGrahaRelationWindowsKhemraj} from '../src/api/source-count-graha-relations-khemraj.mjs';
+const sourceDay = {shaka:1542, ahargana:636, chakra:9, expectedVaraIndex:2,
+  measuredPalabha:5.75, signedYojana:-64};
+const instant = sourceCountGrahaRelationsKhemraj({
+  sourceInput:{...sourceDay,ishtaPala:2291},
+  planets:['guru','mangala'],referenceId:'guru',
+  angle:{targetDeg:180,toleranceDeg:5},rashiOffsets:[7],matchMode:'all'
+});
+const result = sourceCountGrahaRelationWindowsKhemraj({
+  sourceDays:[sourceDay],
+  startOffsetPala:2291, endOffsetPala:3599,
+  planets:['guru','mangala'], referenceId:'guru',
+  angle:{targetDeg:180,toleranceDeg:5},rashiOffsets:[7],matchMode:'all',
+  sampleStepPala:30,boundaryResolutionPala:1
+});
+```
+
+- मूल पृ.84 के स्रोत अहर्गण636/चक्र9 एवं इष्ट2291 के सूर्य8।0।9।26 और चन्द्र1।29।36।6 स्वतंत्र मुद्रित उदाहरण में समान हैं। पृ.80–81 तथा पृ.57–61 से चलित ताराग्रह/लग्न की प्रमाणित composition ही इस्तेमाल होती है। संबंध गणित तथा कालांतर परीक्षण Director की utility हैं, कोई स्वतंत्र मुद्रित संबंध-घटना नहीं।
+- एक इष्ट पर `sourceCountGrahaRelationsKhemraj` उसी source count/ishta गणित से हर जोड़ी के अंश, राशि और कसौटी की स्थिति लौटाता है; कसौटी छोड़ने पर केवल metrics। कालांतर path में कम से कम एक कसौटी अनिवार्य। सभी नौ graha IDs या कम से कम दो चुनें; एक reference या input क्रम की सभी जोड़ियाँ। जरूरत पर selected ID के लिए caller-supplied `fixedPositions`। परिणाम में source references स्पष्ट हैं।
+- हर `sourceDays` record में स्वतन्त्र ज्ञात शक, अहर्गण, चक्र, पलभा, signed योजन और वैकल्पिक वार दें। बिना अनुमान के लगातार अहर्गण **एक ही शक/चक्र** में स्वीकार; rollover, गायब count, conflicting weekday या Gregorian field अस्वीकृत। हर दिन की source API validation sampling से पहले होती है। केवल खोजने वाले लगातार records दें; अतिरिक्त दिनों को बिना खोजे preflight के लिए न जोड़ें।
+- Scan axis प्रथम दिन से पूर्ण source pala है: 0–3599 पहला दिन, 3600–7199 अगला। start प्रथम record में और end अंतिम record में रहना चाहिए। `start`, `end` तथा matching/nonmatching bracket में offsetPala, dayIndex, shaka, chakra, ahargana, ishtaPala आते हैं; कोई Unix/civil timestamp नहीं।
+- मूल p84 में चालित means तथा संस्कार यथावत्; ग्रह references अलग हो सकते हैं। छोटे windows sampling में छूट सकते हैं, day boundary के दोनों ओर caller supplied records हैं, कोई interpolation/actual clock/फलादेश नहीं। `preflightEvaluations` और scan `evaluations` अलग गिने जाते हैं।
+
+- 1–10000 sourceDays सीमा है, scan budget अलग है। `maxEvaluations` 2–1000000 (default 200000) sampling और refinement points के लिये है। न्यूनतम `ceil((endOffsetPala-startOffsetPala)/sampleStepPala)+1` points इससे अधिक हों तो source preflight से पहले त्रुटि; refinement के लिए अतिरिक्त budget लग सकता है। Budget पूरा न हो तो आंशिक window नहीं लौटती। छोटे interval के records दें या sampleStepPala बढ़ाएँ (छोटी windows छूट सकती हैं)। Preflight की प्रति-day गणना अलग गिनी जाती है।
