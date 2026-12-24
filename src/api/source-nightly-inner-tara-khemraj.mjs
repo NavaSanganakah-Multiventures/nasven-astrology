@@ -1,7 +1,7 @@
 // Khemraj pp17–18,32–52,80–83,144–152,156–158 combined:
 // independently renewed inner Tara mean centre and shara at each source ishta.
 // Rule-derived, not an independently printed inner-planet night example.
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {ishtaPanchataraKhemraj} from './ishta-panchatara-khemraj.mjs';
 import {taraKrantiKhemraj} from './tara-kranti-khemraj.mjs';
 import {akshamshaFromPalabhaKhemraj} from './local-time-khemraj.mjs';
@@ -17,12 +17,15 @@ const kranti=n=>Math.round(krantiKhemraj(mod(n)/3600).deg*3600);
  * follow the independently renewed centres. Then p156–158 night interval.
  * Not the p157 outer-Tara fixed initial karna comparison pathway.
  */
-export function sourceNightlyInnerTaraKhemraj(input){
+export function sourceNightlyInnerTaraKhemraj(input){return nightlyInnerTara(input,sourceDayKhemraj);}
+/** Explicit source counts, without silently recomputing the lunar date. */
+export function sourceCountNightlyInnerTaraKhemraj(input){return nightlyInnerTara(input,sourceCountDayKhemraj);}
+function nightlyInnerTara(input,composeDay){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(!['sourceInput','planet'].includes(k))throw new Error('Unsupported input: '+k);
  const {sourceInput,planet}=input;
  if(!['budha','shukra'].includes(planet))throw new Error('Inner tara only: Budha or Shukra');
- const day=sourceDayKhemraj(sourceInput),counts={ahargana:day.day.ahargana,chakra:day.day.chakra};
+ const day=composeDay(sourceInput),counts={ahargana:day.day.ahargana,chakra:day.day.chakra};
  const elapsedDayPala=day.dayNight.dayPala,nightLengthPala=day.dayNight.nightPala;
  const ayanamshaVikala=angle(day.ayanamsha.degrees);
  const latitudeVikala=Math.round(akshamshaFromPalabhaKhemraj(sourceInput.measuredPalabha).degrees*3600);

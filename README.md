@@ -12,7 +12,7 @@
 
 ## एकीकृत गणना API
 
-src/api/khemraj.mjs से 56 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
+src/api/khemraj.mjs से 59 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
 
 ## ऐतिहासिक v1 सूची (वर्तमान स्रोत कवरेज नहीं)
 
