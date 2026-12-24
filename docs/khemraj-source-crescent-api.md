@@ -7,3 +7,5 @@
 - `crescentOrientationKhemraj` प्रत्यक्ष प्रमाणित तिथि, रवि, अयनांश, पलभा व स्पष्ट चन्द्रक्रान्ति के लिए स्वतंत्र है। `sourceCrescentKhemraj` में `comparisonTithiPala` और `comparisonMoonKrantiVikala` एक साथ दें; computed चन्द्रक्रान्ति की अलग वैकल्पिक field है। कृष्ण में अमावस्या तक एष्य तिथि, शुक्ल में गत तिथि; प्रथम/अन्तिम चौथाई की परम्परागत सीमा, अधिकतम 8 तिथि।
 
 यह वास्तविक चन्द्र दृश्यता, शृङ्ग की observed दिशा, Gregorian date search या स्वतंत्र lunar true declination solver नहीं है। छपे अंक मिलाने हेतु मूल arithmetic नहीं बदला।
+
+पलभा का दशमलव इनपुट यदि पूर्ण प्रत्यंगुल में बदलता है (4.1 अंगुल =246 प्रत्यंगुल) तो केवल floating-point representation का सूक्ष्म अन्तर हटता है। वास्तविक भिन्न प्रत्यंगुल होने पर orientation के लिए स्पष्ट error; माप को मनमाने ढंग से गोल नहीं किया जाता।

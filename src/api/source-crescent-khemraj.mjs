@@ -47,8 +47,14 @@ export function sourceCrescentKhemraj(input){
  const tithiPala=Math.floor(actualElongationVikala/12);
  // Validate actual phase distance before truncation; 8 tithis inclusive.
  if(actualElongationVikala<=0||actualElongationVikala>8*43200)throw new Error('Source elongation outside crescent tithi range');
+ const scaledPalabha=sourceInput.measuredPalabha*60;
+ const palabhaPratiAngula=Math.round(scaledPalabha);
+ // Remove floating representation error only; do not round real sub-unit measurements.
+ if((Object.hasOwn(input,'moonKrantiVikala')||Object.hasOwn(input,'comparisonTithiPala'))&&
+    (!Number.isSafeInteger(palabhaPratiAngula)||Math.abs(scaledPalabha-palabhaPratiAngula)>4*Number.EPSILON*Math.max(1,Math.abs(scaledPalabha))))
+  throw new Error('measuredPalabha must correspond to whole pratiangula for orientation');
  const common={sunVikala:sun.vikala,ayanamshaVikala:mod(Math.round(day.ayanamsha.degrees*3600)),
-   palabhaPratiAngula:sourceInput.measuredPalabha*60,paksha};
+   palabhaPratiAngula,paksha};
  const computed=Object.hasOwn(input,'moonKrantiVikala')?crescentOrientationKhemraj({...common,tithiPala,moonKrantiVikala}):{
   source:'grahalaghava-khemraj-1925',paksha,tithiPala,moon:shringonnatiMoonKhemraj({sunVikala:sun.vikala,tithiPala,paksha}),
   sunKrantiVikala:Math.round(krantiKhemraj(mod(sun.vikala+common.ayanamshaVikala)/3600).deg*3600),

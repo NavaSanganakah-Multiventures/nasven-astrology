@@ -22,3 +22,9 @@ test('p176 separate explicit true lunar kranti and Krishna orientation branch',(
  assert.throws(()=>sourceCrescentKhemraj({sourceInput,paksha:'shukla',comparisonTithiPala:18440}),/both tithi/);
  assert.throws(()=>sourceCrescentKhemraj({sourceInput,paksha:'krishna'}),/outside crescent/);
 });
+test('whole pratiangula decimal input removes floating representation noise only',()=>{
+ const source={...sourceInput,measuredPalabha:4.1};
+ const r=sourceCrescentKhemraj({sourceInput:source,paksha:'shukla',comparisonTithiPala:18440,comparisonMoonKrantiVikala});
+ assert.deepEqual(r.comparison,crescentOrientationKhemraj({sunVikala:r.sun.vikala,ayanamshaVikala:Math.round(r.day.ayanamsha.degrees*3600),moonKrantiVikala:comparisonMoonKrantiVikala,palabhaPratiAngula:246,paksha:'shukla',tithiPala:18440}));
+ assert.throws(()=>sourceCrescentKhemraj({sourceInput:{...source,measuredPalabha:4.101},paksha:'shukla',comparisonTithiPala:18440,comparisonMoonKrantiVikala}),/whole pratiangula/);
+});
