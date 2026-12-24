@@ -52,9 +52,9 @@ export function pataKrantiIndexKhemraj(sunVikala){
  assertInteger('sunVikala',sunVikala);const b=folded(sunVikala),idx=whole(b/v(0,5));
  return {index:idx,remainderVikala:b%v(0,5),gataPart:idx?PATA_KRANTI_PARTS[idx-1]:null};
 }
-/** pp192–193: explicitly selected, signed six source table entries; selection rules not automated. */
+/** pp192–195: explicitly selected signed six entries, or nine when the first six are exhausted. */
 export function pataCorrectedPartsKhemraj({krantiParts,signedSharaParts}={}){
- if(!Array.isArray(krantiParts)||!Array.isArray(signedSharaParts)||krantiParts.length!==6||signedSharaParts.length!==6)throw new Error('six selected source parts required');
+ if(!Array.isArray(krantiParts)||!Array.isArray(signedSharaParts)||![6,9].includes(krantiParts.length)||signedSharaParts.length!==krantiParts.length)throw new Error('six or nine matched selected source parts required');
  for(const n of [...krantiParts,...signedSharaParts])assertInteger('part',n);
  const first=signedWhole(krantiParts[0]*3600/13);
  return krantiParts.map((n,i)=>n*3600+signedSharaParts[i]*3600+first);

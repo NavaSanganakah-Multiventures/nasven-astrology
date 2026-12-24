@@ -37,9 +37,36 @@ test('mixed signed and exhausted table intervals report explicit unavailability'
  const mixed=sourcePataKhemraj({...input,meanSunSayanaVikala:3600,meanRahuSayanaVikala:3600});
  assert.equal(mixed.contacts,null);assert.equal(mixed.unavailableReason,'nonpositive signed source parts');
  const exhausted=sourcePataKhemraj({...input,meanSunSayanaVikala:56*3600,meanRahuSayanaVikala:169*3600});
- assert.equal(exhausted.contacts,null);assert.equal(exhausted.unavailableReason,'additional three source parts required');
+ assert.equal(exhausted.contacts,null);assert.equal(exhausted.unavailableReason,'nonpositive signed source extension parts');
+ assert.equal(exhausted.additionalParts.correctedPartsVikala.length,9);
+ assert.ok(exhausted.additionalParts.correctedPartsVikala.slice(6).some(n=>n<=0));
 });
 
+test('pp194–195 rule-derived continuation exhausts six and uses next three selected parts',()=>{
+ // Artificial coordinates (NOT a separate printed example). Compute the
+ // first correction from kranti 3 / 13 (830 whole vikala), then apply it to
+ // all nine signed entries; no change to the original six.
+ const r=sourcePataKhemraj({...input,meanSunSayanaVikala:80.5*3600,meanRahuSayanaVikala:30.5*3600});
+ const kranti=[3,5,7,8,10,12,13,14,16],shara=[-2,-1,-1,0,0,0,0,1,1];
+ assert.deepEqual(r.additionalParts.kranti.signedParts,kranti);
+ assert.deepEqual(r.additionalParts.shara.signedParts,shara);
+ const expected=kranti.map((k,i)=>(k+shara[i])*3600+830);
+ assert.deepEqual(r.additionalParts.correctedPartsVikala,expected);
+ assert.deepEqual(r.parts.correctedPartsVikala,expected.slice(0,6));
+ assert.equal(r.shara.correctedSharaVikala,152880);
+ // Laghu remainder 1800/5 = 360 vikala; first six sum 152580.
+ const raw=152880+Math.floor(expected[0]*360/3600);
+ const remainder=raw-expected.slice(0,6).reduce((a,b)=>a+b,0);
+ assert.equal(remainder,743);
+ const steps=6*3600+Math.floor(remainder*3600/expected[6])-360;
+ assert.equal(r.offset.usedParts,6);
+ assert.equal(r.offset.stepsVikala,steps);
+ assert.equal(r.offset.signedMiddleOffsetPala,Math.floor(steps*3*p(62,55)/(3600*8)));
+ assert.equal(r.offset.halfDurationPala,Math.floor(122*60*3600/expected[6]));
+ assert.deepEqual(r.contacts,{start:{dayOffset:1,pala:3371},middle:{dayOffset:2,pala:324},end:{dayOffset:2,pala:877}});
+ assert.equal(sourcePataKhemraj(input).additionalParts,undefined);
+ assert.throws(()=>pataSelectedPartsKhemraj({sunSayanaVikala:1,sagarbhaVikala:2,state:'future',partCount:7}),/partCount/);
+});
 test('p196 moved Sun Moon Rahu, corrected shara, and final kranti difference exactly match',()=>{
  const r=sourcePataKhemraj(input).middleGeometry;
  assert.equal(r.sunMotionVikala,p(67,17)); // previous-page offset AND p196 day difference, not printed 67;10
