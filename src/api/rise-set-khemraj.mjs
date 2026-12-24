@@ -25,7 +25,7 @@ export function solarRiseSetKhemraj({localNoonPala,dayLengthPala}={}){
 
 /** pp157–158, shloka23: sunset is the opposite Sun; at set, use opposite corrected graha.
  * Both source longitudes nirayana, each at the same time; caller provides the correct east/west drikkarma.
- * Rounded pala total reproduces both printed Guru iterations (889,886). */
+ * Rounded total reproduces first printed Guru iteration 889; literal p158 refined inputs give 887 vs printed 886. */
 export function nightlyGrahaIntervalKhemraj({shaka,measuredPalabha,sunNirayanaDeg,drikkarmaGrahaNirayanaDeg,event}={}){
  assertFinite('sunNirayanaDeg',sunNirayanaDeg);assertFinite('drikkarmaGrahaNirayanaDeg',drikkarmaGrahaNirayanaDeg);
  assertNonNegative('measuredPalabha',measuredPalabha);
