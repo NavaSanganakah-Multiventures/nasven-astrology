@@ -2,9 +2,9 @@
 export {astodayaEventRefinementKhemraj} from './astodaya-event-khemraj.mjs';
 export {calculateAyanamshaKhemraj, convertLongitudeKhemraj} from './ayanamsha-khemraj.mjs';
 export {grahaShadowFromElapsedKhemraj, grahaNightFromShadowKhemraj} from './graha-shadow-khemraj.mjs';
-export {ishtaDayKhemraj} from './ishta-day-khemraj.mjs';
+export {ishtaDayKhemraj, ishtaCountDayKhemraj} from './ishta-day-khemraj.mjs';
 export {ishtaLagnaKhemraj} from './ishta-lagna-khemraj.mjs';
-export {ishtaLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
+export {ishtaLuminariesKhemraj, ishtaCountLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
 export {ishtaPanchataraKhemraj} from './ishta-panchatara-khemraj.mjs';
 export {akshamshaFromPalabhaKhemraj, dayNightKhemraj} from './local-time-khemraj.mjs';
 export {lunarParvaKhemraj} from './lunar-parva-khemraj.mjs';
@@ -18,7 +18,7 @@ export {solarRiseSetKhemraj, nightlyGrahaIntervalKhemraj, lunarNightEventKhemraj
 export {solarIshtaGrasaKhemraj, solarDiagramKhemraj, sourceSolarEclipseDiagramKhemraj} from './solar-diagram-khemraj.mjs';
 export {solarParvaKhemraj} from './solar-parva-khemraj.mjs';
 export {crescentOrientationKhemraj, lunarTrueKrantiKhemraj, sourceCrescentKhemraj} from './source-crescent-khemraj.mjs';
-export {sourceDayKhemraj} from './source-day-khemraj.mjs';
+export {sourceDayKhemraj, sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 export {sourceGrahaYutiKhemraj, sourceCountGrahaYutiKhemraj, sourceLunarDateGrahaYutiKhemraj} from './source-grahayuti-khemraj.mjs';
 export {sourceLunarEclipseKhemraj, sourceLunarEclipseDiagramKhemraj} from './source-lunar-eclipse-khemraj.mjs';
 export {sourcePanchangaLunarEclipseKhemraj} from './source-panchanga-lunar-eclipse-khemraj.mjs';
