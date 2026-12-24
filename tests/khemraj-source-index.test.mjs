@@ -52,5 +52,10 @@ test('facade exposes explicit printed source-count day, luminaries and ishta day
  assert.deepEqual(lum.sun.dms,{rashi:8,amsha:0,kala:9,vikala:26});
  assert.deepEqual(r.grahas.chandra.dms,{rashi:1,amsha:29,kala:36,vikala:6});
  assert.throws(()=>api.sourceCountDayKhemraj({...input,chakra:8}),/chakra does not match/);
+ assert.throws(()=>api.sourceCountDayKhemraj({...input,expectedVaraIndex:1}),/weekday disagrees/);
+ for(const f of [api.ishtaCountLuminariesKhemraj,api.ishtaCountDayKhemraj]){
+  assert.throws(()=>f({...timed,expectedVaraIndex:1}),/weekday disagrees/);
+  assert.throws(()=>f({...timed,ishtaPala:3600}),/ishtaPala/);
+ }
  assert.equal(Object.hasOwn(api,'experimentalDateIshtaDayKhemraj'),false);
 });
