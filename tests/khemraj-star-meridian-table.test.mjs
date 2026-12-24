@@ -6,7 +6,8 @@ const v=(r,d,k,w)=>r*108000+d*3600+k*60+w;
 const digits=n=>[Math.floor(n/108000),Math.floor(n%108000/3600),Math.floor(n%3600/60),n%60];
 // Kashi printed p173, ayan18;10. [name, printed half-day ghati/pala,
 // printed lagna rashi/degree/kala/vikala, optional known computed difference].
-// Null = the scan's damaged digit is deliberately not treated as evidence.
+// Original 3215×4840 JP2 leaf188 independently clarifies Shravana rashi 5.
+// Null = still-damaged digit is deliberately not treated as evidence.
 const rows=[
  ['ashvini',[15,49],[3,13,44,46]],
  ['bharani',[16,11],[3,4,null,36],[16,11,3,24,52,36]],
@@ -30,7 +31,7 @@ const rows=[
  ['purvaAshadha',[13,1],[11,6,43,12],[13,1,11,16,43,12]],
  ['uttaraAshadha',[13,4],[11,25,16,20]],
  ['abhijit',[13,2],[11,20,55,41],[13,2,11,20,55,42]],
- ['shravana',[13,3],[null,15,16,12],[13,13,0,15,16,19]],
+ ['shravana',[13,3],[5,15,16,12],[13,13,0,15,16,19]],
  ['dhanishtha',[13,24],[0,29,1,37]],
  ['shatabhisha',[13,19],[2,4,2,14],[14,19,2,4,2,14]],
  ['purvaBhadrapada',[14,29],[2,8,34,36]],
@@ -61,7 +62,7 @@ test('p173 table all 34 named source stars: 22 full matches and explicit differe
 test('p173 all twelve nonmatching rows: exact readable deltas, unreadable cells remain null',()=>{
  const expected={
    bharani:[0,null],krittika:[0,null],pushya:[0,-300],ashlesha:[-1,0],magha:[-30,0],
-   svati:[50,-7105],purvaAshadha:[0,36000],abhijit:[0,1],shravana:[10,null],
+   svati:[50,-7105],purvaAshadha:[0,36000],abhijit:[0,1],shravana:[10,-539993],
    shatabhisha:[60,0],prajapati:[0,-1],agastya:[0,-36000]
  };
  const differences={};
@@ -73,7 +74,8 @@ test('p173 all twelve nonmatching rows: exact readable deltas, unreadable cells 
  assert.deepEqual(differences,expected);
  assert.equal(rows.find(x=>x[0]==='bharani')[2][2],null);
  assert.equal(rows.find(x=>x[0]==='krittika')[2][2],null);
- assert.equal(rows.find(x=>x[0]==='shravana')[2][0],null);
+ assert.equal(rows.find(x=>x[0]==='shravana')[2][0],5);
+ assert.equal(rows.filter(x=>x[2].includes(null)).length,2);
 });
 
 // Independently hand-reconstruct the five rows with a printed half-day
