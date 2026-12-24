@@ -22,10 +22,19 @@ test('opt-in date adapter composes nine grahas, lagna and panchanga from explici
   assert.ok(r.sourceResult.lagna.continuous.nirayanaDms);
 });
 test('invalid or inconsistent date, Shaka, elapsed ishta, and civil location / double correction fields are rejected',()=>{
-  for(const z of [{experimentalCalendar:false},{dateISO:'2027-02-29'},{shaka:undefined},{shaka:1937},{ishtaGhati:60},{ishtaPal:60},{ishtaPal:-1},{measuredPalabha:undefined},{signedYojana:undefined},{localCharaShift:92},{latitude:23.2},{time:'11:00'}])assert.throws(()=>f({...input,...z}));
+  for(const field of ['ishtaPal','measuredPalabha','signedYojana','ishtaGhati','shaka']){
+    for(const value of [NaN,Infinity,-Infinity,'1'])assert.throws(()=>f({...input,[field]:value}));
+  }
+  for(const z of [{experimentalCalendar:false},{experimentalCalendar:1},{dateISO:20270119},{dateISO:'2027-01-19T00:00:00+05:30'},{dateISO:'2027-02-29'},{shaka:undefined},{shaka:1937},{shaka:1948.5},{ishtaGhati:13.5},{ishtaGhati:60},{ishtaPal:60},{ishtaPal:-1},{measuredPalabha:undefined},{signedYojana:undefined},{localCharaShift:92},{latitude:23.2},{time:'11:00'}])assert.throws(()=>f({...input,...z}));
 });
 test('caller-provided fractional pala is preserved and not altered by location',()=>{
   const a=f({...input,ishtaPal:44.25}),b=f({...input,ishtaPal:44.25,signedYojana:0,measuredPalabha:5.5});
   assert.equal(a.ishtaPala,824.25);assert.equal(b.ishtaPala,a.ishtaPala);
   assert.deepEqual(a.sourceResult.grahas.shukra,b.sourceResult.grahas.shukra);
+  // Fraction crosses a whole-vikala boundary for the Moon, but never
+  // implies sub-vikala precision; compare against the direct source API.
+  const whole=f(input);
+  const move=r=>r.sourceResult.stages.luminaries.moon.mean.moveVikala;
+  assert.equal(move(whole),10857);assert.equal(move(a),10860);
+  assert.deepEqual(a.sourceResult,ishtaCountDayKhemraj({...a.sourceInput,ishtaPala:824.25}));
 });

@@ -8,7 +8,10 @@ const INPUTS=new Set(['dateISO','shaka','ishtaGhati','ishtaPal','measuredPalabha
 
 /** Caller establishes the source Shaka year, measured northern shadow,
  * signed yojana and already-local elapsed ghati/pala. Calendar supplies only
- * the explicit count/chakra; civil sunrise and timezone are not inferred.
+ * the explicit count/chakra on a UTC Gregorian calendar-day label; civil
+ * sunrise and timezone are not inferred. No timestamp conversion.
+ * Fractional elapsed pala is passed through; source chalana truncates the
+ * moved angle to whole vikala, not sub-vikala precision.
  * The original reference conventions of each graha remain visible.
  */
 export function experimentalDateIshtaDayKhemraj(input){
@@ -16,9 +19,9 @@ export function experimentalDateIshtaDayKhemraj(input){
   for(const k of Object.keys(input))if(!INPUTS.has(k))throw new Error('Unsupported input: '+k);
   const {dateISO,shaka,ishtaGhati,ishtaPal,measuredPalabha,signedYojana,experimentalCalendar}=input;
   if(experimentalCalendar!==true)throw new Error('Explicit experimentalCalendar:true required');
-  if(typeof dateISO!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dateISO))throw new Error('dateISO must be YYYY-MM-DD');
+  if(typeof dateISO!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dateISO))throw new Error('dateISO must be YYYY-MM-DD (UTC calendar day label)');
   const date=new Date(dateISO+'T00:00:00.000Z');
-  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==dateISO)throw new Error('Invalid civil date');
+  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==dateISO)throw new Error('Invalid UTC calendar day');
   assertInteger('shaka',shaka,{min:1442,max:Math.floor(Number.MAX_SAFE_INTEGER/100)});
   assertInteger('ishtaGhati',ishtaGhati,{min:0,max:59});
   assertFinite('ishtaPal',ishtaPal);
