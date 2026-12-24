@@ -16,6 +16,7 @@ test('pp157–158 source Kashi Guru nighttime set, independently computed and pr
  assert.equal(r.first.drikkarma.signedDrikkarmaVikala,v(0,0,55,16)); // print55;18
  assert.equal(r.first.drikkarma.correctedPlanetVikala,v(4,3,8,2)); // print p157 4|3|8|4
  assert.equal(r.first.interval.basePala,890); // print p158 889 from different input 4|3|0|4
+ assert.ok(r.refined,'expected refined Guru event within night');
  assert.equal(r.refined.elapsedFromSunrisePala,1986+890);
  assert.equal(r.refined.sunVikala,v(1,6,28,37)); // print36
  assert.equal(r.refined.drikkarma.correctedPlanetVikala,v(4,3,9,25)); // p158 print9|24
@@ -24,9 +25,10 @@ test('pp157–158 source Kashi Guru nighttime set, independently computed and pr
 });
 test('other outer tara are rule-derived; inner and unknown fields are not accepted',()=>{
  const a=sourceNightlyTaraKhemraj({sourceInput,planet:'mangala'});
- assert.equal(a.classification.event,'rise');assert.equal(a.refined.interval.basePala,1128);
+ assert.equal(a.classification.event,'rise');assert.ok(a.refined,'expected refined Mars event within night');assert.equal(a.refined.interval.basePala,1128);
  assert.match(a.evidence,/derived/);
  const s=sourceNightlyTaraKhemraj({sourceInput,planet:'shani'});
+ assert.ok(s.refined,'expected refined Saturn event within night');
  assert.equal(s.refined.interval.basePala,1057);
  assert.throws(()=>sourceNightlyTaraKhemraj({sourceInput,planet:'budha'}),/Outer tara only/);
  assert.throws(()=>sourceNightlyTaraKhemraj({sourceInput,planet:'guru',date:'2026-12-24'}),/Unsupported input/);
