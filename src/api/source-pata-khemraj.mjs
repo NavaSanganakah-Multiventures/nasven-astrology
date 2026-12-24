@@ -1,5 +1,7 @@
 // Original Khemraj 1925 pp183–196: approximate historical kranti-samya.
 import {assertInteger} from '../core/validate.mjs';
+import {DAILY_GATI_VIKALA} from "../madhyamadhikara/daily-gati.mjs";
+import {krantiKhemraj} from "../triprashna/kranti-khemraj.mjs";
 import {PATA_KRANTI_PARTS,PATA_SHARA_PARTS,pataYogaThresholdsKhemraj,pataMeanTimeKhemraj,pataPossibilityKhemraj,pataSandhiKhemraj,pataDirectionKhemraj,pataSharaKhemraj,pataKrantiIndexKhemraj,pataCorrectedPartsKhemraj,pataMiddleFromPartsKhemraj,pataContactsKhemraj,pataMoonKhemraj} from '../pata/khemraj.mjs';
 const DAY=3600,C=1296000,Q=C/4,H=C/2,STEP=18000;
 function keys(input,required,optional=[]){
@@ -74,5 +76,51 @@ export function sourcePataKhemraj(input){
  const middlePala=mean.signedMeanPala+offset.signedMiddleOffsetPala;
  const contacts=pataContactsKhemraj({middlePala,halfDurationPala:offset.halfDurationPala});
  const comparisonContacts=input.comparisonMiddlePala===undefined?null:pataContactsKhemraj({middlePala:input.comparisonMiddlePala,halfDurationPala:offset.halfDurationPala});
- return {...next,offset,middlePala,contacts,comparisonContacts};
+ let middleGeometry=null,middleGeometryUnavailableReason=null;
+ try{
+  middleGeometry=pataMiddleGeometryKhemraj({kind,ayanamshaVikala,nakshatraDurationPala,meanSunSayanaVikala,meanRahuSayanaVikala,signedMiddleOffsetPala:offset.signedMiddleOffsetPala});
+ }catch(e){
+  if(!(e instanceof Error)||!['solar bhuj 90 has no positive source haar','positive haar required','Source shara correction exceeds raw shara'].includes(e.message))throw e;
+  middleGeometryUnavailableReason=e.message;
+ }
+ return {...next,offset,middlePala,contacts,comparisonContacts,middleGeometry,middleGeometryUnavailableReason};
+}
+
+/** p196 shloka 14: approximate mean-time Moon, move all three bodies to
+ * the source middle, then derive solar and true lunar kranti.
+ * Pala of motion = vikala of approximate solar motion (one kala/ghati).
+ * Retain the lunar division precision until the motion is calculated;
+ * unlike the initial mean-time shara, p196 retains full vikala correction.
+ * This is historical kranti-samya, not an observed event or civil instant.
+ */
+export function pataMiddleGeometryKhemraj(input){
+ keys(input,['kind','ayanamshaVikala','nakshatraDurationPala','meanSunSayanaVikala','meanRahuSayanaVikala','signedMiddleOffsetPala']);
+ const {kind,ayanamshaVikala,nakshatraDurationPala,meanSunSayanaVikala,meanRahuSayanaVikala,signedMiddleOffsetPala}=input;
+ for(const [k,n] of Object.entries({ayanamshaVikala,meanSunSayanaVikala,meanRahuSayanaVikala}))assertInteger(k,n,{min:0,max:C-1});
+ assertInteger('nakshatraDurationPala',nakshatraDurationPala,{min:1,max:2*DAY});
+ assertInteger('signedMiddleOffsetPala',signedMiddleOffsetPala,{min:-100*DAY,max:100*DAY});
+ const mod=n=>((n%C)+C)%C;
+ const approximate=pataMoonKhemraj({sunVikala:meanSunSayanaVikala,nakshatraDurationPala,kind});
+ const sunMotionVikala=signedMiddleOffsetPala;
+ const moonMotionVikala=Math.trunc(800*3600*60*signedMiddleOffsetPala/(nakshatraDurationPala*DAY));
+ const rahuMotionVikala=Math.trunc(DAILY_GATI_VIKALA.rahu*signedMiddleOffsetPala/DAY);
+ const sunSayanaVikala=mod(meanSunSayanaVikala+sunMotionVikala);
+ const moonSayanaVikala=mod(approximate.moonVikala+moonMotionVikala);
+ const rahuSayanaVikala=mod(meanRahuSayanaVikala+rahuMotionVikala);
+ const rahuNirayanaVikala=mod(rahuSayanaVikala-ayanamshaVikala);
+ const viraahuMoonVikala=mod(moonSayanaVikala-rahuSayanaVikala);
+ const shara=pataSharaKhemraj({sunVikala:sunSayanaVikala,sagarbhaVikala:viraahuMoonVikala});
+ const correctionVikala=Math.floor(shara.sharaVikala*3600/shara.haarVikala);
+ const correctedSharaVikala=shara.sharaVikala-correctionVikala;
+ if(correctedSharaVikala<0)throw new Error('Source shara correction exceeds raw shara');
+ const signedLunarSharaVikala=(viraahuMoonVikala<H?1:-1)*Math.round(correctedSharaVikala/10)||0;
+ const kranti=a=>Math.round(krantiKhemraj(a/3600).deg*3600);
+ const sunKrantiVikala=kranti(sunSayanaVikala),moonBareKrantiVikala=kranti(moonSayanaVikala);
+ const moonTrueKrantiVikala=moonBareKrantiVikala+signedLunarSharaVikala;
+ return {source:'grahalaghava-khemraj-1925',scope:'p196 approximate source middle geometry; not observed equality',
+  approximate,sunMotionVikala,moonMotionVikala,rahuMotionVikala,sunSayanaVikala,moonSayanaVikala,rahuSayanaVikala,rahuNirayanaVikala,viraahuMoonVikala,
+  rawSharaVikala:shara.sharaVikala,haarVikala:shara.haarVikala,correctionVikala,correctedSharaVikala,signedLunarSharaVikala,
+  sunKrantiVikala,moonBareKrantiVikala,moonTrueKrantiVikala,
+  magnitudeDifferenceVikala:Math.abs(Math.abs(sunKrantiVikala)-Math.abs(moonTrueKrantiVikala)),
+  kind};
 }
