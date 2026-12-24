@@ -76,6 +76,39 @@ test('source-day boundary, per-date inputs and bisection: caller value cached on
   assert.equal(r.endMs-Date.parse('2027-01-20T00:00:00.000Z'),86400000-1);
 });
 
+test('restrictive multi-day nine-graha search finds only actual matching transition windows',()=>{
+  const criteria={referenceId:'guru',angle:{mode:'shortest',targetDeg:180,toleranceDeg:5},rashiOffsets:[7],matchMode:'all'};
+  const r=search({...base,endDate:'2027-02-19',sampleStepPala:150,...criteria});
+  assert.equal(r.sourceInputDateCount,32);
+  assert.deepEqual(r.windows.map(w=>[w.from,w.to,w.start.dateISO,w.end.dateISO]),[
+    ['guru','budha','2027-01-28','2027-02-04'],
+    ['guru','chandra','2027-02-07','2027-02-07'],
+    ['guru','surya','2027-02-13','2027-02-18']
+  ]);
+  for(const w of r.windows){
+    assert.equal(w.startClipped,false);assert.equal(w.endClipped,false);
+    const direct=ms=>relationAt(ms,grahas,criteria).find(p=>p.from===w.from&&p.to===w.to);
+    assert.deepEqual(w.startRelation,direct(w.startMs));
+    assert.deepEqual(w.endRelation,direct(w.endMs));
+    assert.equal(direct(w.entryBracket.nonmatchingMs).matched,false);
+    assert.equal(direct(w.entryBracket.matchingMs).matched,true);
+    assert.equal(direct(w.exitBracket.matchingMs).matched,true);
+    assert.equal(direct(w.exitBracket.nonmatchingMs).matched,false);
+    assert.ok(w.entryBracket.matchingMs-w.entryBracket.nonmatchingMs<=24000);
+    assert.ok(w.exitBracket.nonmatchingMs-w.exitBracket.matchingMs<=24000);
+  }
+});
+
+test('angle-only criteria permit omitted rashi offsets, while no criteria is invalid',()=>{
+  const planets=['rahu','ketu'],angle={targetDeg:180,toleranceDeg:1};
+  const r=search({...base,planets,angle});
+  assert.equal(r.criteria.rashiOffsets,null);
+  assert.equal(r.windows.length,1);
+  assert.equal(r.windows[0].startRelation.rashiMatch,null);
+  assert.equal(r.windows[0].endRelation.matched,true);
+  assert.throws(()=>search({...base,planets}),/criterion/);
+});
+
 test('fixed reference and multiple transit/fixed targets use generic criteria, not a second local correction',()=>{
   const planets=['guru','surya','chandra','rahu','ketu'],fixedPositions={guru:210,chandra:180};
   const criteria={referenceId:'guru',rashiOffsets:allRashis,angle:{targetDeg:180,toleranceDeg:1},matchMode:'any'};
@@ -114,7 +147,7 @@ test('reject missing or incompatible local/day inputs, invalid labels, IDs, rang
     {experimentalCalendar:false},{experimentalCalendar:1},{planets:['guru','guru']},{planets:['guru','lagna']},{planets:['guru']},
     {fixedPositions:{unknown:10}},{fixedPositions:{guru:360}},{fixedPositions:{guru:NaN}},
     {sampleStepPala:0},{sampleStepPala:3601},{sampleStepPala:1.5},{sampleStepPala:10,boundaryResolutionPala:11},
-    {rashiOffsets:undefined},{rashiOffsets:[13]},{referenceId:'unknown'},{maxEvaluations:2},{timezone:'Asia/Kolkata'},
+    {rashiOffsets:[7,7]},{rashiOffsets:[13]},{referenceId:'unknown'},{maxEvaluations:2},{timezone:'Asia/Kolkata'},
     {endDate:'2027-01-20',sourceInputsAt:date=>date==='2027-01-19'?location:undefined}
   ])assert.throws(()=>search({...valid,...o}),undefined,JSON.stringify(o));
 });
