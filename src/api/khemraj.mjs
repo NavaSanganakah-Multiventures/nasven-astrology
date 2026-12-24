@@ -33,3 +33,5 @@ export {sourceNightlyInnerTaraKhemraj,sourceCountNightlyInnerTaraKhemraj} from '
 export {sourceNightlyStarKhemraj,sourceCountNightlyStarKhemraj} from './source-nightly-star-khemraj.mjs';
 export {sourceMoonShadowKhemraj,sourceCountMoonShadowKhemraj} from './source-moon-shadow-khemraj.mjs';
 export {sourceCountTaraEventKhemraj} from './source-count-tara-event-khemraj.mjs';
+export {sourceRiseSetKhemraj,sourceCountRiseSetKhemraj} from './source-rise-set-khemraj.mjs';
+export {sourceAgastyaAstodayaKhemraj} from './source-agastya-astodaya-khemraj.mjs';
