@@ -6,13 +6,9 @@ import {ayanamshaFromShaka} from '../core/ayanamsha.mjs';
 import {charaKhanda} from '../core/akshansha.mjs';
 import {udayaFromCharaKhandas} from '../triprashna/udaya.mjs';
 import {moonNightEventTimeKhemraj} from '../astodaya/night-khemraj.mjs';
+import {sourceClockFromSerialPala as clock} from './source-clock-khemraj.mjs';
 
 const DAY=3600; // 60 ghati x 60 pala; 1 pala=24 civil seconds
-function clock(serialPala){
- const dayOffset=Math.floor(serialPala/DAY);
- const seconds=(serialPala-dayOffset*DAY)*24;
- return {dayOffset,secondsFromMidnight:seconds};
-}
 /** pp23–24: symmetric day-half about supplied local noon; no default noon assumption. */
 export function solarRiseSetKhemraj({localNoonPala,dayLengthPala}={}){
  assertNonNegative('localNoonPala',localNoonPala);assertNonNegative('dayLengthPala',dayLengthPala);

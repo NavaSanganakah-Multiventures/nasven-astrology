@@ -12,7 +12,7 @@
 
 ## एकीकृत गणना API
 
-src/api/khemraj.mjs से 64 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
+src/api/khemraj.mjs से 67 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
 
 अलग [ग्रह-संबंध utility](docs/graha-relation-search.md) से स्वतंत्र दिए अहर्गण/इष्ट पर अंश व राशि तुलना तथा sampled कालांतर खोज करें। यह Director की सामान्य गणितीय तुलना है, नया ग्रंथ-सूत्र या फलादेश नहीं।
 
