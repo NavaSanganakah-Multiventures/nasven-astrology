@@ -25,3 +25,14 @@ test('monthly recurrence wraps each source period and Rahu across zero',()=>{
  assert.equal(r.varadi.index,1);assert.equal(r.pinda.index,1);assert.equal(r.nakshatra.index,1);assert.equal(r.rahuVikala,v(11,28,26));
  assert.throws(()=>masaganaNextMonthKhemraj({varadiPala:-1,pindaPala:0,nakshatraPala:0,rahuVikala:0}));
 });
+
+test('p207 original printed starting pinda17|18|48 gives six-pala difference from printed next month',()=>{
+ const input={varadiPala:p(4,35,6),pindaPala:p(17,18,42),nakshatraPala:p(14,39,16),rahuVikala:v(1,5,2)};
+ const worked=masaganaNextMonthKhemraj(input);
+ const literal=masaganaNextMonthKhemraj({...input,pindaPala:p(17,18,48)});
+ const printedNextPinda=p(19,18,42);
+ assert.equal(worked.pinda.totalPala,printedNextPinda);
+ assert.deepEqual(literal.pinda,obj(19,18,48));
+ assert.equal(literal.pinda.totalPala-printedNextPinda,6);
+ assert.deepEqual({...literal,pinda:worked.pinda},worked);
+});
