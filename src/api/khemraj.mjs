@@ -17,12 +17,12 @@ export {raviChandraPanchangaKhemraj} from './ravi-chandra-panchanga-khemraj.mjs'
 export {solarRiseSetKhemraj, nightlyGrahaIntervalKhemraj, lunarNightEventKhemraj, riseSetKhemraj} from './rise-set-khemraj.mjs';
 export {solarIshtaGrasaKhemraj, solarDiagramKhemraj, sourceSolarEclipseDiagramKhemraj} from './solar-diagram-khemraj.mjs';
 export {solarParvaKhemraj} from './solar-parva-khemraj.mjs';
-export {crescentOrientationKhemraj, sourceCrescentKhemraj} from './source-crescent-khemraj.mjs';
+export {crescentOrientationKhemraj, lunarTrueKrantiKhemraj, sourceCrescentKhemraj} from './source-crescent-khemraj.mjs';
 export {sourceDayKhemraj} from './source-day-khemraj.mjs';
 export {sourceGrahaYutiKhemraj, sourceCountGrahaYutiKhemraj, sourceLunarDateGrahaYutiKhemraj} from './source-grahayuti-khemraj.mjs';
 export {sourceLunarEclipseKhemraj, sourceLunarEclipseDiagramKhemraj} from './source-lunar-eclipse-khemraj.mjs';
 export {sourcePanchangaLunarEclipseKhemraj} from './source-panchanga-lunar-eclipse-khemraj.mjs';
-export {pataSelectedPartsKhemraj, sourcePataKhemraj} from './source-pata-khemraj.mjs';
+export {pataMiddleGeometryKhemraj, pataSelectedPartsKhemraj, sourcePataKhemraj} from './source-pata-khemraj.mjs';
 export {sourceSolarEclipseKhemraj} from './source-solar-eclipse-khemraj.mjs';
 export {starMeridianLagnaKhemraj, starNightFromDhruvaKhemraj} from './star-meridian-khemraj.mjs';
 export {taraKrantiKhemraj} from './tara-kranti-khemraj.mjs';
