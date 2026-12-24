@@ -30,3 +30,22 @@ export function dayNightKhemraj({sunSayanaDeg,measuredPalabha}={}) {
   const nightHalfPala=1800-dayHalfPala;
   return {sunSayanaDeg:sun,sunHemisphere:northern?'uttara':'dakshina',ayana:sun>=270||sun<90?'uttarayana':'dakshinayana',charaPala:chara.wholePala,dayHalfPala,nightHalfPala,dayPala:2*dayHalfPala,nightPala:2*nightHalfPala,totalPala:3600};
 }
+
+/** Whole-pratiangula normalization in the existing source latitude domain.
+ * A real fractional measurement is not invalid for all source calculations:
+ * return null so optional crescent orientation can remain unavailable.
+ * Only binary representation noise within the bounded 0..25 domain is removed. */
+export function wholePalabhaPratiAngulaOrNull(measuredPalabha) {
+  assertNonNegative('measuredPalabha',measuredPalabha);
+  if(measuredPalabha>25)throw new Error('measuredPalabha above supported source domain (25)');
+  const scaled=measuredPalabha*60, whole=Math.round(scaled);
+  const tolerance=4*Number.EPSILON*Math.max(1,Math.abs(scaled));
+  return Number.isSafeInteger(whole)&&Math.abs(scaled-whole)<=tolerance?whole:null;
+}
+
+/** Diagrams require whole pratiangula, unlike optional orientation. */
+export function wholePalabhaPratiAngula(measuredPalabha) {
+  const whole=wholePalabhaPratiAngulaOrNull(measuredPalabha);
+  if(whole===null)throw new Error('Measured palabha must correspond to whole pratiangula for this source diagram');
+  return whole;
+}

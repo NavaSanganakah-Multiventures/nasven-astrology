@@ -3,16 +3,19 @@
 import {assertInteger} from '../core/validate.mjs';
 import {degreesToDms} from '../core/units.mjs';
 import {parvantaPalaKhemraj,chalanaKhemraj} from '../chandragrahana/parva-khemraj.mjs';
-import {ishtaLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
+import {ishtaLuminariesKhemraj,ishtaCountLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
 import {akshamshaFromPalabhaKhemraj} from './local-time-khemraj.mjs';
 import {lagnaSadhanaKhemraj} from '../triprashna/lagna-khemraj.mjs';
 import {solarParvaKhemraj} from './solar-parva-khemraj.mjs';
 
-export function sourceSolarEclipseKhemraj(input){
+export function sourceSolarEclipseKhemraj(input){return sourceSolarEclipse(input,ishtaLuminariesKhemraj);}
+/** Same pp98–104 source estimate from explicit counts, not a date search. */
+export function sourceCountSolarEclipseKhemraj(input){return sourceSolarEclipse(input,ishtaCountLuminariesKhemraj);}
+function sourceSolarEclipse(input,composeLuminaries){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
   const {sharaRounding,...sourceInput}=input;
   assertInteger('ishtaPala',sourceInput.ishtaPala,{min:0,max:3599});
-  const initial=ishtaLuminariesKhemraj(sourceInput);
+  const initial=composeLuminaries(sourceInput);
   const tithi=initial.panchanga.tithi;
   if(tithi.elapsed!==29&&tithi.elapsed!==0)throw new Error('New moon or immediately following pratipada required');
   const amanta=parvantaPalaKhemraj({basePala:initial.ishtaPala,elapsedTithis:tithi.elapsed,
