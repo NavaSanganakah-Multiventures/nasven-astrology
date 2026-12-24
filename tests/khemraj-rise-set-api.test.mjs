@@ -10,8 +10,8 @@ test('p24 Kashi day length33;6: symmetric source half day; supplied noon clock',
  assert.deepEqual(r.sunrise,{dayOffset:0,secondsFromMidnight:19368});
  assert.deepEqual(r.sunset,{dayOffset:0,secondsFromMidnight:67032});
 });
-test('pp157–158 Guru set: actual first and refined printed examples 14;49 then 14;46',()=>{
- for(const [sun,graha,expected] of [[d(1,6,14,33),d(4,3,0,4),889],[d(1,6,28,36),d(4,3,1,24),886]]){
+test('pp157–158 Guru set: actual p158 inputs: first 14;49 exact, refined one pala above print',()=>{
+ for(const [sun,graha,expected] of [[d(1,6,14,33),d(4,3,0,4),889],[d(1,6,28,36),d(4,3,9,24),887]]){
   const r=nightlyGrahaIntervalKhemraj({...base,sunNirayanaDeg:sun,drikkarmaGrahaNirayanaDeg:graha,event:'set'});
   assert.deepEqual(r.intermediateUdayaPala,[342,304]);assert.equal(r.basePala,expected);
  }

@@ -1,6 +1,6 @@
 # ग्रहलाघव 1925 — एकीकृत source-only JavaScript API
 
-src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 44 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain compatible. Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
+src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 45 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain compatible. Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
 
 ## Examples
 Save this example as an ES module in the `docs/` directory and run it with Node.js.
@@ -19,7 +19,7 @@ The independent printed Kashi day yields ahargana1521/chakra8, Sun1|5|42|37, Moo
 
 ## Scope by domain
 - Source day, Panchanga, grahas, Rahu, pre-Shaka **means**: [source day](khemraj-source-day-api.md), [pre-Shaka](khemraj-purva-shaka-means-api.md).
-- Ayanamsha, location/time, lagna/ishta and rise/set: [ishta day](khemraj-ishta-day-api.md), [rise/set](khemraj-rise-set-api.md), [ayanamsha](khemraj-ayanamsha-api.md). Measured source palabha and longitude correction are not automatically inferred from a modern civil location.
+- Ayanamsha, location/time, lagna/ishta and rise/set: [ishta day](khemraj-ishta-day-api.md), [rise/set](khemraj-rise-set-api.md), [ayanamsha](khemraj-ayanamsha-api.md). Measured source palabha and longitude correction are not automatically inferred from a modern civil location. [Source nightly outer tara](khemraj-source-nightly-tara-api.md) composes source day, sunset classification, shara/drikkarma and two-pass interval; daytime lunar dates remain unverified.
 - Lunar/solar parva, diagrams, masagana and Panchanga eclipse: [chapter evidence](khemraj-source-coverage.md), [late Panchanga lunar eclipse](khemraj-source-panchanga-lunar-eclipse-api.md). Historical source conditions, not actual observed eclipses.
 - Tara declination, astodaya, shadow, star, crescent, yuti, pata: [chapter evidence](khemraj-source-coverage.md), [shadow](khemraj-graha-shadow-api.md), [star](khemraj-star-meridian-api.md), [crescent](khemraj-source-crescent-api.md), [yuti](khemraj-source-grahayuti-api.md), [pata](khemraj-source-pata-api.md). Explicit computed/printed comparisons, independent source geometry/kranti, and unsupported cases remain distinct. New explicit pataMiddleGeometryKhemraj reproduces p196 middle geometry; lunarTrueKrantiKhemraj is a derived p143/147–149 application, not exact printed lunar kranti. The pre-Shaka true-day discrepancy and p183 renewed yuti shara experiment are not exposed.
 
