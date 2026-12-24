@@ -22,7 +22,11 @@ test('source direction remains explicit and source threshold prevents fabricated
  const r=sourcePanchangaLunarEclipseKhemraj(input);
  assert.equal(r.measures,null);assert.match(r.unavailableReason,/explicit selection/);
  const alt=sourcePanchangaLunarEclipseKhemraj({...input,measureDirections:{grasa:'subtract',bimba:'subtract'}});
- assert.notEqual(alt.measures.grasa.grasaPratiAngula,8*60+34);assert.equal(alt.measures.bimba.moonPratiAngula,10*60+10);
+ // p205–206 opposite explicit direction diagnostic only, not a printed result.
+ assert.equal(alt.pindaDifferencePala,180);
+ assert.equal(alt.measures.grasa.grasaPratiAngula,6*60+19);
+ assert.equal(alt.measures.bimba.moonPratiAngula,10*60+10);
+ assert.equal(alt.measures.bimba.bhuPratiAngula,25*60+12);
  const none=sourcePanchangaLunarEclipseKhemraj({...input,masagana:58,measureDirections:{grasa:'add',bimba:'add'}});
  assert.equal(none.sourceParvanta.eclipsePossible,false);assert.equal(none.measures,null);
  assert.throws(()=>sourcePanchangaLunarEclipseKhemraj({...input,tithi:30}),/tithi/);
