@@ -26,3 +26,4 @@ export {pataMiddleGeometryKhemraj, pataSelectedPartsKhemraj, sourcePataKhemraj} 
 export {sourceSolarEclipseKhemraj} from './source-solar-eclipse-khemraj.mjs';
 export {starMeridianLagnaKhemraj, starNightFromDhruvaKhemraj} from './star-meridian-khemraj.mjs';
 export {taraKrantiKhemraj} from './tara-kranti-khemraj.mjs';
+export {sourceNightlyTaraKhemraj} from './source-nightly-tara-khemraj.mjs';
