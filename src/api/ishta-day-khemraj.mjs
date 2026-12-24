@@ -1,5 +1,5 @@
 // Composition of explicit source day and ishta APIs; no civil-clock conversion.
-import {ishtaLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
+import {ishtaLuminariesKhemraj,ishtaCountLuminariesKhemraj} from './ishta-luminaries-khemraj.mjs';
 import {ishtaPanchataraKhemraj} from './ishta-panchatara-khemraj.mjs';
 import {ishtaLagnaKhemraj} from './ishta-lagna-khemraj.mjs';
 
@@ -13,7 +13,14 @@ const point=(entry,reference)=>({deg:entry.deg,dms:entry.dms,
  * is not an independently validated common local Gregorian birth timestamp.
  */
 export function ishtaDayKhemraj(input){
-  const luminaries=ishtaLuminariesKhemraj(input);
+  return composeIshtaDay(input,ishtaLuminariesKhemraj);
+}
+/** Same integrated nine grahas from explicitly established source day counts. */
+export function ishtaCountDayKhemraj(input){
+  return composeIshtaDay(input,ishtaCountLuminariesKhemraj);
+}
+function composeIshtaDay(input,luminariesFn){
+  const luminaries=luminariesFn(input);
   const {sourceDay,ishtaPala}=luminaries;
   const {ahargana,chakra}=sourceDay.day;
   const tara=ishtaPanchataraKhemraj({ahargana,chakra,ishtaPala});
