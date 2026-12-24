@@ -5,11 +5,17 @@ const q60 = n => Math.floor(n*60+1e-9)/60;
 const q3600 = n => Math.floor(n*3600+1e-9)/3600;
 function positive(name,v){assertFinite(name,v);if(v<=0)throw new Error(`${name} धनात्मक चाहिए`);return v;}
 
+/** p63–64 mean haar is independent of nata, including when final haar is zero. */
+export function madhyamaHaarKhemraj({charaPala,uttaraGola=true}={}){
+  assertNonNegative('charaPala',charaPala);assertBoolean('uttaraGola',uttaraGola);
+  return 114+(uttaraGola?1:-1)*q60(charaPala/5);
+}
+
 /** पृ.63–64: चर का पंचम भाग ±114, फिर नतकाल-आधारित समाख्य। */
 export function haarFromNataKhemraj({charaPala,nataGhati,akshaKarnaAngula,uttaraGola=true}={}){
   assertNonNegative('charaPala',charaPala);assertNonNegative('nataGhati',nataGhati);
   positive('akshaKarnaAngula',akshaKarnaAngula);assertBoolean('uttaraGola',uttaraGola);
-  const madhyamaHaar=114+(uttaraGola?1:-1)*q60(charaPala/5);
+  const madhyamaHaar=madhyamaHaarKhemraj({charaPala,uttaraGola});
   const samakhya=q60(q60((nataGhati+0.5)**2)/2);
   // पृ.66 का हल: 13;30 से अधिक नत में 4 × अधिकता समाख्य से घटती है।
   const correction=nataGhati>13.5?q60(4*(nataGhati-13.5)):0;
