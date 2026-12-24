@@ -2,7 +2,8 @@
 import {assertInteger} from '../core/validate.mjs';
 import {chalanaKhemraj} from '../chandragrahana/parva-khemraj.mjs';
 import {ayanaValanaKhemraj,eclipseMadhyanataKhemraj,akshaValanaFromInterpolationKhemraj,valananghriKhemraj,eclipseGrasanghriKhemraj,eclipseDiagramDirectionsKhemraj} from '../chandragrahana/valana-khemraj.mjs';
-import {sourceSolarEclipseKhemraj} from './source-solar-eclipse-khemraj.mjs';
+import {sourceSolarEclipseKhemraj,sourceCountSolarEclipseKhemraj} from './source-solar-eclipse-khemraj.mjs';
+import {wholePalabhaPratiAngula} from './local-time-khemraj.mjs';
 const V=1296000;
 const mod=n=>((n%V)+V)%V;
 function exactInput(input,keys){
@@ -48,10 +49,13 @@ export function solarDiagramKhemraj(input){
 /** Source day to partial diagram. No automatic aksha interpolation, visibility,
  * totality/annularity or date prediction. Preserve calculated discrepancies.
  */
-export function sourceSolarEclipseDiagramKhemraj(input){
+export function sourceSolarEclipseDiagramKhemraj(input){return sourceSolarEclipseDiagram(input,sourceSolarEclipseKhemraj);}
+/** Explicit-count entry preserves the partial daytime diagram contract. */
+export function sourceCountSolarEclipseDiagramKhemraj(input){return sourceSolarEclipseDiagram(input,sourceCountSolarEclipseKhemraj);}
+function sourceSolarEclipseDiagram(input,composeEclipse){
   exactInput(input,['sourceInput','interpolatedValanaVikala','elapsedOrRemainingPala']);
   const {sourceInput,interpolatedValanaVikala,elapsedOrRemainingPala}=input;
-  const result=sourceSolarEclipseKhemraj(sourceInput);
+  const result=composeEclipse(sourceInput);
   const {parva,initial,amantaGrahas,amanta}=result;
   if(!parva.contacts)throw new Error('Source eclipse contacts required for diagram');
   if(parva.magnitude.grasaPratiAngula>=Math.min(parva.magnitude.sunPratiAngula,parva.magnitude.moonPratiAngula))
@@ -62,7 +66,7 @@ export function sourceSolarEclipseDiagramKhemraj(input){
     signedPala:midPala-amanta.totalPala});
   const diagram=solarDiagramKhemraj({sunVikala:mod(Math.round(moved.deg*3600)),
     ayanamshaVikala:mod(Math.round(initial.sourceDay.ayanamsha.degrees*3600)),midPala,dayLengthPala,
-    palabhaPratiAngula:sourceInput.measuredPalabha*60,interpolatedValanaVikala,
+    palabhaPratiAngula:wholePalabhaPratiAngula(sourceInput.measuredPalabha),interpolatedValanaVikala,
     grasaPratiAngula:parva.magnitude.grasaPratiAngula,khandaPratiAngula:parva.magnitude.khandaPratiAngula});
   const ishtaGrasaPratiAngula=elapsedOrRemainingPala===undefined?null:solarIshtaGrasaKhemraj({
     grasaPratiAngula:parva.magnitude.grasaPratiAngula,elapsedOrRemainingPala,durationPala:parva.contacts.durationPala});

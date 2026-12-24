@@ -30,3 +30,15 @@ export function dayNightKhemraj({sunSayanaDeg,measuredPalabha}={}) {
   const nightHalfPala=1800-dayHalfPala;
   return {sunSayanaDeg:sun,sunHemisphere:northern?'uttara':'dakshina',ayana:sun>=270||sun<90?'uttarayana':'dakshinayana',charaPala:chara.wholePala,dayHalfPala,nightHalfPala,dayPala:2*dayHalfPala,nightPala:2*nightHalfPala,totalPala:3600};
 }
+
+/** Source diagrams require integer pratiangula. Remove only binary floating
+ * representation noise in parsed decimal inputs; never round a genuine
+ * sub-pratiangula measurement (e.g. 4.101). */
+export function wholePalabhaPratiAngula(measuredPalabha) {
+  assertNonNegative('measuredPalabha',measuredPalabha);
+  const scaled=measuredPalabha*60, whole=Math.round(scaled);
+  const tolerance=4*Number.EPSILON*Math.max(1,Math.abs(scaled));
+  if(!Number.isSafeInteger(whole)||Math.abs(scaled-whole)>tolerance)
+    throw new Error('Measured palabha must correspond to whole pratiangula for this source diagram');
+  return whole;
+}

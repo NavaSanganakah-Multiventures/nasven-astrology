@@ -1,7 +1,7 @@
 // Original 1925 Khemraj pp175–178; source day, observed-side luminaries,
 // elapsed/remaining tithi and source crescent orientation. Not actual visibility.
 import {assertInteger} from '../core/validate.mjs';
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {chalanaKhemraj} from '../chandragrahana/parva-khemraj.mjs';
 import {krantiKhemraj} from '../triprashna/kranti-khemraj.mjs';
 import {moonSharaAstodayaKhemraj} from '../astodaya/khemraj.mjs';
@@ -47,12 +47,15 @@ export function crescentOrientationKhemraj(input){
  * chalana on Shukla, sunrise on Krishna. tithi distance from new moon comes
  * from actual signed elongation, truncated to source whole fractional-tithi
  * pala. A printed tithi, when supplied, is a separate comparison. */
-export function sourceCrescentKhemraj(input){
+export function sourceCrescentKhemraj(input){return sourceCrescent(input,sourceDayKhemraj);}
+/** Same pp175–178 rule using independently supplied source counters. */
+export function sourceCountCrescentKhemraj(input){return sourceCrescent(input,sourceCountDayKhemraj);}
+function sourceCrescent(input,composeDay){
  keys(input,['sourceInput','paksha'],['moonKrantiVikala','comparisonTithiPala','comparisonMoonKrantiVikala']);
  const {sourceInput,paksha,moonKrantiVikala,comparisonTithiPala,comparisonMoonKrantiVikala}=input;
  if(Object.hasOwn(input,'comparisonTithiPala')!==Object.hasOwn(input,'comparisonMoonKrantiVikala'))throw new Error('Printed comparison requires both tithi and true lunar kranti');
  if(!['shukla','krishna'].includes(paksha))throw new Error('paksha must be shukla or krishna');
- const day=sourceDayKhemraj(sourceInput);
+ const day=composeDay(sourceInput);
  const elapsedPala=paksha==='shukla'?day.dayNight.dayPala:0;
  const move=name=>{
   const g=day.grahas[name];
