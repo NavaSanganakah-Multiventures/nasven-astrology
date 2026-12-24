@@ -55,6 +55,11 @@ export function sourceCountGrahaRelationsKhemraj(input){
 }
 
 /** Inclusive integer-pala offsets from the first supplied source day.
+ * Start must lie in the first record and end in the last; supply only the
+ * consecutive days being searched. The 1..10000-day cap is independent of
+ * maxEvaluations (2..1000000, including sampled and refinement points).
+ * The minimum sample budget is ceil((end-start)/step)+1; refinement may need
+ * additional evaluations. No scan results are returned on budget exhaustion.
  * Each day must be independently supplied; no guessed calendar, rollover,
  * sunrise, interpolation or astronomical constant. Same Shaka/chakra only.
  * Separate sign and angular predicates use the existing Director utility.
@@ -79,6 +84,10 @@ export function sourceCountGrahaRelationWindowsKhemraj(input){
   assertInteger('maxEvaluations',maxEvaluations,{min:2,max:1000000});
   const c=grahaRelations({positions:ids.map(id=>({id,longitudeDegrees:0})),referenceId,angle,rashiOffsets,matchMode}).criteria;
   if(c.angle===null&&c.rashiOffsets===null)throw new Error('At least one match criterion is required');
+  // The scanner always visits both endpoints and the intervening sample grid.
+  // Reject an impossible budget before the potentially long source preflight.
+  const minimumSamples=Math.ceil((endOffsetPala-startOffsetPala)/sampleStepPala)+1;
+  if(minimumSamples>maxEvaluations)throw new Error('maxEvaluations exceeded by minimum sample grid; supply fewer days or increase sampleStepPala');
   // Preflight every supplied day, including days a coarse sample may miss.
   // No silently filled missing day or guessed rollover.
   const preflightByDay=new Map(),grahaReferences={};

@@ -98,3 +98,34 @@ test('one explicit source count/ishta compares all nine grahas and matches scan 
   assert.throws(()=>compare({sourceInput:{...sourceInput,date:'2000-01-01'},planets:ids}),/Unsupported input/);
   assert.throws(()=>compare({sourceInput,planets:['guru','mangala'],fixedPositions:{rahu:10}}),/not selected/);
 });
+
+test('source scan validates sampling/refinement budget before expensive day preflight',()=>{
+  for(const v of [0,1.5,3601,NaN])assert.throws(()=>scan({...base,sampleStepPala:v}),/sampleStepPala/);
+  for(const v of [0,1.5,31])assert.throws(()=>scan({...base,boundaryResolutionPala:v}),/boundaryResolutionPala/);
+  for(const v of [1,2.5,1000001])assert.throws(()=>scan({...base,maxEvaluations:v}),/maxEvaluations/);
+  // 70 pala inclusive at step30 needs 4 grid points, independently of matches.
+  assert.throws(()=>scan({...base,maxEvaluations:3}),/minimum sample grid/);
+  const constant={...base,planets:['guru','mangala'],referenceId:'guru',fixedPositions:{guru:210,mangala:30},rashiOffsets:[7]};
+  const r=scan({...constant,maxEvaluations:4});
+  assert.equal(r.sampleCount,4);assert.equal(r.evaluations,4);
+  // Even when the grid fits, bisection of real transitions can exhaust the budget.
+  const mid=ishtaCountDayKhemraj({...day,ishtaPala:2000}).grahas.chandra.deg;
+  assert.throws(()=>scan({...base,startOffsetPala:1900,endOffsetPala:2100,planets:['surya','chandra'],referenceId:'surya',
+    fixedPositions:{surya:mid},rashiOffsets:undefined,angle:{targetDeg:0,toleranceDeg:0.1},sampleStepPala:5,maxEvaluations:41}),/maxEvaluations exceeded/);
+});
+test('source relation selection and full supplied-day range validation',()=>{
+  for(const fixed of [NaN,Infinity,-1,360]){
+    assert.throws(()=>scan({...base,fixedPositions:{guru:fixed}}),/fixed longitude/i);
+    assert.throws(()=>compare({sourceInput:{...day,ishtaPala:2291},planets:['guru','mangala'],fixedPositions:{guru:fixed}}),/fixed longitude/i);
+  }
+  assert.throws(()=>scan({...base,planets:['guru','not-a-graha']}),/distinct/);
+  const two={...base,sourceDays:[day,next],startOffsetPala:3598,endOffsetPala:3602};
+  assert.throws(()=>scan({...two,startOffsetPala:3600}),/startOffsetPala/);
+  assert.throws(()=>scan({...two,endOffsetPala:3599}),/endOffsetPala/);
+  assert.throws(()=>scan({...two,endOffsetPala:7200}),/endOffsetPala/);
+  const fixed={planets:['guru','mangala'],referenceId:'guru',fixedPositions:{guru:210,mangala:30},rashiOffsets:[7],angle:{targetDeg:90}};
+  assert.equal(scan({...base,...fixed,matchMode:'all'}).windows.length,0);
+  const any=scan({...base,...fixed,matchMode:'any'}).windows[0];
+  assert.equal(any.startRelation.rashiMatch,true);assert.equal(any.startRelation.angleMatch,false);
+  assert.deepEqual(any.startRelation,compare({sourceInput:{...day,ishtaPala:2291},...fixed,matchMode:'any'}).pairs[0]);
+});
