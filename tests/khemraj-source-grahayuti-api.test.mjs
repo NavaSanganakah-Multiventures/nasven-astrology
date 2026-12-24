@@ -58,3 +58,28 @@ test('p179 source lunar date Shaka1532 Vaishakha Shukla10 Sunday, exact count wi
  assert.equal(r.day.weekdayCorrection,0);assert.equal(r.day.weekdayMatched,true);
  assert.equal(r.computed.timing.signedIntervalPala,-19583);
 });
+
+test('original pp180–181 literal printed karna and speed conflict with worked arithmetic',()=>{
+ // Same-edition original JP2 leaves194–198: 8;55 introductory karna vs 8;52 worked;
+ // p179 Mars speed42;50 vs p181 printed52;50. No runtime default replacement.
+ const worked=sourceGrahaYutiKhemraj({first,second});
+ const literalKarna=sourceGrahaYutiKhemraj({first:{...first,shighraKarnaVikala:v(0,8,55)},second});
+ assert.deepEqual(worked.first.bimba,{correctionKala:30,bimbaPratiAngula:110});
+ assert.deepEqual(literalKarna.first.bimba,{correctionKala:29,bimbaPratiAngula:109});
+ // Compare the printed p180 final line with the independent p180 arithmetic and p183 value.
+ const p180PrintedBimba=60+5;
+ const p183PrintedBimba=60+50;
+ const p180WorkedBimba=(5*60+30)/3;
+ assert.equal(worked.first.bimba.bimbaPratiAngula,p180WorkedBimba);
+ assert.equal(worked.first.bimba.bimbaPratiAngula,p183PrintedBimba);
+ assert.equal(worked.first.bimba.bimbaPratiAngula-p180PrintedBimba,45);
+ const gap=v(0,3,36,25);
+ assert.equal(first.spashtaVikala-second.spashtaVikala,gap);
+ assert.equal(Math.floor(gap*3600/(39*60+47)),19583);
+ assert.equal(Math.floor(gap*3600/(49*60+47)),15649);
+ const literalSpeed=sourceGrahaYutiKhemraj({first:{...first,signedDailySpeedVikala:52*60+50},second});
+ assert.deepEqual(literalSpeed.timing,{signedIntervalPala:-15649,state:'past',
+  firstAtYutiVikala:v(10,2,45,30),secondAtYutiVikala:v(10,2,45,29)});
+ assert.equal(literalSpeed.separation,null); // no shara from a different time
+ assert.equal(worked.timing.signedIntervalPala,-19583);
+});
