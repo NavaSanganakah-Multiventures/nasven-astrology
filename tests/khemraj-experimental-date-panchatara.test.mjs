@@ -66,3 +66,16 @@ test('p151 rounded daily centre-speed hypothesis is diagnostic, not a replacemen
  assert.equal(c.bornDelta,124);
  assert.equal(c.finalVikala,Math.round(v(7,18,28,59)*3600)); // only +18v, not exact external comparison
 });
+
+test('p151 literal printed shighra corrections do not reconcile with adjacent printed positions',()=>{
+ // Direct scan PDF167; diagnostic only, not substituted into source math.
+ const arc=(r,a,k,w)=>((r*30+a)*60+k)*60+w;
+ const halfImplied=arc(11,21,22,17)-arc(11,16,57,45);
+ const halfPrinted=arc(0,0,4,30);
+ assert.equal(halfImplied,arc(0,4,24,32));
+ assert.equal(halfImplied-halfPrinted,arc(0,4,20,2));
+ const finalImplied=arc(11,22,52,17)-arc(11,13,14,29);
+ const finalPrinted=arc(0,9,7,48);
+ assert.equal(finalImplied,arc(0,9,37,48));
+ assert.equal(finalImplied-finalPrinted,30*60);
+});
