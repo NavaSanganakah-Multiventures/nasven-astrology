@@ -40,6 +40,8 @@ test('p208 hypothetical signed division and cycle borrowing disagree; source rol
   const ahargana=madhyamaAhargana-kshayaDina;
   return {madhyamaMasagana,adhikaMasa,madhyamaAhargana,kshayaDina,ahargana,varaIndex:((5*chakra+ahargana)%7+7)%7};
  };
+ // Anchor the diagnostic arithmetic independently to the printed p208–209 example.
+ assert.deepEqual(hypothetical(0,1,3,14,Math.floor),{madhyamaMasagana:9,adhikaMasa:1,madhyamaAhargana:286,kshayaDina:4,ahargana:282,varaIndex:2});
  const first={shaka:1431,gataMasa:1,gataTithi:19};
  const floor=hypothetical(1,0,1,19,Math.floor);
  const trunc=hypothetical(1,0,1,19,Math.trunc);

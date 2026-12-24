@@ -55,3 +55,52 @@ test('p173 table all 34 named source stars: 22 full matches and explicit differe
  }
  assert.equal(exact,22);
 });
+
+// Source p173 table comparisons remain separate from the p172 calculation.
+// Signed differences are computed minus printed (pala and vikala).
+test('p173 all twelve nonmatching rows: exact readable deltas, unreadable cells remain null',()=>{
+ const expected={
+   bharani:[0,null],krittika:[0,null],pushya:[0,-300],ashlesha:[-1,0],magha:[-30,0],
+   svati:[50,-7105],purvaAshadha:[0,36000],abhijit:[0,1],shravana:[10,null],
+   shatabhisha:[60,0],prajapati:[0,-1],agastya:[0,-36000]
+ };
+ const differences={};
+ for(const [name,half,lagna,computed] of rows){
+   if(!computed)continue;
+   const r=starMeridianLagnaKhemraj({name,palabhaPratiAngula:345,ayanamshaVikala:v(0,18,10,0)});
+   differences[name]=[r.halfDayPala-(half[0]*60+half[1]),lagna.includes(null)?null:r.lagnaNirayanaVikala-v(...lagna)];
+ }
+ assert.deepEqual(differences,expected);
+ assert.equal(rows.find(x=>x[0]==='bharani')[2][2],null);
+ assert.equal(rows.find(x=>x[0]==='krittika')[2][2],null);
+ assert.equal(rows.find(x=>x[0]==='shravana')[2][0],null);
+});
+
+// Independently hand-reconstruct the five rows with a printed half-day
+// difference, using p55–56 Kashi udaya and pp166,172 source dhruva/ayan.
+// Each tuple has the explicit bhogya, full intermediate pala, final sign/udaya;
+// no helper or runtime algorithm is reused to establish these expected lagnas.
+test('p173 inconsistent half-day cells do not produce their own printed lagnas by p172 arithmetic',()=>{
+ const cases=[
+   ['ashlesha',996,995,285,[335,335],7,345,[6,15,23,54]],
+   ['magha',991,961,32,[335,335],7,345,[7,6,57,49]],
+   ['svati',784,834,274,[342],9,304,[8,28,24,44]],
+   ['shravana',783,793,69,[253,221,221],1,253,[0,14,5,10]],
+   ['shatabhisha',799,859,160,[221,253],2,304,[1,28,6,58]]
+ ];
+ const ayan=v(0,18,10,0), circle=1296000;
+ for(const [name,printedHalf,derivedHalf,bhogya,full,finalSign,udaya,printedHalfLagna] of cases){
+   const r=starMeridianLagnaKhemraj({name,palabhaPratiAngula:345,ayanamshaVikala:ayan});
+   // Hand arithmetic: use the explicitly listed consumed signs, then final bhukta.
+   const consumed=bhogya+full.reduce((a,b)=>a+b,0);
+   const hand=half=>(finalSign*108000+Math.floor((half-consumed)*108000/udaya)-ayan+circle)%circle;
+   assert.equal(r.bhogyaPala,bhogya,name);
+   assert.equal(r.halfDayPala,derivedHalf,name);
+   assert.deepEqual(digits(hand(printedHalf)),printedHalfLagna,name);
+   assert.equal(r.lagnaNirayanaVikala,hand(derivedHalf),name);
+   assert.notEqual(hand(printedHalf),r.lagnaNirayanaVikala,name);
+   const printed=rows.find(x=>x[0]===name)[2];
+   if(!printed.includes(null))assert.notEqual(hand(printedHalf),v(...printed),name);
+   else assert.notEqual(digits(hand(printedHalf))[1],printed[1],name);
+ }
+});
