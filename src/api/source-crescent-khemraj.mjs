@@ -2,6 +2,7 @@
 // elapsed/remaining tithi and source crescent orientation. Not actual visibility.
 import {assertInteger} from '../core/validate.mjs';
 import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
+import {wholePalabhaPratiAngulaOrNull} from './local-time-khemraj.mjs';
 import {chalanaKhemraj} from '../chandragrahana/parva-khemraj.mjs';
 import {krantiKhemraj} from '../triprashna/kranti-khemraj.mjs';
 import {moonSharaAstodayaKhemraj} from '../astodaya/khemraj.mjs';
@@ -67,10 +68,8 @@ function sourceCrescent(input,composeDay){
  const tithiPala=Math.floor(actualElongationVikala/12);
  // Validate actual phase distance before truncation; 8 tithis inclusive.
  if(actualElongationVikala<=0||actualElongationVikala>8*43200)throw new Error('Source elongation outside crescent tithi range');
- const scaledPalabha=sourceInput.measuredPalabha*60;
- const palabhaPratiAngula=Math.round(scaledPalabha);
- // Remove floating representation error only; do not round real sub-unit measurements.
- const wholePalabha=Number.isSafeInteger(palabhaPratiAngula)&&Math.abs(scaledPalabha-palabhaPratiAngula)<=4*Number.EPSILON*Math.max(1,Math.abs(scaledPalabha));
+ const palabhaPratiAngula=wholePalabhaPratiAngulaOrNull(sourceInput.measuredPalabha);
+ const wholePalabha=palabhaPratiAngula!==null;
  if((Object.hasOwn(input,'moonKrantiVikala')||Object.hasOwn(input,'comparisonTithiPala'))&&!wholePalabha)
   throw new Error('measuredPalabha must correspond to whole pratiangula for orientation');
  const common={sunVikala:sun.vikala,ayanamshaVikala:mod(Math.round(day.ayanamsha.degrees*3600)),

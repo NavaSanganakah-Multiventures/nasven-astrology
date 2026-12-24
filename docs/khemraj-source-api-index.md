@@ -1,6 +1,6 @@
 # ग्रहलाघव 1925 — एकीकृत source-only JavaScript API
 
-src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 64 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain compatible. Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
+src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 64 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain available. Valid legacy diagram inputs remain compatible; the lunar diagram wrapper now rejects unknown top-level keys explicitly (see its linked contract). Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
 
 ## Examples
 Save this example as an ES module in the `docs/` directory and run it with Node.js.

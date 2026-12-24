@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../src/api/khemraj.mjs';
+import {wholePalabhaPratiAngula,wholePalabhaPratiAngulaOrNull} from '../src/api/local-time-khemraj.mjs';
 const location={measuredPalabha:5.75,signedYojana:-64};
 const lunar={shaka:1542,gataMasa:8,gataTithi:14,adhikaAdjustment:0,expectedVaraIndex:2,...location,ishtaPala:2291};
 const lunarCount={shaka:1542,ahargana:636,chakra:9,expectedVaraIndex:2,...location,ishtaPala:2291};
@@ -70,5 +71,26 @@ test('measured decimal 4.1 is exactly 246 pratiangula; no rounding a genuine fra
   const run=measuredPalabha=>fn({sourceInput:{...sourceInput,measuredPalabha},interpolatedValanaVikala});
   assert.equal(run(4.1).diagram.palabhaPratiAngula,246);
   assert.throws(()=>run(4.101),/whole pratiangula/);
+ }
+});
+
+test('shared whole-pratiangula normalization is bounded and preserves optional crescent orientation',()=>{
+ assert.equal(wholePalabhaPratiAngulaOrNull(0),0);
+ assert.equal(wholePalabhaPratiAngulaOrNull(25),1500);
+ assert.equal(wholePalabhaPratiAngula(4.1),246);
+ assert.equal(wholePalabhaPratiAngulaOrNull(4.101),null);
+ assert.throws(()=>wholePalabhaPratiAngula(4.101),/whole pratiangula/);
+ // Prior unbounded relative epsilon rounded this genuinely fractional scaled value.
+ const huge=16666666666666.67;
+ assert.notEqual(huge*60,Math.round(huge*60));
+ for(const n of [25.0001,huge,Infinity,-1])assert.throws(()=>wholePalabhaPratiAngulaOrNull(n));
+ for(const [fn,sourceInput] of [[api.sourceCountCrescentKhemraj,crescentCount],[api.sourceCrescentKhemraj,crescent]]){
+  const run=(measuredPalabha,extra={})=>fn({sourceInput:{...sourceInput,measuredPalabha},paksha:'shukla',...extra});
+  assert.ok(run(4.1).derivedOrientation);
+  const fractional=run(4.101);
+  assert.equal(fractional.derivedOrientation,null);
+  assert.equal(fractional.computed.orientation,null);
+  assert.equal(fractional.derivedOrientationUnavailableReason,'measuredPalabha is not whole pratiangula');
+  assert.throws(()=>run(4.101,{moonKrantiVikala:20*3600}),/whole pratiangula/);
  }
 });
