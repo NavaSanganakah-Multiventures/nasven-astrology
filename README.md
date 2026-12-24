@@ -8,11 +8,11 @@
 
 - काशी का मध्यम रवि/चन्द्र से स्पष्ट रवि/चन्द्र, गति और पंचाङ्ग का [संयुक्त प्रमाण](docs/45-khemraj-kashi-chain.md)।
 - पाँच तारा ग्रह की [मूल सारणी](docs/40-khemraj-panchatara-table.md), [केन्द्र](docs/41-khemraj-inner-centers.md) और [गति](docs/42-khemraj-tara-gati-events.md) के मुद्रित उदाहरण।
-- [लग्न](docs/khemraj-lagna-chain.md), [अयनांश](docs/khemraj-ayanamsha-api.md), [सूर्योदय/अस्त](docs/khemraj-rise-set-api.md) के source-input आधारित JS प्रवेश-बिंदु। [स्रोत दिवस नवग्रह-पंचांग](docs/khemraj-source-day-api.md) और [इष्टकालीन नवग्रह, पंचांग, लग्न](docs/khemraj-ishta-day-api.md) के संयुक्त गणना प्रवेश-बिंदु भी हैं। Gregorian तारीख/स्थानीय घड़ी का स्वतः रूपांतरण, सभी ग्रहों का एक सत्यापित civil instant और दिन के चन्द्र उदय-अस्त की स्वतंत्र पुष्टि बाकी है।
+- [लग्न](docs/khemraj-lagna-chain.md), [अयनांश](docs/khemraj-ayanamsha-api.md), [सूर्योदय/अस्त](docs/khemraj-rise-set-api.md) के source-input आधारित JS प्रवेश-बिंदु। [स्रोत दिवस नवग्रह-पंचांग](docs/khemraj-source-day-api.md) और [इष्टकालीन नवग्रह, पंचांग, लग्न](docs/khemraj-ishta-day-api.md) के संयुक्त गणना प्रवेश-बिंदु भी हैं। [दिया हुआ स्रोत अहर्गण/चक्र](docs/khemraj-source-count-day-api.md) से भी इन्हें चला सकते हैं। Gregorian तारीख/स्थानीय घड़ी का स्वतः रूपांतरण, सभी ग्रहों का एक सत्यापित civil instant और दिन के चन्द्र उदय-अस्त की स्वतंत्र पुष्टि बाकी है।
 
 ## एकीकृत गणना API
 
-src/api/khemraj.mjs से 50 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
+src/api/khemraj.mjs से 53 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
 
 ## ऐतिहासिक v1 सूची (वर्तमान स्रोत कवरेज नहीं)
 
