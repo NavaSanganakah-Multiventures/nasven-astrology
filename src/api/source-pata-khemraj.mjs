@@ -16,25 +16,26 @@ const bhuj=n=>{const a=n%H;return Math.min(a,H-a);};
  * Direction of first table follows ayana; reflected table reverses direction.
  * Exact quadrant boundaries are left unsupported (printed example is interior).
  */
-function selectedParts(angle,state,table){
+function selectedParts(angle,state,table,partCount){
  if(angle%Q===0)throw new Error('Exact quadrant boundary requires explicit source selection');
  const pada=quadrant(angle)+1,odd=pada%2===1;
  const direction=(odd&&state==='future'||!odd&&state==='past')?-1:1;
  const index=Math.floor(bhuj(angle)/STEP);
  const cycle=[...table,...[...table].reverse()];
  const sign=angle<Q||angle>=3*Q?1:-1;
- const entries=Array.from({length:6},(_,i)=>{
+ const entries=Array.from({length:partCount},(_,i)=>{
   const effectiveIndex=(index+direction*i+36)%36;
   return {tableIndex:effectiveIndex,reflected:effectiveIndex>=18,value:cycle[effectiveIndex],sign:effectiveIndex>=18?-sign:sign};
  });
  return {pada,index,direction,entries,signedParts:entries.map(x=>x.value*x.sign||0)};
 }
 export function pataSelectedPartsKhemraj(input){
- keys(input,['sunSayanaVikala','sagarbhaVikala','state']);
- const {sunSayanaVikala,sagarbhaVikala,state}=input;
+ keys(input,['sunSayanaVikala','sagarbhaVikala','state'],['partCount']);
+ const {sunSayanaVikala,sagarbhaVikala,state,partCount=6}=input;
+ if(![6,9].includes(partCount))throw new Error('source partCount must be 6 or 9');
  for(const [k,n] of Object.entries({sunSayanaVikala,sagarbhaVikala}))assertInteger(k,n,{min:0,max:C-1});
  if(!['past','future'].includes(state))throw new Error('source state must be past or future');
- const kranti=selectedParts(sunSayanaVikala,state,PATA_KRANTI_PARTS),shara=selectedParts(sagarbhaVikala,state,PATA_SHARA_PARTS);
+ const kranti=selectedParts(sunSayanaVikala,state,PATA_KRANTI_PARTS,partCount),shara=selectedParts(sagarbhaVikala,state,PATA_SHARA_PARTS,partCount);
  const correctedPartsVikala=pataCorrectedPartsKhemraj({krantiParts:kranti.signedParts,signedSharaParts:shara.signedParts});
  return {kranti,shara,correctedPartsVikala};
 }
@@ -64,14 +65,29 @@ export function sourcePataKhemraj(input){
  const parts=pataSelectedPartsKhemraj({sunSayanaVikala:meanSunSayanaVikala,sagarbhaVikala:poss.sagarbhaVikala,state:direction.state});
  const next={...common,sourcePossible:true,shara,direction,index,parts,approximateMoon:pataMoonKhemraj({sunVikala:meanSunSayanaVikala,nakshatraDurationPala,kind})};
  // The printed worked traversal uses positive corrected parts. Preserve sign
- // and don't guess how to traverse mixed/nonpositive parts or extra three.
+ // and do not guess how to traverse mixed/nonpositive parts. Pp194–195 allow
+ // exactly three further entries when the first six have been exhausted.
  if(parts.correctedPartsVikala.some(n=>n<=0))return {...next,contacts:null,unavailableReason:'nonpositive signed source parts'};
+ const middleFrom=selected=>pataMiddleFromPartsKhemraj({partsVikala:selected.correctedPartsVikala,
+  correctedSharaVikala:shara.correctedSharaVikala,sunRemainderVikala:index.remainderVikala,
+  nakshatraDurationPala,future:direction.state==='future'});
+ const exhausted=e=>e instanceof Error&&e.message==='additional three source parts required';
  let offset;
  try{
-  offset=pataMiddleFromPartsKhemraj({partsVikala:parts.correctedPartsVikala,correctedSharaVikala:shara.correctedSharaVikala,sunRemainderVikala:index.remainderVikala,nakshatraDurationPala,future:direction.state==='future'});
+  offset=middleFrom(parts);
  }catch(e){
-  if(!(e instanceof Error)||!e.message.includes('additional three source parts required'))throw e;
-  return {...next,contacts:null,unavailableReason:'additional three source parts required'};
+  if(!exhausted(e))throw e;
+  // Shlokas 11–13, pp194–195: continue the same signed table selection;
+  // the first correction and laghu remainder stay tied to the original first entry.
+  const extended=pataSelectedPartsKhemraj({sunSayanaVikala:meanSunSayanaVikala,sagarbhaVikala:poss.sagarbhaVikala,state:direction.state,partCount:9});
+  next.additionalParts=extended;
+  if(extended.correctedPartsVikala.some(n=>n<=0))return {...next,contacts:null,unavailableReason:'nonpositive signed source extension parts'};
+  try{
+   offset=middleFrom(extended);
+  }catch(extensionError){
+   if(!exhausted(extensionError))throw extensionError;
+   return {...next,contacts:null,unavailableReason:'source nine parts exhausted'};
+  }
  }
  const middlePala=mean.signedMeanPala+offset.signedMiddleOffsetPala;
  const contacts=pataContactsKhemraj({middlePala,halfDurationPala:offset.halfDurationPala});
