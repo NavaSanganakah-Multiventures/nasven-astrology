@@ -12,6 +12,7 @@ test('clock arithmetic produces explicit 824 pala and identical source chart',()
   assert.equal(r.provisional,true);assert.equal(r.ishtaPala,824);
   assert.equal(r.civilClock.elapsedSeconds,19776);assert.equal(r.civilClock.offsetMinutes,330);
   assert.equal(r.civilClock.nextSunriseChecked,false);
+  assert.equal(r.civilClock.nextSunriseISO,null); // output sentinel only, not accepted as input
   assert.deepEqual(r.sourceResult,d.sourceResult);assert.deepEqual(r.sourceInput,d.sourceInput);
   assert.equal(Object.keys(r.sourceResult.grahas).length,9);
   assert.deepEqual(r.sourceResult.grahas.shukra.dms,{rashi:7,amsha:18,kala:28,vikala:41});
@@ -76,4 +77,29 @@ test('reject malformed or inconsistent civil clock input, unknown offsets, and e
   // Leap-year Gregorian label, explicit same-offset clock, and no forced date shift.
   const leap=f({...source,dateISO:'2028-02-29',shaka:1949,sunriseISO:'2028-02-29T06:00+05:30',instantISO:'2028-02-29T06:24+05:30'});
   assert.equal(leap.ishtaPala,60);
+});
+
+
+test('explicit next sunrise optionality: omitted and undefined accepted; null and empty string rejected',()=>{
+  assert.deepEqual(f({...input,nextSunriseISO:undefined}),f(input));
+  assert.throws(()=>f({...input,nextSunriseISO:null}),/nextSunriseISO must be omitted or undefined when unavailable, not null/);
+  assert.throws(()=>f({...input,nextSunriseISO:''}),/nextSunriseISO must be YYYY-MM-DD/);
+});
+
+test('malformed sunrise and next sunrise are rejected by their own timestamp validation',()=>{
+  assert.throws(()=>f({...input,shaka:undefined}),/shaka परिमित संख्या होनी चाहिए/);
+  for(const [sunriseISO,error] of [
+    ['2027-02-30T06:00+05:30',/sunriseISO invalid Gregorian date/],
+    ['2027-01-19T06:00-00:00',/sunriseISO invalid or unknown civil UTC offset/],
+    ['2027-01-19T06:00+14:01',/sunriseISO invalid or unknown civil UTC offset/],
+    ['2027-01-19T06:00:00.1234+05:30',/sunriseISO must be YYYY-MM-DD/],
+    [42,/sunriseISO must be an explicit ISO offset timestamp/],
+  ])assert.throws(()=>f({...input,sunriseISO}),error);
+  for(const [nextSunriseISO,error] of [
+    ['2027-02-30T06:00+05:30',/nextSunriseISO invalid Gregorian date/],
+    ['2027-01-20T06:00-00:00',/nextSunriseISO invalid or unknown civil UTC offset/],
+    ['2027-01-20T06:00+14:01',/nextSunriseISO invalid or unknown civil UTC offset/],
+    ['2027-01-20T06:00:00.1234+05:30',/nextSunriseISO must be YYYY-MM-DD/],
+    [42,/nextSunriseISO must be an explicit ISO offset timestamp/],
+  ])assert.throws(()=>f({...input,nextSunriseISO}),error);
 });

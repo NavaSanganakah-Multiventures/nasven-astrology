@@ -32,7 +32,8 @@ function parseClock(field,value){
 /** Caller establishes sunrise at one fixed civil offset and the original
  * source inputs. dateISO labels the sunrise day, not UTC midnight of the
  * target instant or automatically its local civil day after midnight.
- * A supplied next sunrise is an additional bound only; not mandatory.
+ * A supplied next sunrise is an additional bound only; omit the property
+ * (or pass undefined) when unavailable. Explicit null is invalid.
  * Without it, an earlier next sunrise cannot be detected from clock math.
  * Source elapsed time remains within the supported [0,3600) pala domain. */
 export function experimentalCivilIshtaDayKhemraj(input){
@@ -49,6 +50,7 @@ export function experimentalCivilIshtaDayKhemraj(input){
   const elapsedMs=instant.instantMs-sunrise.instantMs;
   if(elapsedMs<0)throw new Error('Instant precedes supplied sunrise');
   if(elapsedMs>=DAY_MS)throw new Error('Elapsed ishta must be below 3600 pala (24 clock hours)');
+  if(nextSunriseISO===null)throw new Error('nextSunriseISO must be omitted or undefined when unavailable, not null');
   if(nextSunriseISO!==undefined){
     const next=parseClock('nextSunriseISO',nextSunriseISO);
     if(next.offsetMinutes!==sunrise.offsetMinutes)throw new Error('nextSunriseISO must use the same civil UTC offset');
