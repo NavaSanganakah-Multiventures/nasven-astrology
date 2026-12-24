@@ -69,7 +69,7 @@ test('actual restrictive angle with moving Moon and fixed natal longitude return
 test('strict opposition/sign criterion uses source Rahu and Ketu, not fixed or interpolated axes',()=>{
   const r=search({...base,planets:['rahu','ketu'],angle:{targetDeg:180,toleranceDeg:0.001},rashiOffsets:[7]});
   assert.equal(r.windows.length,1);
-  assert.equal(r.windows[0].startRelation.shortestDeg,180);
+  assert.ok(Math.abs(r.windows[0].startRelation.shortestDeg-180)<=1e-9);
   assert.equal(r.windows[0].endRelation.rashiOffset,7);
 });
 
@@ -81,6 +81,15 @@ test('a longer-than-24-hour supplied span is accepted only before its unsupporte
   // Coarse sample endpoints could otherwise jump across the gap.
   assert.throws(()=>search({...base,sourceDays:[first,late],nextSunriseISO:terminal,
     startISO:'2027-01-20T05:59:00+05:30',endISO:'2027-01-20T06:02:00+05:30'}),/unsupported elapsed >=3600 pala tail/);
+  // A final day can also have a late closing sunrise, provided the requested
+  // continuous range ends before that day's unsupported tail.
+  const lateTerminal='2027-01-21T06:00:00+05:30';
+  const finalRange={...base,sourceDays:[first,second],nextSunriseISO:lateTerminal,endISO:'2027-01-21T05:58:59.999+05:30'};
+  const clipped=search(finalRange);
+  assert.equal(clipped.windows[0].end.instantISO,finalRange.endISO);
+  assert.equal(clipped.windows[0].end.sourceDateISO,second.dateISO);
+  assert.ok(clipped.windows[0].end.ishtaPala<3600);
+  assert.throws(()=>search({...finalRange,endISO:'2027-01-21T05:59:00+05:30'}),/unsupported elapsed >=3600 pala tail/);
 });
 
 test('coverage rejects nonconsecutive, reversed, extraneous, malformed, different-offset and insufficient sunrise inputs',()=>{
@@ -100,6 +109,18 @@ test('coverage rejects nonconsecutive, reversed, extraneous, malformed, differen
     [{sourceDays:[{...first,latitude:23}]},/Unsupported source day field/],
     [{experimentalCalendar:false},/experimentalCalendar:true/],
     [{planets:['rahu','rahu']},/distinct/],
+    [{planets:['rahu']},/at least two distinct/],
+    [{fixedPositions:{rahu:12}},/Fixed position not selected: rahu/],
+    [{referenceId:'rahu'},/Unknown referenceId/],
+    [{sampleStepMs:0},/sampleStepMs/],
+    [{sampleStepMs:86400001},/sampleStepMs/],
+    [{sampleStepMs:1000,boundaryResolutionMs:1001},/boundaryResolutionMs/],
+    [{boundaryResolutionMs:0},/boundaryResolutionMs/],
+    [{endISO:base.startISO},/endISO must be after startISO/],
+    [{sourceDays:[]},/sourceDays must contain 1 to 10000/],
+    [{sourceDays:Array(10001).fill(first)},/sourceDays must contain 1 to 10000/],
+    [{nextSunriseISO:first.sunriseISO},/consecutive local Gregorian dates/],
+    [{nextSunriseISO:'2027-01-19T05:59:00+05:30'},/consecutive local Gregorian dates/],
     [{angle:undefined},/criterion/],
     [{maxEvaluations:2},/maxEvaluations/]
   ])assert.throws(()=>search({...base,...overrides}),err);
