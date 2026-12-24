@@ -1,6 +1,7 @@
 // Source lunar-date orchestration, original Khemraj 1925.
 // Does not claim a Gregorian birth-time, location-specific nine-graha solution.
 import {aharganaKhemraj} from '../core/ahargana-khemraj.mjs';
+import {chakraShesha} from '../core/ahargana.mjs';
 import {assertInteger} from '../core/validate.mjs';
 import {raviChandraPanchangaKhemraj} from './ravi-chandra-panchanga-khemraj.mjs';
 import {panchataraKhemraj} from './panchatara-khemraj.mjs';
@@ -38,8 +39,12 @@ export function sourceCountDayKhemraj(input){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
   for(const key of Object.keys(input))if(!['shaka','ahargana','chakra','expectedVaraIndex','measuredPalabha','signedYojana'].includes(key))throw new Error(`Unsupported input: ${key}`);
   const {shaka,ahargana,chakra,expectedVaraIndex,measuredPalabha,signedYojana}=input;
+  // Same source Shaka/ayanamsha bounds as raviChandraPanchangaKhemraj.
+  // Check here before optional weekday validation; the downstream guard stays.
+  assertInteger('shaka',shaka,{min:1442,max:444+360*60-1});
   assertInteger('ahargana',ahargana,{min:0,max:Math.floor(Number.MAX_SAFE_INTEGER/(14*3600))});
   assertInteger('chakra',chakra,{min:0,max:Number.MAX_SAFE_INTEGER});
+  if(chakra!==chakraShesha(shaka).chakra)throw new Error('chakra does not match source Shaka cycle');
   if(expectedVaraIndex!==undefined)assertInteger('expectedVaraIndex',expectedVaraIndex,{min:0,max:6});
   const varaIndex=(5*(chakra%7)+ahargana%7)%7;
   if(expectedVaraIndex!==undefined&&expectedVaraIndex!==varaIndex)throw new Error('Explicit source count weekday disagrees; count not altered');

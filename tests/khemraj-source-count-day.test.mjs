@@ -32,6 +32,10 @@ test('p84 printed counts yield the same grahas and lagna as independently derive
 });
 test('strict explicit source counts, Shaka cycle and input validation; no civil or duplicate correction fields',()=>{
  assert.throws(()=>sourceCountDayKhemraj({...p151,chakra:9,expectedVaraIndex:undefined}),/chakra does not match/);
+ assert.throws(()=>sourceCountDayKhemraj({...p151,chakra:9}),/chakra does not match/);
+ for(const shaka of [undefined,1441,1532.5,22044,Number.MAX_SAFE_INTEGER]){
+   assert.throws(()=>sourceCountDayKhemraj({...p151,shaka}),/shaka/);
+ }
  assert.throws(()=>sourceCountDayKhemraj({...p151,ahargana:747.5}),/ahargana/);
  assert.throws(()=>sourceCountDayKhemraj({...p151,date:'2027-01-19'}),/Unsupported input/);
  assert.throws(()=>ishtaCountDayKhemraj({...p151,ishtaPala:3600}),/ishtaPala/);
