@@ -4,7 +4,7 @@ import * as api from '../src/api/khemraj.mjs';
 import {sourceDayKhemraj as direct} from '../src/api/source-day-khemraj.mjs';
 const kashi={shaka:1534,gataMasa:1,gataTithi:14,adhikaAdjustment:0,expectedVaraIndex:0,measuredPalabha:5.75,signedYojana:-64};
 test('facade deliberately exports only the integrated 1925 source JS functions',()=>{
- const approved=['akshamshaFromPalabhaKhemraj', 'astodayaEventKrantiKhemraj', 'astodayaEventRefinementKhemraj', 'calculateAyanamshaKhemraj', 'convertLongitudeKhemraj', 'crescentOrientationKhemraj', 'dayNightKhemraj', 'grahaNightFromShadowKhemraj', 'grahaShadowFromElapsedKhemraj', 'ishtaDayKhemraj', 'ishtaLagnaKhemraj', 'ishtaLuminariesKhemraj', 'ishtaPanchataraKhemraj', 'lunarNightEventKhemraj', 'lunarParvaKhemraj', 'lunarTrueKrantiKhemraj', 'masaganaEclipseKhemraj', 'masaganaSolarNataKhemraj', 'nightlyGrahaIntervalKhemraj', 'panchangaEclipseKhemraj', 'panchataraKhemraj', 'pataMiddleGeometryKhemraj', 'pataSelectedPartsKhemraj', 'purvaShakaMeansKhemraj', 'rahuKhemraj', 'raviChandraPanchangaKhemraj', 'riseSetKhemraj', 'solarDiagramKhemraj', 'solarIshtaGrasaKhemraj', 'solarParvaKhemraj', 'solarRiseSetKhemraj', 'sourceCountGrahaYutiKhemraj', 'sourceCrescentKhemraj', 'sourceDayKhemraj', 'sourceGrahaYutiKhemraj', 'sourceLunarDateGrahaYutiKhemraj', 'sourceLunarEclipseDiagramKhemraj', 'sourceLunarEclipseKhemraj', 'sourceMoonShadowKhemraj', 'sourceNightlyInnerTaraKhemraj', 'sourceNightlyMoonKhemraj', 'sourceNightlyStarKhemraj', 'sourceNightlyTaraKhemraj', 'sourcePanchangaLunarEclipseKhemraj', 'sourcePataKhemraj', 'sourceSolarEclipseDiagramKhemraj', 'sourceSolarEclipseKhemraj', 'starMeridianLagnaKhemraj', 'starNightFromDhruvaKhemraj', 'taraKrantiKhemraj'];
+ const approved=['akshamshaFromPalabhaKhemraj', 'astodayaEventKrantiKhemraj', 'astodayaEventRefinementKhemraj', 'calculateAyanamshaKhemraj', 'convertLongitudeKhemraj', 'crescentOrientationKhemraj', 'dayNightKhemraj', 'grahaNightFromShadowKhemraj', 'grahaShadowFromElapsedKhemraj', 'ishtaCountDayKhemraj', 'ishtaCountLuminariesKhemraj', 'ishtaDayKhemraj', 'ishtaLagnaKhemraj', 'ishtaLuminariesKhemraj', 'ishtaPanchataraKhemraj', 'lunarNightEventKhemraj', 'lunarParvaKhemraj', 'lunarTrueKrantiKhemraj', 'masaganaEclipseKhemraj', 'masaganaSolarNataKhemraj', 'nightlyGrahaIntervalKhemraj', 'panchangaEclipseKhemraj', 'panchataraKhemraj', 'pataMiddleGeometryKhemraj', 'pataSelectedPartsKhemraj', 'purvaShakaMeansKhemraj', 'rahuKhemraj', 'raviChandraPanchangaKhemraj', 'riseSetKhemraj', 'solarDiagramKhemraj', 'solarIshtaGrasaKhemraj', 'solarParvaKhemraj', 'solarRiseSetKhemraj', 'sourceCountDayKhemraj', 'sourceCountGrahaYutiKhemraj', 'sourceCrescentKhemraj', 'sourceDayKhemraj', 'sourceGrahaYutiKhemraj', 'sourceLunarDateGrahaYutiKhemraj', 'sourceLunarEclipseDiagramKhemraj', 'sourceLunarEclipseKhemraj', 'sourceMoonShadowKhemraj', 'sourceNightlyInnerTaraKhemraj', 'sourceNightlyMoonKhemraj', 'sourceNightlyStarKhemraj', 'sourceNightlyTaraKhemraj', 'sourcePanchangaLunarEclipseKhemraj', 'sourcePataKhemraj', 'sourceSolarEclipseDiagramKhemraj', 'sourceSolarEclipseKhemraj', 'starMeridianLagnaKhemraj', 'starNightFromDhruvaKhemraj', 'taraKrantiKhemraj'];
  assert.deepEqual(Object.keys(api).sort(),approved);
  assert.ok(Object.values(api).every(f=>typeof f==='function'));
  assert.equal(api.sourceDayKhemraj,direct);
@@ -40,6 +40,22 @@ test('source facade exposes five composed observation/night APIs; no experimenta
  assert.equal(event.geometry.computed.trueKrantiVikala,v(0,26,4,19));
  const shadow=api.sourceMoonShadowKhemraj({sourceInput:{...kashi,shaka:1532,gataTithi:8,expectedVaraIndex:5},estimatedNightPala:600});
  assert.ok(shadow.rise);assert.equal(shadow.rise.signedRisePala,-817);assert.equal(shadow.inverse,null);
- assert.equal(Object.keys(api).length,50);
+ assert.equal(Object.keys(api).length,53);
  assert.equal(Object.hasOwn(api,'experimentalDatePanchataraKhemraj'),false);
+});
+
+test('facade exposes explicit printed source-count day, luminaries and ishta day',()=>{
+ const input={shaka:1542,ahargana:636,chakra:9,expectedVaraIndex:2,measuredPalabha:5.75,signedYojana:-64};
+ const day=api.sourceCountDayKhemraj(input);assert.equal(day.day.ahargana,636);
+ const timed={...input,ishtaPala:2291};
+ const lum=api.ishtaCountLuminariesKhemraj(timed), r=api.ishtaCountDayKhemraj(timed);
+ assert.deepEqual(lum.sun.dms,{rashi:8,amsha:0,kala:9,vikala:26});
+ assert.deepEqual(r.grahas.chandra.dms,{rashi:1,amsha:29,kala:36,vikala:6});
+ assert.throws(()=>api.sourceCountDayKhemraj({...input,chakra:8}),/chakra does not match/);
+ assert.throws(()=>api.sourceCountDayKhemraj({...input,expectedVaraIndex:1}),/weekday disagrees/);
+ for(const f of [api.ishtaCountLuminariesKhemraj,api.ishtaCountDayKhemraj]){
+  assert.throws(()=>f({...timed,expectedVaraIndex:1}),/weekday disagrees/);
+  assert.throws(()=>f({...timed,ishtaPala:3600}),/ishtaPala/);
+ }
+ assert.equal(Object.hasOwn(api,'experimentalDateIshtaDayKhemraj'),false);
 });
