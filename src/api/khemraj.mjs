@@ -26,10 +26,10 @@ export {pataMiddleGeometryKhemraj, pataSelectedPartsKhemraj, sourcePataKhemraj} 
 export {sourceSolarEclipseKhemraj} from './source-solar-eclipse-khemraj.mjs';
 export {starMeridianLagnaKhemraj, starNightFromDhruvaKhemraj} from './star-meridian-khemraj.mjs';
 export {taraKrantiKhemraj} from './tara-kranti-khemraj.mjs';
-export {sourceNightlyTaraKhemraj} from './source-nightly-tara-khemraj.mjs';
+export {sourceNightlyTaraKhemraj,sourceCountNightlyTaraKhemraj} from './source-nightly-tara-khemraj.mjs';
 export {astodayaEventKrantiKhemraj} from './astodaya-event-kranti-khemraj.mjs';
 export {sourceNightlyMoonKhemraj,sourceCountNightlyMoonKhemraj} from './source-nightly-moon-khemraj.mjs';
-export {sourceNightlyInnerTaraKhemraj} from './source-nightly-inner-tara-khemraj.mjs';
-export {sourceNightlyStarKhemraj} from './source-nightly-star-khemraj.mjs';
+export {sourceNightlyInnerTaraKhemraj,sourceCountNightlyInnerTaraKhemraj} from './source-nightly-inner-tara-khemraj.mjs';
+export {sourceNightlyStarKhemraj,sourceCountNightlyStarKhemraj} from './source-nightly-star-khemraj.mjs';
 export {sourceMoonShadowKhemraj,sourceCountMoonShadowKhemraj} from './source-moon-shadow-khemraj.mjs';
 export {sourceCountTaraEventKhemraj} from './source-count-tara-event-khemraj.mjs';

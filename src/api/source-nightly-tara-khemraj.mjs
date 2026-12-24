@@ -1,7 +1,7 @@
 // Original Khemraj 1925 pp156–158, shlokas22–23; source-night
 // classification, yathakala chalana, shara/drikkarma, two-pass interval.
 // Guru is the independent printed example; other outer Tara are derived.
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {akshamshaFromPalabhaKhemraj} from './local-time-khemraj.mjs';
 import {nightlyGrahaIntervalKhemraj} from './rise-set-khemraj.mjs';
 import {astodayaPataKhemraj} from '../astodaya/khemraj.mjs';
@@ -17,12 +17,15 @@ const advance=(deg,speed,pala)=>mod(angle(deg)+Math.trunc(speed*pala/DAY));
  * this is a full recomputed astronomical state or observed event.
  * Only outer planets: inner planet moving node/centre is not assumed.
  */
-export function sourceNightlyTaraKhemraj(input){
+export function sourceNightlyTaraKhemraj(input){return nightlyTara(input,sourceDayKhemraj);}
+/** Explicit source counts, without silently recomputing the lunar date. */
+export function sourceCountNightlyTaraKhemraj(input){return nightlyTara(input,sourceCountDayKhemraj);}
+function nightlyTara(input,composeDay){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(!['sourceInput','planet'].includes(k))throw new Error('Unsupported input: '+k);
  if(!['mangala','guru','shani'].includes(input.planet))throw new Error('Outer tara only; inner moving centre not independently verified');
  const {sourceInput,planet}=input;
- const day=sourceDayKhemraj(sourceInput),g=day.stages.tara.planets[planet];
+ const day=composeDay(sourceInput),g=day.stages.tara.planets[planet];
  const elapsedDayPala=day.dayNight.dayPala,nightLengthPala=day.dayNight.nightPala;
  const ayanamshaVikala=angle(day.ayanamsha.degrees);
  const latitudeVikala=Math.round(akshamshaFromPalabhaKhemraj(sourceInput.measuredPalabha).degrees*3600);

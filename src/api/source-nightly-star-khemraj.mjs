@@ -1,6 +1,6 @@
 // Original Khemraj pp172–174 known-star lagna and night elapsed, composed
 // with p157 source sunset chalana. No Gregorian date or observed visibility.
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {starNightFromDhruvaKhemraj} from './star-meridian-khemraj.mjs';
 const C=1296000,DAY=3600;
 const mod=n=>((n%C)+C)%C;
@@ -9,11 +9,14 @@ const v=deg=>mod(Math.round(deg*3600));
  * Derive sunrise Sun and advance by day length with its source daily speed;
  * use only the printed northern source star-dhruva model.
  */
-export function sourceNightlyStarKhemraj(input){
+export function sourceNightlyStarKhemraj(input){return nightlyStar(input,sourceDayKhemraj);}
+/** Explicit source counts, without silently recomputing the lunar date. */
+export function sourceCountNightlyStarKhemraj(input){return nightlyStar(input,sourceCountDayKhemraj);}
+function nightlyStar(input,composeDay){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const key of Object.keys(input))if(!['sourceInput','name'].includes(key))throw new Error('Unsupported input: '+key);
  const {sourceInput,name}=input;
- const day=sourceDayKhemraj(sourceInput);
+ const day=composeDay(sourceInput);
  const exactPalabha=sourceInput.measuredPalabha*60;
  const palabhaPratiAngula=Math.round(exactPalabha);
  if(Math.abs(exactPalabha-palabhaPratiAngula)>1e-9)throw new Error('Source star calculation requires whole pratyangula palabha');
