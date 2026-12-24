@@ -8,7 +8,7 @@ import {charaFromSayana} from '../core/akshansha.mjs';
 import {triphalaChandra,raviSphutaGatiKhemraj,chandraSphutaGatiKhemraj} from '../sphutadhikara/ravi-chandra-samskara.mjs';
 import {dayNightKhemraj} from './local-time-khemraj.mjs';
 import {panchangaLimbsKhemraj} from '../panchanga/limbs-khemraj.mjs';
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 
 const angle=deg=>({deg,dms:degreesToDms(deg)});
 const move=(planet,deg,pala)=>{
@@ -24,11 +24,18 @@ const move=(planet,deg,pala)=>{
  * Not a Gregorian birth-clock solution or full eclipse/planetary solver.
  */
 export function ishtaLuminariesKhemraj(input){
+  return composeLuminaries(input,sourceDayKhemraj);
+}
+/** Same p84 method; caller establishes source ahargana/chakra explicitly. */
+export function ishtaCountLuminariesKhemraj(input){
+  return composeLuminaries(input,sourceCountDayKhemraj);
+}
+function composeLuminaries(input,sourceDayFn){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
   const {ishtaPala,...sourceInput}=input;
   assertNonNegative('ishtaPala',ishtaPala);
   if(ishtaPala>=3600)throw new Error('ishtaPala must be below 3600');
-  const sourceDay=sourceDayKhemraj(sourceInput);
+  const sourceDay=sourceDayFn(sourceInput);
   const {luminaries,node}=sourceDay.stages;
   const sunMean=move('surya',luminaries.sun.mean.reducedDeg,ishtaPala);
   const moonMean=move('chandra',luminaries.moon.mean.reducedDeg,ishtaPala);
