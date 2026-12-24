@@ -8,7 +8,8 @@ const DAY_MS=86400000; // ordinary clock comparison, not a new astronomical cons
 const PALA_MS=DAY_MS/(60*60);
 const GHATI_MS=60*PALA_MS;
 
-function parseClock(field,value){
+// Shared strict fixed-offset clock parsing for the civil relation adapter.
+export function parseCivilClockKhemraj(field,value){
   if(typeof value!=='string')throw new Error(field+' must be an explicit ISO offset timestamp');
   const match=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/.exec(value);
   if(!match||match[0]!==value)throw new Error(field+' must be YYYY-MM-DDTHH:mm[:ss[.sss]] with explicit Z or ±HH:mm offset');
@@ -42,8 +43,8 @@ export function experimentalCivilIshtaDayKhemraj(input){
   const {dateISO,instantISO,sunriseISO,nextSunriseISO,shaka,measuredPalabha,signedYojana,experimentalCalendar}=input;
   if(experimentalCalendar!==true)throw new Error('Explicit experimentalCalendar:true required');
 
-  const sunrise=parseClock('sunriseISO',sunriseISO);
-  const instant=parseClock('instantISO',instantISO);
+  const sunrise=parseCivilClockKhemraj('sunriseISO',sunriseISO);
+  const instant=parseCivilClockKhemraj('instantISO',instantISO);
   // All labels refer to one explicitly supplied fixed-offset civil clock.
   if(dateISO!==sunrise.dateISO)throw new Error('dateISO must match sunriseISO local Gregorian day label');
   if(sunrise.offsetMinutes!==instant.offsetMinutes)throw new Error('instantISO and sunriseISO must use the same civil UTC offset');
@@ -52,7 +53,7 @@ export function experimentalCivilIshtaDayKhemraj(input){
   if(elapsedMs>=DAY_MS)throw new Error('Elapsed ishta must be below 3600 pala (24 clock hours)');
   if(nextSunriseISO===null)throw new Error('nextSunriseISO must be omitted or undefined when unavailable, not null');
   if(nextSunriseISO!==undefined){
-    const next=parseClock('nextSunriseISO',nextSunriseISO);
+    const next=parseCivilClockKhemraj('nextSunriseISO',nextSunriseISO);
     if(next.offsetMinutes!==sunrise.offsetMinutes)throw new Error('nextSunriseISO must use the same civil UTC offset');
     if(next.dateStart!==sunrise.dateStart+DAY_MS)throw new Error('nextSunriseISO must have the next local Gregorian date');
     if(instant.instantMs>=next.instantMs)throw new Error('Instant is at or after supplied next sunrise');

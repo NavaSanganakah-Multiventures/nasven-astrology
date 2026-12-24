@@ -32,3 +32,5 @@ console.log(r.sourceResult.grahas.shukra.dms); // { rashi:7, amsha:18, kala:28, 
 **सीमा:** ग्रहलाघव के स्वतंत्र civil-date/स्थानीय सूर्योदय/देश और चक्र mapping की पुष्टि अभी शेष है। सूर्योदय की आपूर्ति इस adapter से बाहर है। यह Gregorian तारीख, clock और स्थान से अपने-आप प्रमाणित जन्मकुंडली निकालने वाला solver नहीं है, न ही independent observed civil graha event है। कोई आधुनिक ephemeris या बाहरी astronomical values नहीं लगाये गये। Experimental source date facade और source-only facade पृथक हैं; existing entry points को नहीं बदला गया।
 
 `tests/khemraj-experimental-civil-ishta-day.test.mjs` के tests पूर्ण/भिन्नांश elapsed पल, दिन-सीमा, स्थानीय/UTC label, clock validation, optional next sunrise और direct स्रोत-इष्ट गणना से exact equality की जाँच करते हैं। पृ.57 और पृ.61 के elapsed-time मान केवल unit-conversion tests हैं, ऐतिहासिक clock समय से नया independent golden chart नहीं।
+
+स्पष्ट caller-supplied दैनिक सूर्योदय की लगातार शृंखला पर sampled ग्रह-संबंध खोज के लिए [civil relation adapter](khemraj-experimental-civil-graha-relations.md) उपलब्ध है। यह unsupported 3600-पल tail को स्पष्ट अस्वीकार करता है, सूर्योदय का अनुमान नहीं।
