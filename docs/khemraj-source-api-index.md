@@ -3,7 +3,9 @@
 src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 42 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain compatible. Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
 
 ## Examples
-    import { sourceDayKhemraj, ishtaDayKhemraj, calculateAyanamshaKhemraj } from './src/api/khemraj.mjs';
+Save this example as an ES module in the `docs/` directory and run it with Node.js.
+
+    import { sourceDayKhemraj, ishtaDayKhemraj, calculateAyanamshaKhemraj } from '../src/api/khemraj.mjs';
     const kashi = {
       shaka: 1534, gataMasa: 1, gataTithi: 14,
       adhikaAdjustment: 0, expectedVaraIndex: 0,
