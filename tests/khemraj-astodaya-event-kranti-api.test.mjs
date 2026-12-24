@@ -39,4 +39,11 @@ test('unsupported inputs and ambiguous special reversal do not return guessed sh
  assert.throws(()=>f({...mercury,signedDays:.5}),/signedDays/);
  assert.throws(()=>f({...mercury,signedDays:Number.MAX_SAFE_INTEGER}),/safe integer/);
  assert.throws(()=>f({...mercury,date:'2026-12-24'}),/Unsupported input/);
+ // Product alone and exact sum overflow, independently for each coordinate.
+ const max=Number.MAX_SAFE_INTEGER;
+ assert.throws(()=>f({...mercury,signedCenterSpeedVikala:max,signedDays:2}),/safe integer/);
+ assert.throws(()=>f({...mercury,signedCenterSpeedVikala:max,signedDays:1}),/safe integer/);
+ assert.throws(()=>f({...mercury,signedGrahaSpeedVikala:max,signedDays:2}),/safe integer/);
+ assert.throws(()=>f({...mercury,signedGrahaSpeedVikala:max,signedDays:1}),/safe integer/);
+ assert.doesNotThrow(()=>f({...mercury,signedCenterSpeedVikala:max,signedGrahaSpeedVikala:max,signedDays:0}));
 });

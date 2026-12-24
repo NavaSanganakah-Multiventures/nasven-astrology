@@ -26,10 +26,16 @@ export function astodayaEventKrantiKhemraj(input){
  const inner=['budha','shukra'].includes(planet);
  if(inner)assertInteger('targetMeanShighraCenterVikala',targetMeanShighraCenterVikala,{min:0,max:C-1});
  else if(Object.hasOwn(input,'targetMeanShighraCenterVikala'))throw new Error('targetMeanShighraCenterVikala applies only to Budha/Shukra');
- const centerMoved=eventSecondCenterVikala+signedCenterSpeedVikala*signedDays;
- const grahaMoved=eventTrueVikala+signedGrahaSpeedVikala*signedDays;
- if(!Number.isSafeInteger(signedCenterSpeedVikala*signedDays)||!Number.isSafeInteger(signedGrahaSpeedVikala*signedDays)||!Number.isSafeInteger(centerMoved)||!Number.isSafeInteger(grahaMoved))
-   throw new Error('Source movement exceeds safe integer vikala');
+ // Check product and sum exactly before passing operands to the Number-based helper.
+ const max=BigInt(Number.MAX_SAFE_INTEGER);
+ const checkedMove=(position,speed)=>{
+   const movement=BigInt(speed)*BigInt(signedDays), moved=BigInt(position)+movement;
+   if(movement>max||movement< -max||moved>max||moved< -max)
+     throw new Error('Source movement exceeds safe integer vikala');
+   return Number(moved);
+ };
+ const centerMoved=checkedMove(eventSecondCenterVikala,signedCenterSpeedVikala);
+ checkedMove(eventTrueVikala,signedGrahaSpeedVikala);
  const secondCenterVikala=mod(centerMoved);
  // p150 reverses the full second shighra. It does not demonstrate how
  // p49's separate final position correction is removed in its last sector.
