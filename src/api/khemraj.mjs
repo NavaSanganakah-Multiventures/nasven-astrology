@@ -32,3 +32,4 @@ export {sourceNightlyMoonKhemraj,sourceCountNightlyMoonKhemraj} from './source-n
 export {sourceNightlyInnerTaraKhemraj} from './source-nightly-inner-tara-khemraj.mjs';
 export {sourceNightlyStarKhemraj} from './source-nightly-star-khemraj.mjs';
 export {sourceMoonShadowKhemraj,sourceCountMoonShadowKhemraj} from './source-moon-shadow-khemraj.mjs';
+export {sourceCountTaraEventKhemraj} from './source-count-tara-event-khemraj.mjs';
