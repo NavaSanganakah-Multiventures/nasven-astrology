@@ -26,3 +26,31 @@ test('generic born angle must be normalized; Sun wrapper removes complete revolu
  assert.ok(r.aharganotpannaVikala>=0 && r.aharganotpannaVikala<1296000);
  assert.equal(r.grahaVikala,(r.originVikala-r.aharganotpannaVikala+1296000)%1296000);
 });
+
+// pp207–208 shlokas1–2 state the quotient as chakra, but do not
+// specify negative division or cycle borrowing. This diagnostic is NOT
+// a source calculation: the alternatives are arithmetic counterexamples
+// to treating the unsupported rollover as an invariant re-expression.
+test('p208 hypothetical signed division and cycle borrowing disagree; source rollover remains rejected',()=>{
+ const hypothetical=(chakra,shesha,gataMasa,gataTithi,quotient)=>{
+  const madhyamaMasagana=12*shesha-gataMasa;
+  const adhikaMasa=quotient((madhyamaMasagana+2*chakra+24)/33);
+  const madhyamaAhargana=30*(madhyamaMasagana+adhikaMasa)-gataTithi+Math.floor(chakra/6);
+  const kshayaDina=quotient(madhyamaAhargana/64)||0;
+  const ahargana=madhyamaAhargana-kshayaDina;
+  return {madhyamaMasagana,adhikaMasa,madhyamaAhargana,kshayaDina,ahargana,varaIndex:((5*chakra+ahargana)%7+7)%7};
+ };
+ const first={shaka:1431,gataMasa:1,gataTithi:19};
+ const floor=hypothetical(1,0,1,19,Math.floor);
+ const trunc=hypothetical(1,0,1,19,Math.trunc);
+ const borrowed=hypothetical(0,11,1,19,Math.floor);
+ assert.deepEqual(floor,{madhyamaMasagana:-1,adhikaMasa:0,madhyamaAhargana:-49,kshayaDina:-1,ahargana:-48,varaIndex:6});
+ assert.deepEqual(trunc,{madhyamaMasagana:-1,adhikaMasa:0,madhyamaAhargana:-49,kshayaDina:0,ahargana:-49,varaIndex:5});
+ assert.deepEqual(borrowed,{madhyamaMasagana:131,adhikaMasa:4,madhyamaAhargana:4031,kshayaDina:62,ahargana:3969,varaIndex:0});
+ assert.equal(borrowed.ahargana-floor.ahargana,4017);
+ assert.throws(()=>purvaShakaAharganaKhemraj(first),/rollover/);
+ const second={shaka:1387,gataMasa:1,gataTithi:0};
+ assert.deepEqual(hypothetical(5,0,1,0,Math.floor),{madhyamaMasagana:-1,adhikaMasa:1,madhyamaAhargana:0,kshayaDina:0,ahargana:0,varaIndex:4});
+ assert.deepEqual(hypothetical(4,11,1,0,Math.floor),{madhyamaMasagana:131,adhikaMasa:4,madhyamaAhargana:4050,kshayaDina:63,ahargana:3987,varaIndex:3});
+ assert.throws(()=>purvaShakaAharganaKhemraj(second),/rollover/);
+});
