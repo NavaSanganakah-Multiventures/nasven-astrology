@@ -49,8 +49,9 @@ function nightParts(anchor,lagna,udaya){
  const first=sign(anchor),last=sign(lagna);
  if(first===last){
   const delta=lagna-anchor;
-  const elapsed=Math.floor(Math.abs(delta)*udaya[first]/S+1e-8);
-  return {sameSign:true,elapsedPala:delta<0?DAY-elapsed:elapsed};
+  const exact=Math.abs(delta)*udaya[first]/S;
+  // A backwards fractional segment is rounded up before subtracting from a full day.
+  return {sameSign:true,elapsedPala:delta<0?DAY-Math.ceil(exact-1e-8):Math.floor(exact+1e-8)};
  }
  const bhogyaPala=Math.floor((S-anchor%S)*udaya[first]/S);
  const bhuktaPala=Math.floor((lagna%S)*udaya[last]/S+1e-8);

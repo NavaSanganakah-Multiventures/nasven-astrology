@@ -28,3 +28,11 @@ test('explicit source inputs, northern table only and named event',()=>{
  assert.throws(()=>starNightFromDhruvaKhemraj({...use,event:'rise',nightLengthPala:3600}),/nightLengthPala/);
  assert.throws(()=>starNightFromDhruvaKhemraj({...use,event:'rise',date:'2020-01-01'}),/Unsupported input/);
 });
+test('same-sign elapsed rounds the forward full-cycle interval down, not the backward segment',()=>{
+ const r=starNightFromDhruvaKhemraj({...use,event:'rise'});
+ const anchorSun=(r.lagnaNirayanaVikala+648000)%1296000;
+ const at=(offset)=>starNightFromDhruvaKhemraj({...use,event:'rise',sunVikala:(anchorSun+offset+1296000)%1296000});
+ assert.deepEqual(at(0).elapsedCandidate,{sameSign:true,elapsedPala:0});
+ assert.deepEqual(at(1).elapsedCandidate,{sameSign:true,elapsedPala:3599});
+ assert.deepEqual(at(-1).elapsedCandidate,{sameSign:true,elapsedPala:0});
+});
