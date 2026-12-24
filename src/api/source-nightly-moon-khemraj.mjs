@@ -1,7 +1,7 @@
 // Original Khemraj 1925 pp142–143 lunar shara, pp150–152 drikkarma,
 // pp156–159 shlokas22–24 source-night classification and lunar correction.
 // The full lunar chain is rule-derived, not an independent printed example.
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {akshamshaFromPalabhaKhemraj} from './local-time-khemraj.mjs';
 import {lunarNightEventKhemraj} from './rise-set-khemraj.mjs';
 import {moonSharaAstodayaKhemraj} from '../astodaya/khemraj.mjs';
@@ -16,11 +16,14 @@ const advance=(graha,pala)=>mod(angle(graha.deg)+Math.trunc(graha.speedVikala*pa
  * Shloka24 applies its own lunar motion correction without repeating the
  * instantaneous Moon calculation. No daytime event, civil date or visibility.
  */
-export function sourceNightlyMoonKhemraj(input){
+export function sourceNightlyMoonKhemraj(input){return nightlyMoon(input,sourceDayKhemraj);}
+/** Explicit source counts; preserve independently printed count and weekday. */
+export function sourceCountNightlyMoonKhemraj(input){return nightlyMoon(input,sourceCountDayKhemraj);}
+function nightlyMoon(input,composeDay){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(k!=='sourceInput')throw new Error('Unsupported input: '+k);
  const {sourceInput}=input;
- const day=sourceDayKhemraj(sourceInput);
+ const day=composeDay(sourceInput);
  const elapsedDayPala=day.dayNight.dayPala,nightLengthPala=day.dayNight.nightPala;
  const ayanamshaVikala=angle(day.ayanamsha.degrees);
  const latitudeVikala=Math.round(akshamshaFromPalabhaKhemraj(sourceInput.measuredPalabha).degrees*3600);

@@ -28,7 +28,7 @@ export {starMeridianLagnaKhemraj, starNightFromDhruvaKhemraj} from './star-merid
 export {taraKrantiKhemraj} from './tara-kranti-khemraj.mjs';
 export {sourceNightlyTaraKhemraj} from './source-nightly-tara-khemraj.mjs';
 export {astodayaEventKrantiKhemraj} from './astodaya-event-kranti-khemraj.mjs';
-export {sourceNightlyMoonKhemraj} from './source-nightly-moon-khemraj.mjs';
+export {sourceNightlyMoonKhemraj,sourceCountNightlyMoonKhemraj} from './source-nightly-moon-khemraj.mjs';
 export {sourceNightlyInnerTaraKhemraj} from './source-nightly-inner-tara-khemraj.mjs';
 export {sourceNightlyStarKhemraj} from './source-nightly-star-khemraj.mjs';
-export {sourceMoonShadowKhemraj} from './source-moon-shadow-khemraj.mjs';
+export {sourceMoonShadowKhemraj,sourceCountMoonShadowKhemraj} from './source-moon-shadow-khemraj.mjs';

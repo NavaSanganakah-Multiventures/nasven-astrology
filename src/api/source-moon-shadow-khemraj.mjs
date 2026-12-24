@@ -2,7 +2,7 @@
 // p57–61 lagna, pp142–143 and 150–152 shara/east drikkarma.
 // p163 estimates rise relative to sunset from the observed-time position.
 import {assertInteger} from '../core/validate.mjs';
-import {sourceDayKhemraj} from './source-day-khemraj.mjs';
+import {sourceDayKhemraj,sourceCountDayKhemraj} from './source-day-khemraj.mjs';
 import {akshamshaFromPalabhaKhemraj} from './local-time-khemraj.mjs';
 import {moonSharaAstodayaKhemraj} from '../astodaya/khemraj.mjs';
 import {astodayaDrikkarmaKhemraj} from '../astodaya/planet-khemraj.mjs';
@@ -31,7 +31,10 @@ function parts(a,b,udaya){
  * independent daytime lunar event prediction. Optional measured shadow
  * and known nata direction allow the p162–164 inverse comparison.
  */
-export function sourceMoonShadowKhemraj(input){
+export function sourceMoonShadowKhemraj(input){return moonShadow(input,sourceDayKhemraj);}
+/** Explicit source counts, no lunar-date or Gregorian fallback. */
+export function sourceCountMoonShadowKhemraj(input){return moonShadow(input,sourceCountDayKhemraj);}
+function moonShadow(input,composeDay){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(!['sourceInput','estimatedNightPala','shadowPratiAngula','nataDirection'].includes(k))throw new Error('Unsupported input: '+k);
  const {sourceInput,estimatedNightPala,shadowPratiAngula,nataDirection}=input;
@@ -42,7 +45,7 @@ export function sourceMoonShadowKhemraj(input){
    assertInteger('shadowPratiAngula',shadowPratiAngula,{min:0,max:Number.MAX_SAFE_INTEGER});
    if(!['east','west'].includes(nataDirection))throw new Error('Specify east or west nata');
  }
- const day=sourceDayKhemraj(sourceInput);
+ const day=composeDay(sourceInput);
  if(estimatedNightPala>=day.dayNight.nightPala)throw new Error('Estimated time outside source night');
  const rawPalabha=sourceInput.measuredPalabha*60,palabhaPratiAngula=Math.round(rawPalabha);
  if(palabhaPratiAngula<=0||Math.abs(rawPalabha-palabhaPratiAngula)>1e-9)throw new Error('Positive whole pratyangula palabha required');
