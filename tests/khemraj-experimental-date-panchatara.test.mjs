@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {experimentalDatePanchataraKhemraj as f} from '../src/api/experimental-date-panchatara-khemraj.mjs';
 import {panchataraKhemraj} from '../src/api/panchatara-khemraj.mjs';
 import {sphutaTaraFromMeanCenter} from '../src/panchatara/shighra.mjs';
-import {taraGatiKhemraj} from '../src/panchatara/gati-khemraj.mjs';
+import {taraGatiKhemraj,lastShighraPositionKhemraj} from '../src/panchatara/gati-khemraj.mjs';
+import {ishtaPanchataraKhemraj} from '../src/api/ishta-panchatara-khemraj.mjs';
 import {aharganaKhemraj} from '../src/core/ahargana-khemraj.mjs';
 const d=(rashi,amsha,kala,vikala)=>({rashi,amsha,kala,vikala});
 const v=(r,a,k,w)=>r*30+a+k/60+w/3600;
@@ -39,4 +40,29 @@ test('date and local ishta must be explicit; reject silent experimental/date/coo
  for(const x of ['2027-02-29','2027-02-30','2027-01-19T11:00','2027-1-19'])assert.throws(()=>f({...u,dateISO:x}),/date/i);
  for(const z of [{ishtaGhati:60},{ishtaGhati:13.5},{ishtaPal:60},{ishtaPal:-1}])assert.throws(()=>f({...u,...z}));
  assert.throws(()=>f({...u,latDeg:23.176}),/Unsupported input/);
+});
+
+test('p151 rounded daily centre-speed hypothesis is diagnostic, not a replacement of the printed p16 rule',()=>{
+ const C=1296000,mod=n=>((n%C)+C)%C;
+ const compare=(ahargana,chakra,ishtaPala)=>{
+   const base=panchataraKhemraj({ahargana,chakra}),g=base.planets.shukra;
+   // p18 printed 37 kala/day is used for ishta chalana, not substituted
+   // for p16 independent day-count formula 3a/5 + 3a/181.
+   const roundedDailyBorn=mod(ahargana*2220);
+   const original=ishtaPanchataraKhemraj({ahargana,chakra,ishtaPala});
+   const centerVikala=mod(roundedDailyBorn-g.mean.dhruvaCycleVikala+g.mean.kshepakaVikala+original.planets.shukra.mean.moveVikala);
+   const chain=sphutaTaraFromMeanCenter('shukra',{madhyamaRavi:original.sunMean.deg,madhyamaKendra:centerVikala/3600});
+   const finalVikala=mod(Math.round((chain.sphuta+lastShighraPositionKhemraj('shukra',chain.kendra2))*3600));
+   return {bornDelta:roundedDailyBorn-g.mean.bornVikala,centerVikala,finalVikala};
+ };
+ const a=compare(747,8,0);
+ assert.equal(a.bornDelta,248);
+ assert.equal(a.centerVikala,Math.round(v(11,8,32,0)*3600)); // p151 printed 11|8|31|52, 8v lower
+ assert.equal(a.finalVikala,Math.round(v(11,13,13,31)*3600)); // p151 printed14;29
+ const b=compare(1521,8,0);
+ assert.equal(b.bornDelta,505);
+ assert.equal(b.finalVikala,Math.round(v(2,12,18,28)*3600)); // makes p43–44 much worse
+ const c=compare(373,46,824);
+ assert.equal(c.bornDelta,124);
+ assert.equal(c.finalVikala,Math.round(v(7,18,28,59)*3600)); // only +18v, not exact external comparison
 });
