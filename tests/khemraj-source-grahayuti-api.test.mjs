@@ -66,7 +66,13 @@ test('original pp180–181 literal printed karna and speed conflict with worked 
  const literalKarna=sourceGrahaYutiKhemraj({first:{...first,shighraKarnaVikala:v(0,8,55)},second});
  assert.deepEqual(worked.first.bimba,{correctionKala:30,bimbaPratiAngula:110});
  assert.deepEqual(literalKarna.first.bimba,{correctionKala:29,bimbaPratiAngula:109});
- assert.notEqual(worked.first.bimba.bimbaPratiAngula,60+5); // p180 final line 1;05, p183 uses 1;50
+ // Compare the printed p180 final line with the independent p180 arithmetic and p183 value.
+ const p180PrintedBimba=60+5;
+ const p183PrintedBimba=60+50;
+ const p180WorkedBimba=(5*60+30)/3;
+ assert.equal(worked.first.bimba.bimbaPratiAngula,p180WorkedBimba);
+ assert.equal(worked.first.bimba.bimbaPratiAngula,p183PrintedBimba);
+ assert.equal(worked.first.bimba.bimbaPratiAngula-p180PrintedBimba,45);
  const gap=v(0,3,36,25);
  assert.equal(first.spashtaVikala-second.spashtaVikala,gap);
  assert.equal(Math.floor(gap*3600/(39*60+47)),19583);
