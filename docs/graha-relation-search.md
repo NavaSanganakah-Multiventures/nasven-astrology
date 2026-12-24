@@ -44,10 +44,39 @@ const r = experimentalDateTaraRelationWindowsKhemraj({
 });
 ```
 
-यह wrapper [स्वीकृत 4016 दिन आधार](36-date-ahargana-2000.md) और [मूल स्रोत तारा API](khemraj-experimental-date-panchatara.md) का उपयोग करता है। planets में पाँच ताराग्रहों के IDs mangala, budha, guru, shukra, shani में से चुनें। fixedPositions:{guru:210} जैसा option किसी चुने हुए ग्रह के अंश स्थिर रखता है। ऐसा न करने पर दोनों गोचर ग्रह हर sample पर नये सिरे से गणित किए जाते हैं। सभी नौ ग्रह अथवा दूसरे स्रोत संदर्भ के लिए generic positionsAt provider का उपयोग करें।
+यह wrapper [स्वीकृत 4016 दिन आधार](36-date-ahargana-2000.md) और [मूल स्रोत तारा API](khemraj-experimental-date-panchatara.md) का उपयोग करता है। planets में पाँच ताराग्रहों के IDs mangala, budha, guru, shukra, shani में से चुनें। fixedPositions:{guru:210} जैसा option किसी चुने हुए ग्रह के अंश स्थिर रखता है। ऐसा न करने पर दोनों गोचर ग्रह हर sample पर नये सिरे से गणित किए जाते हैं। सभी नौ ग्रहों के लिए नीचे अलग wrapper दिया गया है; दूसरे स्रोत संदर्भ के लिए generic positionsAt provider का उपयोग करें।
 
 दिन की YYYY-MM-DD labels inclusive हैं। प्रत्येक दिन के 3600 source pala में चलते हैं; 1 pala = 24 seconds on this labelled axis. Date/elapsed pala को वास्तविक स्थानीय सूर्योदय, UTC/IST civil timestamp या स्वतंत्र स्थानीय गोचर का सत्यापन नहीं मानना। Output में start/end source date और ghati/pala, तथा boundary brackets रहते हैं। provisional:true। किसी स्थान के लिए घड़ी का अनुमान नहीं लगाया, न अतिरिक्त चर/देशान्तर।
 
 2000–2011 उदाहरण में 300-pal (2h) और 150-pal (1h) scans दोनों में 12 सातवीं-राशि windows मिलीं; पहला और अंतिम दिन आंशिक match हो सकते हैं। Independent 180°±5° scan भी 12 अलग windows देता है; राशि और अंश एक नहीं हैं। ये regression के लिए engine से व्युत्पन्न परिणाम हैं, अलग ग्रंथ में मुद्रित गोचर-तालिका नहीं।
 
 चाहे तिथि खोज हो या दोनों कोण और राशि शर्तें साथ हों, criteria उसी तरह दिए जा सकते हैं जैसे single-time API में। कोई आधुनिक ephemeris नहीं।
+
+## नौ ग्रहों के लिए स्पष्ट प्रति-दिन स्रोत inputs
+
+`experimentalDateGrahaRelationWindowsKhemraj` एक अलग wrapper है। यह [पूर्ण स्रोत date-ishta adapter](khemraj-experimental-date-ishta-day.md) से बिना बदलावट नौ ग्रहों की निरयण `deg` values लेता है और उसी `findGrahaRelationWindows` का उपयोग करता है। ग्रहलाघव खेमराज 1925 पृ. 80–84 में mean movement और स्थानीय सूर्य/चन्द्र की source correction तथा पृ. 57–61 की source-day composition यथावत रहती है। कोई नया ग्रह-गणित या फलित नियम नहीं जोड़ा गया है।
+
+```js
+import { experimentalDateGrahaRelationWindowsKhemraj } from '../src/api/experimental-date-graha-relations-khemraj.mjs';
+
+const sourceDays = {
+  '2027-01-19': {shaka:1948, measuredPalabha:5.75, signedYojana:-64},
+  '2027-01-20': {shaka:1948, measuredPalabha:5.75, signedYojana:-64}
+};
+const r = experimentalDateGrahaRelationWindowsKhemraj({
+  startDate:'2027-01-19', endDate:'2027-01-20',
+  planets:['surya','chandra','mangala','budha','guru','shukra','shani','rahu','ketu'],
+  sourceInputsAt:dateISO=>sourceDays[dateISO],
+  referenceId:'surya',
+  angle:{mode:'shortest',targetDeg:180,toleranceDeg:5},
+  rashiOffsets:[7], matchMode:'all',
+  sampleStepPala:150, boundaryResolutionPala:1,
+  experimentalCalendar:true
+});
+```
+
+- उदाहरण में inputs केवल engine demonstration के लिए हैं; ये किसी वास्तविक civil location/time का सत्यापन नहीं हैं। `sourceInputsAt(dateISO)` caller का synchronous function है। हर sampled source date के लिए ठीक तीन fields (`shaka`, `measuredPalabha`, `signedYojana`) दीजिए। हर date का input एक बार लिया और copy करके cache किया जाता है; उसी दिन refinement की पुनर्गणना में वही मान रहता है। गलत/अनुपलब्ध source inputs और असंगत source Shaka/chakra पर पूरी search त्रुटि देती है। Shaka, पलभा, देशान्तर या सूर्योदय का अनुमान नहीं लगाया जाता।
+- कम से कम दो अद्वितीय IDs चुनें। सभी नौ IDs देने से बिना `referenceId` 36 जोड़ियाँ मिलती हैं; reference चुनने पर बाकी आठ से तुलना। `fixedPositions:{guru:210}` चुने हुए गुरु की स्थिति स्थिर रखता है, बाकी selected ग्रह गोचर हैं। Angle / rashi और matchMode पुराने wrapper के समान हैं।
+- `grahaReferences` हर selected ID का वास्तविक source अथवा fixed reference बताता है; पाँच ताराग्रहों का book-reference, सूर्य-चन्द्र के स्थानीय संस्कार और नोड के source references अलग हैं। कोई दोबारा अयनांश या चर/देशान्तर नहीं लगाया जाता। `sourceInputDateCount` distinct sampled source days की संख्या बताता है।
+- Output में `start`/`end` source date और ghati/pala, generic observed entry/exit brackets, clipping flags तथा दोनों ओर matching relations आते हैं। `startMs`/`endMs`/bracket ms केवल Gregorian label + source elapsed pala के labels हैं, वास्तविक UTC/IST clock timestamps नहीं। पहले/अंतिम दिन का match आंशिक हो सकता है; scan द्वारा छूटने योग्य छोटी windows और source-day boundaries की सीमाएँ पुराने wrapper जैसी हैं।
+- Regression में सभी 36 जोड़ियों के आरम्भ/अन्त ग्रहांश और reference सीधे source adapter से मिलते हैं, अलग-अलग तारीख के explicit inputs और matching/nonmatching brackets सत्यापित हैं, तथा पाँच Tara के लिए पुराने wrapper के windows अपरिवर्तित हैं। यह composition की जाँच है; स्वतंत्र मुद्रित Gregorian गोचर या civil-time पुष्टि नहीं। Source-only facade में experimental wrapper शामिल नहीं है।
