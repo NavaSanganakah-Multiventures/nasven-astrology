@@ -59,5 +59,6 @@ export function sourceNightlyInnerTaraKhemraj(input){
  // old sunset direction as a new event classification.
  if(!refinedClass||refinedClass.event!==event)return {...common,first,refined:null,withinNight:false,reason:'refinement crosses source conjunction/opposition boundary'};
  const refined=stage(refinedState);
- return {...common,first,refined,withinNight:refined.withinNight,reason:refined.reason};
+ if(!refined.withinNight)return {...common,first,refined:null,withinNight:false,reason:refined.reason};
+ return {...common,first,refined,withinNight:true,reason:null};
 }
