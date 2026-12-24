@@ -69,7 +69,7 @@ test('pp194–195 rule-derived continuation exhausts six and uses next three sel
 });
 test('p196 moved Sun Moon Rahu, corrected shara, and final kranti difference exactly match',()=>{
  const r=sourcePataKhemraj(input).middleGeometry;
- assert.equal(r.sunMotionVikala,p(67,17)); // previous-page offset AND p196 day difference, not printed 67;10
+ assert.equal(r.sunMotionVikala,p(67,17)); // p185 + p194 computed offset, p195 midpoint; p196 printed times give 67;10
  assert.equal(r.sunSayanaVikala,v(1,21,39,48));
  assert.equal(r.moonSayanaVikala,v(10,23,43,0));
  assert.equal(r.rahuNirayanaVikala,v(0,25,7,3));
@@ -85,10 +85,31 @@ test('p196 moved Sun Moon Rahu, corrected shara, and final kranti difference exa
 test('p196 literal printed chalan comparison is distinct; backward motion and invalid inputs',()=>{
  const {previousYogaEndPala,...i}=input;
  const calc=pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:p(67,10)});
- assert.notEqual(calc.sunSayanaVikala,v(1,21,39,48));
+ assert.equal(calc.sunSayanaVikala,v(1,21,39,41));
+ assert.equal(calc.moonSayanaVikala,v(10,23,41,31));
+ assert.equal(calc.rahuNirayanaVikala,v(0,25,7,4));
+ assert.equal(calc.magnitudeDifferenceVikala,v(0,0,17,10));
  const back=pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:-p(1,0)});
  assert.equal(back.sunMotionVikala,-60);assert.ok(back.moonMotionVikala<0);
  assert.ok(back.rahuMotionVikala>0);
  assert.throws(()=>pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:NaN}),/signedMiddleOffsetPala/);
  assert.throws(()=>pataMiddleGeometryKhemraj({...i,signedMiddleOffsetPala:0,date:'2026-12-24'}),/Unsupported input/);
+});
+
+test('original pp185/194–196 literal printed times and initial Moon digit differ from worked values',()=>{
+ // p185 mean time from previous day 45;50. p194 printed 45;55 and final 53;50.
+ const printedP194Middle=p(53,50);
+ const r=sourcePataKhemraj({...input,comparisonMiddlePala:printedP194Middle});
+ assert.equal(3600+r.mean.signedMeanPala,p(45,50));
+ assert.equal(r.offset.signedMiddleOffsetPala,p(67,17));
+ assert.equal(p(45,55)+r.offset.signedMiddleOffsetPala-3600,p(53,12));
+ assert.equal(printedP194Middle-(p(45,55)+r.offset.signedMiddleOffsetPala-3600),38);
+ assert.equal(3600+p(53,7)-p(45,57),p(67,10)); // p196 literal time interval
+ assert.deepEqual(r.comparisonContacts,{start:{dayOffset:0,pala:p(46,40)},middle:{dayOffset:0,pala:printedP194Middle},end:{dayOffset:1,pala:p(1,0)}});
+ assert.equal(r.contacts.middle.pala,p(53,7)); // p195
+ assert.equal(r.approximateMoon.moonVikala,12*108000-input.meanSunSayanaVikala);
+ assert.equal(v(10,9,27,39)-r.approximateMoon.moonVikala,10);
+ assert.equal(r.approximateMoon.moonSpeedVikala,Math.floor(800*3600*60/p(62,55)));
+ assert.equal(r.approximateMoon.moonSpeedVikala,v(0,12,42,54));
+ assert.equal(v(0,12,42,55)-r.approximateMoon.moonSpeedVikala,1);
 });
