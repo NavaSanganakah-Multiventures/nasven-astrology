@@ -4,6 +4,8 @@ import {assertInteger} from '../core/validate.mjs';
 import {sourceDayKhemraj} from './source-day-khemraj.mjs';
 import {chalanaKhemraj} from '../chandragrahana/parva-khemraj.mjs';
 import {krantiKhemraj} from '../triprashna/kranti-khemraj.mjs';
+import {moonSharaAstodayaKhemraj} from '../astodaya/khemraj.mjs';
+import {taraTrueKrantiKhemraj} from '../astodaya/planet-khemraj.mjs';
 import {shringonnatiMoonKhemraj,shringonnatiValanaKhemraj} from '../shringonnati/khemraj.mjs';
 const C=1296000;
 const mod=x=>((x%C)+C)%C;
@@ -11,6 +13,21 @@ function keys(input,required,optional=[]){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Explicit source inputs required');
  for(const k of Object.keys(input))if(!required.includes(k)&&!optional.includes(k))throw new Error('Unsupported input: '+k);
  for(const k of required)if(!Object.hasOwn(input,k))throw new Error('Missing required input: '+k);
+}
+/** Derived application of p143 lunar shara + pp147–149 general
+ * shara-to-kranti correction, using p67 sayana kranti. The independent
+ * printed crescent example is close but not exact: preserve comparison.
+ * No implicit replacement of an explicitly supplied lunar declination.
+ */
+export function lunarTrueKrantiKhemraj(input){
+ keys(input,['moonVikala','rahuVikala','ayanamshaVikala']);
+ const {moonVikala,rahuVikala,ayanamshaVikala}=input;
+ for(const [k,n] of Object.entries({moonVikala,rahuVikala,ayanamshaVikala}))assertInteger(k,n,{min:0,max:C-1});
+ const moonSayanaVikala=mod(moonVikala+ayanamshaVikala);
+ const moonBareKrantiVikala=Math.round(krantiKhemraj(moonSayanaVikala/3600).deg*3600);
+ const shara=moonSharaAstodayaKhemraj({moonVikala,nodeVikala:rahuVikala,method:'fine'});
+ const moonTrueKrantiVikala=taraTrueKrantiKhemraj({sayanaKrantiVikala:moonBareKrantiVikala,signedSharaPratiAngula:shara.signedSharaPratiAngula});
+ return {source:'grahalaghava-khemraj-1925',scope:'derived lunar application of source shara and general kranti correction',moonSayanaVikala,moonBareKrantiVikala,shara,moonTrueKrantiVikala};
 }
 /** p176–178: source crescent reconstructed Moon from tithi and true Sun;
  * source true lunar kranti is explicit, never replaced by bare solar kranti. */
@@ -50,8 +67,8 @@ export function sourceCrescentKhemraj(input){
  const scaledPalabha=sourceInput.measuredPalabha*60;
  const palabhaPratiAngula=Math.round(scaledPalabha);
  // Remove floating representation error only; do not round real sub-unit measurements.
- if((Object.hasOwn(input,'moonKrantiVikala')||Object.hasOwn(input,'comparisonTithiPala'))&&
-    (!Number.isSafeInteger(palabhaPratiAngula)||Math.abs(scaledPalabha-palabhaPratiAngula)>4*Number.EPSILON*Math.max(1,Math.abs(scaledPalabha))))
+ const wholePalabha=Number.isSafeInteger(palabhaPratiAngula)&&Math.abs(scaledPalabha-palabhaPratiAngula)<=4*Number.EPSILON*Math.max(1,Math.abs(scaledPalabha));
+ if((Object.hasOwn(input,'moonKrantiVikala')||Object.hasOwn(input,'comparisonTithiPala'))&&!wholePalabha)
   throw new Error('measuredPalabha must correspond to whole pratiangula for orientation');
  const common={sunVikala:sun.vikala,ayanamshaVikala:mod(Math.round(day.ayanamsha.degrees*3600)),
    palabhaPratiAngula,paksha};
@@ -59,7 +76,9 @@ export function sourceCrescentKhemraj(input){
   source:'grahalaghava-khemraj-1925',paksha,tithiPala,moon:shringonnatiMoonKhemraj({sunVikala:sun.vikala,tithiPala,paksha}),
   sunKrantiVikala:Math.round(krantiKhemraj(mod(sun.vikala+common.ayanamshaVikala)/3600).deg*3600),
   moonKrantiVikala:null,orientation:null};
+ const lunarKrantiDerived=lunarTrueKrantiKhemraj({moonVikala:moon.vikala,rahuVikala:rahu.vikala,ayanamshaVikala:common.ayanamshaVikala});
+ const derivedOrientation=wholePalabha?crescentOrientationKhemraj({...common,tithiPala,moonKrantiVikala:lunarKrantiDerived.moonTrueKrantiVikala}):null;
  const comparison=Object.hasOwn(input,'comparisonTithiPala')?crescentOrientationKhemraj({...common,tithiPala:comparisonTithiPala,moonKrantiVikala:comparisonMoonKrantiVikala}):null;
  return {source:'grahalaghava-khemraj-1925',scope:'known source day and explicit lunar true kranti; historical crescent orientation, not observed visibility',
-  day,elapsedPala,sun,moon,rahu,actualElongationVikala,tithiRemainderVikala:actualElongationVikala%12,computed,comparison};
+  day,elapsedPala,sun,moon,rahu,actualElongationVikala,tithiRemainderVikala:actualElongationVikala%12,computed,comparison,lunarKrantiDerived,derivedOrientation,derivedOrientationUnavailableReason:wholePalabha?null:"measuredPalabha is not whole pratiangula"};
 }
