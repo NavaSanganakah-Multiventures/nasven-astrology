@@ -2,6 +2,10 @@
 
 src/api/khemraj.mjs is an explicit import surface, not a new astronomical model or HTTP endpoint. The 67 named functions compose the chapter-specific modules using the same [source rules](../rules/GRHALAGHAVA-ONLY.md). Existing direct imports remain available. Valid legacy diagram inputs remain compatible; the lunar diagram wrapper now rejects unknown top-level keys explicitly (see its linked contract). Each function retains its own input/output, reference conventions and validation. It does **not** convert a Gregorian birth date silently or call a modern ephemeris.
 
+## Private package integration
+
+The Node package is named `nasven-ganita` and is private. Its default entry resolves to this same source-only facade. A consumer may install a local, tested checkout (for example a pinned Git submodule with a `file:./lib/astrology` dependency), then import via `import { sourceDayKhemraj } from 'nasven-ganita'`. Pin and record the Git commit in the consuming project; the package version alone is not proof of source revision. No package publication, HTTP endpoints or automatic calendar mapping are added. The existing direct file imports remain supported; experimental civil-date adapters must be selected explicitly and are not exported by the default package entry. Core CI runs a separate external-consumer bare-import test against the same previously verified Kashi source example.
+
 ## Examples
 Save this example as an ES module in the `docs/` directory and run it with Node.js.
 

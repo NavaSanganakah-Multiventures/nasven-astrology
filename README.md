@@ -14,6 +14,8 @@
 
 src/api/khemraj.mjs से 67 स्पष्ट source-only JavaScript functions उपलब्ध हैं; [प्रयोग के उदाहरण और सीमा](docs/khemraj-source-api-index.md)। यह HTTP सेवा अथवा Gregorian जन्मसमय का सत्यापित solver नहीं है।
 
+निजी Node.js package `nasven-ganita` का default entry वही source-only facade है। Consumer में परीक्षणित Git commit की स्थानीय checkout को file dependency (उदा. `file:./lib/astrology`) से जोड़कर `import { sourceDayKhemraj } from "nasven-ganita";` कर सकते हैं। यह npm पर प्रकाशित package नहीं है। Gregorian adapter अलग प्रयोगात्मक API है; package root में वह उपलब्ध नहीं है। पुराने explicit path imports अपरिवर्तित हैं। [स्थापना और परीक्षण-सीमा](docs/khemraj-source-api-index.md)।
+
 अलग [ग्रह-संबंध utility](docs/graha-relation-search.md) से स्वतंत्र दिए अहर्गण/इष्ट पर अंश व राशि तुलना तथा sampled कालांतर खोज करें। यह Director की सामान्य गणितीय तुलना है, नया ग्रंथ-सूत्र या फलादेश नहीं।
 
 ## ऐतिहासिक v1 सूची (वर्तमान स्रोत कवरेज नहीं)

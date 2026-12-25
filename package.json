@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "./src/api/khemraj.mjs",
   "description": "Grahalaghava (Ganesa Daivajna) computation engine - function list v1 (status: docs/functions.csv)",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
