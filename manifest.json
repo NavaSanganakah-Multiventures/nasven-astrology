@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "NavaSanganakah-Multiventures/nasven-astrology",
-  "pack_version": "1.0.0+f11bf6c607f6",
+  "pack_version": "1.0.0+311c1867bca0",
   "isolation_policy": "Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/).",
   "traditions": {
     "grahalaghava": {
@@ -18,8 +18,8 @@
         {
           "path": "traditions/drik/data/cities.tsv",
           "name": "cities.tsv",
-          "bytes": 1834415,
-          "sha256": "ce9af680d3bd338c8050763928ca587112da0db19f48dd882b7724489a500009"
+          "bytes": 1797838,
+          "sha256": "69256fb0d7e56ea8ed34aa03ad9b6b0b34e168c4c8b07f29947ce65dbb8d9269"
         },
         {
           "path": "traditions/drik/data/core_drik.json",

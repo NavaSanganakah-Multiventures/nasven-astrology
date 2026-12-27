@@ -1,0 +1,3 @@
+# Ensure deterministic byte-for-byte SHA-256 manifests across Windows and Linux.
+traditions/** text eol=lf
+manifest.json text eol=lf
