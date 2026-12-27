@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "repository": "NavaSanganakah-Multiventures/nasven-astrology",
+  "pack_version": "1.0.0+f11bf6c607f6",
+  "isolation_policy": "Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/).",
+  "traditions": {
+    "grahalaghava": {
+      "name": "Graha Laghava (Ganesha Daivajna, Khemraj 1925)",
+      "status": "ACTIVE",
+      "source_dir": "src",
+      "files": []
+    },
+    "drik": {
+      "name": "Drik (Modern Sidereal / Lahiri)",
+      "status": "ACTIVE",
+      "data_dir": "traditions/drik/data",
+      "files": [
+        {
+          "path": "traditions/drik/data/cities.tsv",
+          "name": "cities.tsv",
+          "bytes": 1834415,
+          "sha256": "ce9af680d3bd338c8050763928ca587112da0db19f48dd882b7724489a500009"
+        },
+        {
+          "path": "traditions/drik/data/core_drik.json",
+          "name": "core_drik.json",
+          "bytes": 5138,
+          "sha256": "57853d25b9a49b45998e2ce646c745bbd10ed361b6186172943176484e220b78"
+        }
+      ]
+    },
+    "surya-siddhanta": {
+      "name": "Surya Siddhanta",
+      "status": "PLANNED",
+      "data_dir": "traditions/surya-siddhanta/data",
+      "files": []
+    },
+    "bhaskara": {
+      "name": "Bhaskaracharya (Siddhanta Shiromani / Karanakutuhala)",
+      "status": "PLANNED",
+      "data_dir": "traditions/bhaskara/data",
+      "files": []
+    }
+  }
+}

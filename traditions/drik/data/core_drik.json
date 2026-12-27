@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "tradition": "drik",
+  "status": "ACTIVE",
+  "source": "Extracted verbatim from nasven-system (backend/services/core-api/src/modules/astrology/engine/constants.ts & flutter/astrology-offline/lib/engine/constants.dart)",
+  "engine_version": "1.0.0",
+  "isolation_note": "Must NEVER be imported by or mixed into Graha Laghava (src/ or tests/).",
+  "ayanamsa_offsets_j2000": {
+    "LAHIRI": 23.853056,
+    "RAMAN": 22.400556,
+    "KP": 23.774444,
+    "YUKTESHWAR": 21.083333,
+    "TRUE_CHITRA": 23.858333,
+    "SURYA_SIDDHANTA": 22.0,
+    "SAYANA": 0.0
+  },
+  "ayanamsa_precession": {
+    "linear_deg_per_julian_century": 1.39656,
+    "quadratic_deg_per_julian_century_sq": -0.00009
+  },
+  "obliquity_coeffs": {
+    "a0": 23.43929111,
+    "a1": -0.013004167,
+    "a2": -0.0000001639,
+    "a3": 0.0000005036
+  },
+  "rahu_mean_coeffs": {
+    "a0": 125.04452,
+    "a1": -1934.136261,
+    "a2": 0.0020708,
+    "a3": 0.0000022222222222222222
+  },
+  "angular_constants": {
+    "deg_per_rashi": 30,
+    "deg_per_nakshatra": 13.333333333333334,
+    "deg_per_pada": 3.3333333333333335,
+    "deg_per_tithi": 12,
+    "deg_per_karana": 6,
+    "days_per_tropical_year": 365.2425,
+    "ms_per_day": 86400000
+  },
+  "planet_mean_speed_deg_per_day": {
+    "sun": 0.9856,
+    "moon": 13.176,
+    "mars": 0.524,
+    "mercury": 4.092,
+    "jupiter": 0.083,
+    "venus": 1.602,
+    "saturn": 0.033,
+    "rahu": 0.0529,
+    "ketu": 0.0529
+  },
+  "rashi_names_hindi": [
+    "मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या",
+    "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"
+  ],
+  "rashi_names_en": [
+    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+    "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
+  ],
+  "rashi_lords_index": [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4],
+  "rashi_lords_hindi": [
+    "मंगल", "शुक्र", "बुध", "चंद्र", "सूर्य", "बुध",
+    "शुक्र", "मंगल", "गुरु", "शनि", "शनि", "गुरु"
+  ],
+  "planet_names_hindi": ["सूर्य", "चंद्र", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+  "nakshatra_names_hindi": [
+    "अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा", "पुनर्वसु",
+    "पुष्य", "आश्लेषा", "मघा", "पूर्वा फाल्गुनी", "उत्तरा फाल्गुनी", "हस्त",
+    "चित्रा", "स्वाति", "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढ़ा",
+    "उत्तराषाढ़ा", "श्रवण", "धनिष्ठा", "शतभिषा", "पूर्वा भाद्रपद",
+    "उत्तरा भाद्रपद", "रेवती"
+  ],
+  "nakshatra_lords_hindi": ["केतु", "शुक्र", "सूर्य", "चंद्र", "मंगल", "राहु", "गुरु", "शनि", "बुध"],
+  "vimshottari": {
+    "years": [7, 20, 6, 10, 7, 18, 16, 19, 17],
+    "total_years": 120
+  },
+  "tithi_names_hindi": [
+    "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी",
+    "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा",
+    "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी",
+    "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "अमावस्या"
+  ],
+  "yoga_names_hindi": [
+    "विष्कुम्भ", "प्रीति", "आयुष्मान", "सौभाग्य", "शोभन", "अतिगण्ड", "सुकर्मा",
+    "धृति", "शूल", "गण्ड", "वृद्धि", "ध्रुव", "व्याघात", "हर्षण", "वज्र",
+    "सिद्धि", "व्यतीपात", "वरीयान", "परिघ", "शिव", "सिद्ध", "साध्य", "शुभ",
+    "शुक्ल", "ब्रह्म", "ऐन्द्र", "वैधृति"
+  ],
+  "movable_karanas_hindi": ["बव", "बालव", "कौलव", "तैतिल", "गर", "वणिज", "विष्टि"],
+  "fixed_karanas_hindi": {
+    "0": "किस्तुघ्न",
+    "57": "शकुनि",
+    "58": "चतुष्पाद",
+    "59": "नाग"
+  },
+  "vaar_names_hindi": ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"]
+}
