@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "NavaSanganakah-Multiventures/nasven-astrology",
   "pack_version": "1.0.0+311c1867bca0",
-  "isolation_policy": "Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/).",
+  "isolation_policy": "Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/ or tests/).",
   "traditions": {
     "grahalaghava": {
       "name": "Graha Laghava (Ganesha Daivajna, Khemraj 1925)",

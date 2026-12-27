@@ -3,16 +3,17 @@
  * Deterministic manifest builder & verifier for nasven-astrology tradition data packs.
  *
  * Modes:
- *   node scripts/build-manifest.mjs                -> writes manifest.json
- *   node scripts/build-manifest.mjs --verify       -> exits non-zero if manifest.json drifts
- *   node scripts/build-manifest.mjs --sync-drik-to <dir> -> copies verified drik files + manifest
+ *   node scripts/build-manifest.mjs                      -> writes manifest.json
+ *   node scripts/build-manifest.mjs --verify             -> exits non-zero if manifest.json drifts
+ *   node scripts/build-manifest.mjs --sync-drik-to <dir> -> verifies committed manifest, then copies drik files preserving relative paths
  */
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const __filename = fileURLToPath(import.meta.url);
+const root = join(dirname(__filename), '..');
 const manifestPath = join(root, 'manifest.json');
 
 const TRADITION_META = [
@@ -61,44 +62,78 @@ export function buildManifest() {
     schema_version: 1,
     repository: 'NavaSanganakah-Multiventures/nasven-astrology',
     pack_version: packVersion,
-    isolation_policy: 'Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/).',
+    isolation_policy: 'Each tradition lives in an isolated directory; traditions/drik must never be imported by Graha Laghava (src/ or tests/).',
     traditions,
   };
 }
 
-const args = process.argv.slice(2);
-const expected = `${JSON.stringify(buildManifest(), null, 2)}\n`;
-
-if (args.includes('--verify')) {
+function verifyCommittedManifest() {
   if (!existsSync(manifestPath)) {
-    console.error('FAIL: manifest.json missing. Run: node scripts/build-manifest.mjs');
-    process.exit(1);
+    throw new Error('manifest.json missing. Run: node scripts/build-manifest.mjs');
   }
-  const actual = readFileSync(manifestPath, 'utf8').replace(/\r\n/g, '\n');
-  if (actual !== expected) {
-    console.error('FAIL: manifest.json is out of sync with tradition data packs. Run: node scripts/build-manifest.mjs');
-    process.exit(1);
+  const actualRaw = readFileSync(manifestPath, 'utf8').replace(/\r\n/g, '\n');
+  const expectedRaw = `${JSON.stringify(buildManifest(), null, 2)}\n`;
+  if (actualRaw !== expectedRaw) {
+    throw new Error('manifest.json is out of sync with tradition data packs. Run: node scripts/build-manifest.mjs');
   }
-  console.log('manifest verify: OK');
-} else if (args[0] === '--sync-drik-to') {
-  const targetDir = args[1] ? resolve(args[1]) : '';
-  if (!targetDir) {
-    console.error('Usage: node scripts/build-manifest.mjs --sync-drik-to <target-dir>');
-    process.exit(1);
-  }
-  const manifest = buildManifest();
-  mkdirSync(targetDir, { recursive: true });
-  for (const f of manifest.traditions.drik.files) {
-    const srcFile = join(root, f.path);
-    const dstFile = join(targetDir, f.name);
-    copyFileSync(srcFile, dstFile);
-    if (sha256File(dstFile) !== f.sha256) {
-      throw new Error(`Checksum mismatch after copying ${f.path}`);
+  return { raw: actualRaw, parsed: JSON.parse(actualRaw) };
+}
+
+function runCli() {
+  const args = process.argv.slice(2);
+  if (args.includes('--verify')) {
+    try {
+      verifyCommittedManifest();
+      console.log('manifest verify: OK');
+    } catch (err) {
+      console.error(`FAIL: ${err.message}`);
+      process.exit(1);
     }
+    return;
   }
-  writeFileSync(join(targetDir, 'manifest.json'), expected, 'utf8');
-  console.log(`Synced ${manifest.traditions.drik.files.length} drik file(s) + manifest.json (${manifest.pack_version}) to ${targetDir}`);
-} else {
+
+  if (args[0] === '--sync-drik-to') {
+    const targetDir = args[1] ? resolve(args[1]) : '';
+    if (!targetDir) {
+      console.error('Usage: node scripts/build-manifest.mjs --sync-drik-to <target-dir>');
+      process.exit(1);
+    }
+    const { raw, parsed } = verifyCommittedManifest();
+    const drik = parsed.traditions.drik;
+    const prefix = `${drik.data_dir}/`;
+    const syncedFiles = [];
+    for (const f of drik.files) {
+      if (!f.path.startsWith(prefix)) {
+        throw new Error(`Unexpected drik path outside ${prefix}: ${f.path}`);
+      }
+      const relInside = f.path.slice(prefix.length);
+      const srcFile = join(root, f.path);
+      const dstFile = join(targetDir, relInside);
+      mkdirSync(dirname(dstFile), { recursive: true });
+      copyFileSync(srcFile, dstFile);
+      if (sha256File(dstFile) !== f.sha256) {
+        throw new Error(`Checksum mismatch after copying ${f.path}`);
+      }
+      syncedFiles.push({ path: relInside, bytes: f.bytes, sha256: f.sha256 });
+    }
+    const syncManifest = {
+      schema_version: parsed.schema_version,
+      repository: parsed.repository,
+      pack_version: parsed.pack_version,
+      tradition: 'drik',
+      files: syncedFiles,
+    };
+    mkdirSync(targetDir, { recursive: true });
+    writeFileSync(join(targetDir, 'manifest.json'), `${JSON.stringify(syncManifest, null, 2)}\n`, 'utf8');
+    console.log(`Synced ${syncedFiles.length} verified drik file(s) + manifest.json (${parsed.pack_version}) to ${targetDir} (manifest bytes: ${raw.length})`);
+    return;
+  }
+
+  const expected = `${JSON.stringify(buildManifest(), null, 2)}\n`;
   writeFileSync(manifestPath, expected, 'utf8');
   console.log('Wrote manifest.json');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === __filename) {
+  runCli();
 }
