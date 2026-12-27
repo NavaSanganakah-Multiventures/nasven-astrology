@@ -17,4 +17,5 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm run check
+      - run: node scripts/build-manifest.mjs --verify
       - run: npm test
